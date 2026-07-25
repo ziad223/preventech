@@ -482,6 +482,56 @@
           if (instagramBtn && data.social.instagram) instagramBtn.href = data.social.instagram;
           if (linkedinBtn && data.social.linkedin) linkedinBtn.href = data.social.linkedin;
         }
+
+        // Achievements Section
+        if (data.achievements) {
+          const achTitleAr = document.querySelector('#achievements .section-title .t-ar');
+          const achTitleEn = document.querySelector('#achievements .section-title .t-en');
+          const achSubAr = document.querySelector('#achievements .section-sub .t-ar');
+          const achSubEn = document.querySelector('#achievements .section-sub .t-en');
+
+          if (achTitleAr && data.achievements.title_ar) achTitleAr.textContent = data.achievements.title_ar;
+          if (achTitleEn && data.achievements.title_en) achTitleEn.textContent = data.achievements.title_en;
+          if (achSubAr && data.achievements.desc_ar) achSubAr.textContent = data.achievements.desc_ar;
+          if (achSubEn && data.achievements.desc_en) achSubEn.textContent = data.achievements.desc_en;
+
+          // Pills
+          if (Array.isArray(data.achievements.pills)) {
+            const pillEls = document.querySelectorAll('#achievements .achieve-pill');
+            data.achievements.pills.forEach((p, i) => {
+              if (pillEls[i]) {
+                const iconEl = pillEls[i].querySelector('.achieve-icon');
+                const tAr = pillEls[i].querySelector('b .t-ar');
+                const tEn = pillEls[i].querySelector('b .t-en');
+                const dAr = pillEls[i].querySelector('p .t-ar');
+                const dEn = pillEls[i].querySelector('p .t-en');
+
+                if (iconEl && p.icon) iconEl.textContent = p.icon;
+                if (tAr && p.title_ar) tAr.textContent = p.title_ar;
+                if (tEn && p.title_en) tEn.textContent = p.title_en;
+                if (dAr && p.desc_ar) dAr.textContent = p.desc_ar;
+                if (dEn && p.desc_en) dEn.textContent = p.desc_en;
+              }
+            });
+          }
+
+          // Gallery Images
+          if (Array.isArray(data.achievements.gallery)) {
+            const gItems = document.querySelectorAll('#galleryGrid .g-item img');
+            data.achievements.gallery.forEach((src, i) => {
+              if (gItems[i]) {
+                if (!gItems[i].getAttribute('data-default-src')) {
+                  gItems[i].setAttribute('data-default-src', gItems[i].src);
+                }
+                if (src && src.length > 5) {
+                  gItems[i].src = src;
+                } else if (gItems[i].getAttribute('data-default-src')) {
+                  gItems[i].src = gItems[i].getAttribute('data-default-src');
+                }
+              }
+            });
+          }
+        }
       } catch (e) { }
     }
 
