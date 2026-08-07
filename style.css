@@ -539,7 +539,7 @@
 
     /* ===== HERO ===== */
     .hero {
-      padding: 170px 0 140px;
+      padding: 125px 0 85px;
       position: relative;
       background: var(--hero-grad);
       overflow: hidden;
@@ -1997,7 +1997,7 @@
       }
 
       .hero {
-        padding: 155px 0 100px;
+        padding: 115px 0 65px;
         text-align: center;
       }
 
@@ -2074,7 +2074,7 @@
       }
 
       .hero {
-        padding: 120px 0 70px;
+        padding: 95px 0 45px;
       }
 
       .hero-actions {
