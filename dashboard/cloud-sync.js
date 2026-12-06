@@ -199,6 +199,7 @@
 
         // الداشبورد الحالية تستخدم Event storage لإعادة الرسم.
         window.dispatchEvent(new Event("storage"));
+        window.dispatchEvent(new Event("preventech:cmsremote"));
       } finally {
         suppressLocalChange = false;
       }

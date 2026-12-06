@@ -2063,3 +2063,12 @@
 
     renderAvailabilityCMS();
     loadCmsFromStorage();
+
+    window.addEventListener('preventech:cmsremote', () => {
+      const activeEl = document.activeElement;
+      const editingCms = activeEl && activeEl.closest && activeEl.closest('#view-cms') && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
+      if (!editingCms) {
+        renderAvailabilityCMS();
+        loadCmsFromStorage();
+      }
+    });
