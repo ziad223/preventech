@@ -560,8 +560,8 @@
 
     .orbit-wrap {
       position: absolute;
-      bottom: 118px;
-      inset-inline-end: 168px;
+      bottom: 132px;
+      inset-inline-end: 174px;
       width: 310px;
       height: 310px;
       pointer-events: none;
@@ -593,8 +593,8 @@
 
     .hud-ring {
       position: absolute;
-      width: 282px;
-      height: 282px;
+      width: 248px;
+      height: 248px;
       border-radius: 50%;
       border: 1.6px dashed rgba(255, 255, 255, 0.36);
       animation: spin 18s linear infinite;
@@ -2188,11 +2188,11 @@
       .orbit-wrap {
         width: 245px;
         height: 245px;
-        bottom: 104px;
-        inset-inline-end: 132px;
+        bottom: 114px;
+        inset-inline-end: 138px;
       }
 
-      .hud-ring { width: 222px; height: 222px; }
+      .hud-ring { width: 198px; height: 198px; }
       .orbit-3d-tilt { width: 210px; height: 210px; }
       .orbit-tilt-2 { width: 192px; height: 192px; }
       .sphere-3d-tilt { width: 114px; height: 114px; }
