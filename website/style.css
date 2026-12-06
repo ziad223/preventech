@@ -223,7 +223,7 @@
     .nav {
       max-width: 1380px;
       margin: 0 auto;
-      padding: 16px 36px;
+      padding: 12px 36px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -242,15 +242,14 @@
     }
 
     .brand img {
-      height: auto;
-      width: 45px;
-      filter: drop-shadow(0 3px 12px rgba(151, 80, 255, 0.3));
+      height: 62px;
+      width: auto;
+      filter: drop-shadow(0 3px 12px rgba(151, 80, 255, 0.35));
       transition: transform .3s ease;
     }
 
     .brand:hover img {
-      height: 100;
-      width: 120px;
+      transform: scale(1.06);
     }
 
     .logo-word {
@@ -586,6 +585,7 @@
       width: 100%;
       height: 100%;
       filter: drop-shadow(0 0 22px rgba(161, 225, 195, 0.45));
+      animation: floatInPlace 3.4s ease-in-out infinite;
     }
 
     .sphere-svg {
@@ -594,19 +594,28 @@
       overflow: visible;
     }
 
-    .orbit-spin-slow {
+    .hud-ring-spin {
+      transform-box: view-box;
       transform-origin: 120px 120px;
-      animation: spin 22s linear infinite;
+      animation: spin 24s linear infinite;
+    }
+
+    .orbit-spin-slow {
+      transform-box: view-box;
+      transform-origin: 120px 120px;
+      animation: spin 9s linear infinite;
     }
 
     .orbit-spin-rev {
+      transform-box: view-box;
       transform-origin: 120px 120px;
-      animation: spin 16s linear infinite reverse;
+      animation: spin 13s linear infinite reverse;
     }
 
     .orbit-spin-med {
+      transform-box: view-box;
       transform-origin: 120px 120px;
-      animation: spin 12s linear infinite;
+      animation: spin 6.5s linear infinite;
     }
 
     .hero-ai-hand {
@@ -631,6 +640,15 @@
       transform: scaleX(-1);
     }
 
+    @keyframes floatInPlace {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
     @keyframes pulseAura {
       0%, 100% {
         transform: scale(0.95);
@@ -649,9 +667,11 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      .hud-ring-spin,
       .orbit-spin-slow,
       .orbit-spin-rev,
       .orbit-spin-med,
+      .sphere-core,
       .sphere-aura {
         animation: none;
       }
