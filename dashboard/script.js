@@ -874,6 +874,72 @@
       }
     }
 
+    const TRASH_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
+
+    function normalizeProjectFeatures(proj) {
+      const ar = Array.isArray(proj.features_ar) ? proj.features_ar : [];
+      const en = Array.isArray(proj.features_en) ? proj.features_en : [];
+      const len = Math.max(ar.length, en.length);
+      const nextAr = [];
+      const nextEn = [];
+      for (let i = 0; i < len; i++) {
+        nextAr.push(ar[i] ?? '');
+        nextEn.push(en[i] ?? '');
+      }
+      proj.features_ar = nextAr;
+      proj.features_en = nextEn;
+    }
+
+    function renderProjectFeaturesEditor(projIndex) {
+      const listEl = document.getElementById(`projFeaturesList_${projIndex}`);
+      const countBadge = document.getElementById(`projFeaturesCount_${projIndex}`);
+      const proj = cmsData.projects[projIndex];
+      if (!listEl || !proj) return;
+
+      normalizeProjectFeatures(proj);
+      const len = proj.features_ar.length;
+      if (countBadge) countBadge.textContent = len;
+
+      if (len === 0) {
+        listEl.innerHTML = `<div style="text-align:center; padding:14px; border-radius:12px; background:var(--card); border:1px dashed var(--line); font-size:.82rem; color:var(--ink-soft);"><span class="t-ar">لا توجد مميزات بعد — اضغط «+ إضافة ميزة» لإضافة ميزة جديدة</span><span class="t-en">No features yet — click "+ Add Feature" to add one</span></div>`;
+        return;
+      }
+
+      listEl.innerHTML = proj.features_ar.map((arVal, fIdx) => `
+        <div class="feature-row-editor">
+          <input type="text" data-feat-proj="${projIndex}" data-feat-idx="${fIdx}" data-feat-lang="ar" value="${escapeHtmlAttr(arVal)}" placeholder="الميزة بالعربي (مثلاً: تحليل صور القدم بالذكاء الاصطناعي)">
+          <input type="text" data-feat-proj="${projIndex}" data-feat-idx="${fIdx}" data-feat-lang="en" value="${escapeHtmlAttr(proj.features_en[fIdx] || '')}" placeholder="Feature in English (e.g. AI medical image analysis)">
+          <button type="button" class="btn-trash-icon" data-feat-del-proj="${projIndex}" data-feat-del-idx="${fIdx}" title="حذف الميزة / Delete Feature" aria-label="Delete feature">${TRASH_SVG}</button>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('input[data-feat-proj]').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          const pIdx = parseInt(e.target.getAttribute('data-feat-proj'), 10);
+          const fIdx = parseInt(e.target.getAttribute('data-feat-idx'), 10);
+          const lang = e.target.getAttribute('data-feat-lang');
+          const targetProj = cmsData.projects[pIdx];
+          if (!targetProj) return;
+          if (lang === 'ar') targetProj.features_ar[fIdx] = e.target.value;
+          else targetProj.features_en[fIdx] = e.target.value;
+          cmsData._projectsMigrated = true;
+        });
+      });
+
+      listEl.querySelectorAll('button[data-feat-del-proj]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pIdx = parseInt(btn.getAttribute('data-feat-del-proj'), 10);
+          const fIdx = parseInt(btn.getAttribute('data-feat-del-idx'), 10);
+          const targetProj = cmsData.projects[pIdx];
+          if (!targetProj) return;
+          targetProj.features_ar.splice(fIdx, 1);
+          targetProj.features_en.splice(fIdx, 1);
+          cmsData._projectsMigrated = true;
+          renderProjectFeaturesEditor(pIdx);
+        });
+      });
+    }
+
     function renderCmsProjectsList() {
       const container = document.getElementById('cmsProjectsList');
       if (!container) return;
@@ -885,8 +951,6 @@
         const card = document.createElement('div');
         card.style.cssText = 'background:var(--field-bg); border:1px solid var(--line); border-radius:16px; padding:18px; display:flex; flex-direction:column; gap:14px;';
 
-        const featAr = Array.isArray(proj.features_ar) ? proj.features_ar.join('\n') : '';
-        const featEn = Array.isArray(proj.features_en) ? proj.features_en.join('\n') : '';
         const hasCustomImg = Boolean(proj.image && proj.image.length > 5);
 
         card.innerHTML = `
@@ -949,18 +1013,39 @@
             </div>
           </div>
 
-          <div class="grid-2-col">
-            <div>
-              <label style="font-size:.78rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">المميزات (سطر لكل ميزة - عربي)</span><span class="t-en">Features (One per line - Arabic)</span></label>
-              <textarea rows="4" data-proj-idx="${index}" data-proj-field="features_ar" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); margin-top:4px; resize:vertical;">${escapeHtmlAttr(featAr)}</textarea>
+          <div style="display:flex; flex-direction:column; gap:10px; padding-top:6px; border-top:1px solid var(--line);">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <label style="font-size:.82rem; font-weight:700; color:var(--ink);">
+                  ✨ <span class="t-ar">مميزات المشروع</span><span class="t-en">Project Features</span>
+                </label>
+                <span id="projFeaturesCount_${index}" style="font-size:.74rem; font-weight:800; padding:2px 9px; border-radius:999px; background:var(--grad-soft); color:var(--purple-deep);">0</span>
+              </div>
+              <button type="button" data-proj-add-feat="${index}" class="btn-action" style="padding:6px 14px; font-size:.78rem; font-weight:700; border-radius:10px; background:var(--grad-soft); color:var(--purple-deep); border-color:var(--purple);">
+                <span class="t-ar">+ إضافة ميزة</span><span class="t-en">+ Add Feature</span>
+              </button>
             </div>
-            <div>
-              <label style="font-size:.78rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">المميزات (سطر لكل ميزة - English)</span><span class="t-en">Features (One per line - English)</span></label>
-              <textarea rows="4" data-proj-idx="${index}" data-proj-field="features_en" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); margin-top:4px; resize:vertical;">${escapeHtmlAttr(featEn)}</textarea>
-            </div>
+            <div id="projFeaturesList_${index}" style="display:flex; flex-direction:column; gap:8px;"></div>
           </div>
         `;
         container.appendChild(card);
+        renderProjectFeaturesEditor(index);
+      });
+
+      container.querySelectorAll('[data-proj-add-feat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pIdx = parseInt(btn.getAttribute('data-proj-add-feat'), 10);
+          const targetProj = cmsData.projects[pIdx];
+          if (!targetProj) return;
+          normalizeProjectFeatures(targetProj);
+          targetProj.features_ar.push('');
+          targetProj.features_en.push('');
+          cmsData._projectsMigrated = true;
+          renderProjectFeaturesEditor(pIdx);
+          const listEl = document.getElementById(`projFeaturesList_${pIdx}`);
+          const lastInput = listEl?.lastElementChild?.querySelector('input[data-feat-lang="ar"]');
+          if (lastInput) lastInput.focus();
+        });
       });
 
       container.querySelectorAll('[data-proj-idx]').forEach(el => {
@@ -968,11 +1053,7 @@
           const idx = parseInt(e.target.getAttribute('data-proj-idx'), 10);
           const field = e.target.getAttribute('data-proj-field');
           if (!cmsData.projects[idx]) return;
-          if (field === 'features_ar' || field === 'features_en') {
-            cmsData.projects[idx][field] = e.target.value.split('\n').map(s => s.trim()).filter(Boolean);
-          } else {
-            cmsData.projects[idx][field] = e.target.value;
-          }
+          cmsData.projects[idx][field] = e.target.value;
           cmsData._projectsMigrated = true;
         });
       });
@@ -1039,10 +1120,54 @@
     const newProjImgPreview = document.getElementById('newProjImgPreview');
     const newProjImgPlaceholder = document.getElementById('newProjImgPlaceholder');
     const clearNewProjImgBtn = document.getElementById('clearNewProjImgBtn');
+    const newProjFeaturesList = document.getElementById('newProjFeaturesList');
+    const addNewProjFeatureBtn = document.getElementById('addNewProjFeatureBtn');
     let pendingNewProjectImg = '';
+    let pendingNewProjectFeatures = [{ ar: '', en: '' }];
+
+    function renderNewProjectFeaturesModalList() {
+      if (!newProjFeaturesList) return;
+      if (pendingNewProjectFeatures.length === 0) {
+        newProjFeaturesList.innerHTML = `<div style="text-align:center; padding:12px; border-radius:12px; background:var(--field-bg); border:1px dashed var(--line); font-size:.82rem; color:var(--ink-soft);"><span class="t-ar">لا توجد مميزات — اضغط «+ إضافة ميزة»</span><span class="t-en">No features — click "+ Add Feature"</span></div>`;
+        return;
+      }
+      newProjFeaturesList.innerHTML = pendingNewProjectFeatures.map((f, idx) => `
+        <div class="feature-row-editor" style="background:var(--field-bg);">
+          <input type="text" data-new-feat-idx="${idx}" data-new-feat-lang="ar" value="${escapeHtmlAttr(f.ar)}" placeholder="الميزة بالعربي" style="background:var(--card);">
+          <input type="text" data-new-feat-idx="${idx}" data-new-feat-lang="en" value="${escapeHtmlAttr(f.en)}" placeholder="Feature in English" style="background:var(--card);">
+          <button type="button" class="btn-trash-icon" data-new-feat-del="${idx}" title="حذف الميزة / Delete Feature" aria-label="Delete feature">${TRASH_SVG}</button>
+        </div>
+      `).join('');
+
+      newProjFeaturesList.querySelectorAll('input[data-new-feat-idx]').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          const i = parseInt(e.target.getAttribute('data-new-feat-idx'), 10);
+          const lang = e.target.getAttribute('data-new-feat-lang');
+          if (pendingNewProjectFeatures[i]) pendingNewProjectFeatures[i][lang] = e.target.value;
+        });
+      });
+
+      newProjFeaturesList.querySelectorAll('button[data-new-feat-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.getAttribute('data-new-feat-del'), 10);
+          pendingNewProjectFeatures.splice(i, 1);
+          renderNewProjectFeaturesModalList();
+        });
+      });
+    }
+
+    if (addNewProjFeatureBtn) {
+      addNewProjFeatureBtn.addEventListener('click', () => {
+        pendingNewProjectFeatures.push({ ar: '', en: '' });
+        renderNewProjectFeaturesModalList();
+        const lastInp = newProjFeaturesList?.lastElementChild?.querySelector('input[data-new-feat-lang="ar"]');
+        if (lastInp) lastInp.focus();
+      });
+    }
 
     function resetNewProjectModal() {
       pendingNewProjectImg = '';
+      pendingNewProjectFeatures = [{ ar: '', en: '' }];
       if (addProjectForm) addProjectForm.reset();
       if (newProjImgPreview) {
         newProjImgPreview.src = '';
@@ -1050,6 +1175,7 @@
       }
       if (newProjImgPlaceholder) newProjImgPlaceholder.style.display = 'inline';
       if (clearNewProjImgBtn) clearNewProjImgBtn.style.display = 'none';
+      renderNewProjectFeaturesModalList();
     }
 
     function openNewProjectModal() {
@@ -1119,8 +1245,6 @@
         const titleEn = (document.getElementById('newProjTitleEn')?.value || '').trim();
         const descAr = (document.getElementById('newProjDescAr')?.value || '').trim();
         const descEn = (document.getElementById('newProjDescEn')?.value || '').trim();
-        const featArRaw = document.getElementById('newProjFeatAr')?.value || '';
-        const featEnRaw = document.getElementById('newProjFeatEn')?.value || '';
 
         if (!brand || (!titleAr && !titleEn) || (!descAr && !descEn)) {
           showToast(
@@ -1132,8 +1256,11 @@
         }
 
         ensureCmsProjects();
-        const featuresAr = featArRaw.split('\n').map(s => s.trim()).filter(Boolean);
-        const featuresEn = featEnRaw.split('\n').map(s => s.trim()).filter(Boolean);
+        const cleanedFeatures = pendingNewProjectFeatures
+          .map(f => ({ ar: (f.ar || '').trim(), en: (f.en || '').trim() }))
+          .filter(f => f.ar || f.en);
+        const featuresAr = cleanedFeatures.map(f => f.ar || f.en);
+        const featuresEn = cleanedFeatures.map(f => f.en || f.ar);
 
         cmsData.projects.push({
           id: 'proj-' + Date.now(),
@@ -1358,6 +1485,21 @@
       };
 
       ensureCmsProjects();
+      cmsData.projects.forEach(p => {
+        normalizeProjectFeatures(p);
+        const cleanedAr = [];
+        const cleanedEn = [];
+        for (let i = 0; i < p.features_ar.length; i++) {
+          const ar = (p.features_ar[i] || '').trim();
+          const en = (p.features_en[i] || '').trim();
+          if (ar || en) {
+            cleanedAr.push(ar || en);
+            cleanedEn.push(en || ar);
+          }
+        }
+        p.features_ar = cleanedAr;
+        p.features_en = cleanedEn;
+      });
       cmsData._projectsMigrated = true;
       const firstProj = cmsData.projects[0] || {};
       cmsData.solutions = {

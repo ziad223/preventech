@@ -1739,14 +1739,17 @@
           </div>
         </div>
 
-        <div class="grid-2-col">
-          <div>
-            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">المميزات (سطر لكل ميزة - عربي)</span><span class="t-en">Features (One per line - Arabic)</span></label>
-            <textarea id="newProjFeatAr" rows="3" placeholder="تحليل ذكي للبيانات&#10;دعم اتخاذ القرار السريري" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px; resize:vertical;"></textarea>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);">
+              ✨ <span class="t-ar">مميزات المشروع (عربي و English)</span><span class="t-en">Project Features (Arabic &amp; English)</span>
+            </label>
+            <button type="button" id="addNewProjFeatureBtn" class="btn-action" style="padding:6px 12px; font-size:.78rem; font-weight:700; border-radius:10px; background:var(--grad-soft); color:var(--purple-deep); border-color:var(--purple);">
+              <span class="t-ar">+ إضافة ميزة</span><span class="t-en">+ Add Feature</span>
+            </button>
           </div>
-          <div>
-            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">المميزات (سطر لكل ميزة - English)</span><span class="t-en">Features (One per line - English)</span></label>
-            <textarea id="newProjFeatEn" rows="3" placeholder="Smart clinical analytics&#10;Clinical decision support" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px; resize:vertical;"></textarea>
+          <div id="newProjFeaturesList" style="display:flex; flex-direction:column; gap:8px;">
+            <!-- Dynamic feature rows -->
           </div>
         </div>
 

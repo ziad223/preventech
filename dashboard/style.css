@@ -1876,6 +1876,73 @@
         }
     }
 
+    .feature-row-editor {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 10px;
+        align-items: center;
+        background: var(--card);
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        transition: border-color .2s ease;
+    }
+
+    .feature-row-editor:focus-within {
+        border-color: var(--purple);
+    }
+
+    .feature-row-editor input {
+        width: 100%;
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--field-bg);
+        color: var(--ink);
+        font-size: .86rem;
+    }
+
+    .btn-trash-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: rgba(255, 82, 82, 0.1);
+        border: 1px solid rgba(255, 82, 82, 0.28);
+        color: var(--danger);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .btn-trash-icon:hover {
+        background: var(--danger);
+        color: #fff;
+        transform: scale(1.06);
+    }
+
+    .btn-trash-icon svg {
+        width: 17px;
+        height: 17px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    @media (max-width: 720px) {
+        .feature-row-editor {
+            grid-template-columns: 1fr;
+        }
+
+        .btn-trash-icon {
+            width: 100%;
+        }
+    }
+
     @media print {
         body * {
             visibility: hidden !important;
