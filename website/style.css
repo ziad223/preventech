@@ -561,14 +561,52 @@
 
     .orbit-wrap {
       position: absolute;
-      top: 41%;
-      inset-inline-end: 24px;
-      transform: translateY(-50%);
-      width: 470px;
-      height: 470px;
-      opacity: .9;
+      bottom: 118px;
+      inset-inline-end: 145px;
+      width: 240px;
+      height: 240px;
       pointer-events: none;
-      z-index: 1;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sphere-aura {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(161, 225, 195, 0.42) 0%, rgba(151, 80, 255, 0.25) 52%, transparent 74%);
+      filter: blur(18px);
+      animation: pulseAura 4s ease-in-out infinite;
+    }
+
+    .sphere-core {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 22px rgba(161, 225, 195, 0.45));
+    }
+
+    .sphere-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .orbit-spin-slow {
+      transform-origin: 120px 120px;
+      animation: spin 22s linear infinite;
+    }
+
+    .orbit-spin-rev {
+      transform-origin: 120px 120px;
+      animation: spin 16s linear infinite reverse;
+    }
+
+    .orbit-spin-med {
+      transform-origin: 120px 120px;
+      animation: spin 12s linear infinite;
     }
 
     .hero-ai-hand {
@@ -593,17 +631,15 @@
       transform: scaleX(-1);
     }
 
-    .orbit-wrap svg {
-      width: 100%;
-      height: 100%;
-      animation: spin 40s linear infinite;
-    }
-
-    .orbit-wrap svg.slow {
-      position: absolute;
-      inset: 0;
-      animation: spin 60s linear infinite reverse;
-      opacity: .55;
+    @keyframes pulseAura {
+      0%, 100% {
+        transform: scale(0.95);
+        opacity: 0.78;
+      }
+      50% {
+        transform: scale(1.06);
+        opacity: 1;
+      }
     }
 
     @keyframes spin {
@@ -613,7 +649,10 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .orbit-wrap svg {
+      .orbit-spin-slow,
+      .orbit-spin-rev,
+      .orbit-spin-med,
+      .sphere-aura {
         animation: none;
       }
     }
@@ -1959,6 +1998,19 @@
       .footer-grid {
         grid-template-columns: repeat(2, 1fr) !important;
         gap: 32px !important;
+      }
+    }
+
+    @media (max-width:1180px) {
+      .hero-ai-hand {
+        width: 370px;
+      }
+
+      .orbit-wrap {
+        width: 195px;
+        height: 195px;
+        bottom: 92px;
+        inset-inline-end: 112px;
       }
     }
 
