@@ -13,40 +13,36 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Deploy website to public_html
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          security: loose
-          local-dir: ./website/
-          server-dir: /
-          state-name: .ftp-deploy-sync-state-website.json
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/.github/**
-            **/.github*
-            **/.DS_Store
-            **/Thumbs.db
+      - name: Install lftp
+        run: sudo apt-get update && sudo apt-get install -y lftp
 
-      - name: Deploy dashboard to public_html/dashboard
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          security: loose
-          local-dir: ./dashboard/
-          server-dir: /dashboard/
-          state-name: .ftp-deploy-sync-state-dashboard.json
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/.github/**
-            **/.github*
-            **/.DS_Store
-            **/Thumbs.db
+      - name: Deploy website and dashboard via FTPS
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          python3 - <<'EOF'
+          import os, pathlib
+          netrc = pathlib.Path.home() / ".netrc"
+          server = os.environ["FTP_SERVER"].strip()
+          user = os.environ["FTP_USERNAME"].strip()
+          password = os.environ["FTP_PASSWORD"]
+          netrc.write_text(f"machine {server}\nlogin {user}\npassword {password}\n")
+          netrc.chmod(0o600)
+          EOF
+
+          lftp -e "
+            set ftp:ssl-allow true;
+            set ftp:ssl-protect-data true;
+            set ssl:verify-certificate false;
+            set ftp:passive-mode true;
+            set net:timeout 20;
+            set net:max-retries 3;
+            set net:reconnect-interval-base 5;
+            open \"$FTP_SERVER\";
+            mirror -R --verbose --no-perms --exclude '^\.git' --exclude '^\.github' ./website /;
+            mirror -R --verbose --no-perms --exclude '^\.git' --exclude '^\.github' ./dashboard /dashboard;
+            bye
+          "
+          rm -f ~/.netrc
