@@ -655,45 +655,106 @@
       box-shadow: 0 0 12px #FFFFFF, 0 0 20px #5CE1E6;
     }
 
-    .holo-globe {
+    .sphere-3d-tilt {
       position: relative;
-      width: 104px;
-      height: 104px;
-      border-radius: 50%;
-      overflow: hidden;
-      background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0%, rgba(161, 225, 195, 0.72) 32%, rgba(92, 225, 230, 0.36) 66%, rgba(151, 80, 255, 0.28) 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.7);
-      box-shadow: 0 0 26px rgba(161, 225, 195, 0.55), inset 0 0 18px rgba(255, 255, 255, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 108px;
+      height: 108px;
+      transform-style: preserve-3d;
+      transform: rotateX(-16deg) rotateZ(12deg);
     }
 
-    .globe-grid-spin {
+    .sphere-3d-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      animation: sphereSpin3D 6.5s linear infinite;
+    }
+
+    .sphere-core-glow {
       position: absolute;
-      inset: -12px;
-      background-image:
-        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0 1px, transparent 1px 18px),
-        repeating-linear-gradient(0deg, rgba(161, 225, 195, 0.24) 0 1px, transparent 1px 18px);
-      animation: globeScroll 3.8s linear infinite;
-      opacity: 0.75;
+      inset: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.92), rgba(161, 225, 195, 0.65) 45%, rgba(151, 80, 255, 0.35) 100%);
+      box-shadow: 0 0 26px rgba(161, 225, 195, 0.75), inset 0 0 18px rgba(255, 255, 255, 0.6);
+      transform: translateZ(0);
     }
 
-    .globe-meridians {
+    .s-meridian {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      animation: spin 10s linear infinite;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.58);
+      box-shadow: 0 0 8px rgba(161, 225, 195, 0.25);
     }
 
-    .globe-pulse {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      height: 100%;
-      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.85));
-      animation: pulseEcg 2.2s ease-in-out infinite;
+    .s-meridian.m0 { transform: rotateY(0deg); }
+    .s-meridian.m1 { transform: rotateY(30deg); border-color: rgba(161, 225, 195, 0.65); }
+    .s-meridian.m2 { transform: rotateY(60deg); }
+    .s-meridian.m3 { transform: rotateY(90deg); border-color: rgba(161, 225, 195, 0.75); }
+    .s-meridian.m4 { transform: rotateY(120deg); }
+    .s-meridian.m5 { transform: rotateY(150deg); border-color: rgba(161, 225, 195, 0.65); }
+
+    .s-lat {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      border-radius: 50%;
+      border: 1.5px solid rgba(161, 225, 195, 0.75);
+      transform-style: preserve-3d;
+    }
+
+    .s-lat.lat-eq {
+      width: 108px;
+      height: 108px;
+      margin: -54px 0 0 -54px;
+      border-color: rgba(255, 255, 255, 0.85);
+      transform: rotateX(90deg);
+    }
+
+    .s-lat.lat-top {
+      width: 84px;
+      height: 84px;
+      margin: -42px 0 0 -42px;
+      transform: rotateX(90deg) translateZ(34px);
+    }
+
+    .s-lat.lat-bot {
+      width: 84px;
+      height: 84px;
+      margin: -42px 0 0 -42px;
+      transform: rotateX(90deg) translateZ(-34px);
+    }
+
+    .lat-node {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 0 12px #A1E1C3, 0 0 18px #FFFFFF;
+    }
+
+    .lat-node.n1 {
+      top: -4px;
+      left: 50%;
+      margin-left: -4px;
+    }
+
+    .lat-node.n2 {
+      bottom: -4px;
+      left: 50%;
+      margin-left: -4px;
+      background: #A1E1C3;
+    }
+
+    @keyframes sphereSpin3D {
+      from {
+        transform: rotateY(0deg);
+      }
+      to {
+        transform: rotateY(360deg);
+      }
     }
 
     .hero-ai-hand {
