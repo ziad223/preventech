@@ -1141,67 +1141,22 @@
           </div>
         </div>
 
-        <!-- SECTION 3: SOLUTIONS & PRODUCTS -->
+        <!-- SECTION 3: SOLUTIONS & PROJECTS MANAGER -->
         <div class="panel" style="margin-bottom:24px;">
-          <div class="panel-head">
-            <h3>🩺 <span class="t-ar">تعديل قسم الحلول والمنتجات (Mo'eenTech AI)</span><span class="t-en">Edit Products
-                & Solutions</span></h3>
+          <div class="panel-head" style="flex-wrap:wrap; gap:12px;">
+            <h3>🩺 <span class="t-ar">إدارة المشاريع والحلول (تعديل الصور والنصوص وإضافة مشاريع)</span><span class="t-en">Projects &amp; Solutions Manager (Images, Text &amp; Add New)</span></h3>
+            <button type="button" class="btn-primary" id="addCmsProjectBtn" style="padding:8px 16px; font-size:.84rem;">
+              <span class="t-ar">+ إضافة مشروع جديد</span><span class="t-en">+ Add New Project</span>
+            </button>
           </div>
-          <div style="display:flex; flex-direction:column; gap:16px;">
-            <div class="grid-2-col">
-              <div>
-                <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">اسم المنتج
-                    الرئيسي (عربي)</span><span class="t-en">Product Headline (Arabic)</span></label>
-                <input type="text" id="cms_prod_title_ar" value="ذكاء اصطناعي للكشف المبكر عن مضاعفات القدم السكرية"
-                  style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
-              </div>
-              <div>
-                <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">اسم المنتج
-                    الرئيسي (English)</span><span class="t-en">Product Headline (English)</span></label>
-                <input type="text" id="cms_prod_title_en" value="AI-Powered Diabetic Foot Care"
-                  style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
-              </div>
-            </div>
-
-            <div class="grid-2-col">
-              <div>
-                <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">وصف المنتج
-                    (عربي)</span><span class="t-en">Product Description (Arabic)</span></label>
-                <textarea id="cms_prod_desc_ar" rows="3"
-                  style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">Mo'eenTech هو برنامج طبي ذكي (Software as a Medical Device) يعتمد على الذكاء الاصطناعي لمساعدة مقدمي الرعاية الصحية في الكشف المبكر عن مضاعفات القدم السكرية، وتقييم مستوى الخطورة، وترتيب أولويات المرضى، ودعم اتخاذ القرار السريري.</textarea>
-              </div>
-              <div>
-                <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">وصف المنتج
-                    (English)</span><span class="t-en">Product Description (English)</span></label>
-                <textarea id="cms_prod_desc_en" rows="3"
-                  style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">Mo'eenTech is an Artificial Intelligence-powered Software as a Medical Device (SaMD) designed to support healthcare professionals in the early detection of diabetic foot complications, automated risk assessment, patient prioritization, and remote monitoring.</textarea>
-              </div>
-              <div class="grid-3-col" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:14px;">
-                <div>
-                  <label style="font-size:.82rem; font-weight:700; color:var(--purple-deep);"><span class="t-ar">رابط
-                      حساب
-                      منصة X (تويتر)</span><span class="t-en">X (Twitter) URL</span></label>
-                  <input type="text" id="cms_social_twitter" value="https://x.com/PrevenTechCO?s=20"
-                    style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
-                </div>
-                <div>
-                  <label style="font-size:.82rem; font-weight:700; color:var(--purple-deep);"><span class="t-ar">رابط
-                      حساب
-                      إنستغرام (Instagram)</span><span class="t-en">Instagram URL</span></label>
-                  <input type="text" id="cms_social_instagram" value="https://www.instagram.com/preventech.sa"
-                    style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
-                </div>
-                <div>
-                  <label style="font-size:.82rem; font-weight:700; color:var(--purple-deep);"><span class="t-ar">رابط
-                      حساب
-                      لينكد إن (LinkedIn)</span><span class="t-en">LinkedIn URL</span></label>
-                  <input type="text" id="cms_social_linkedin"
-                    value="https://www.linkedin.com/company/preventechco/?viewAsMember=true"
-                    style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
-                </div>
-              </div>
-            </div>
+          <p style="font-size:.84rem; color:var(--ink-soft); margin:-4px 0 14px;">
+            <span class="t-ar">يمكنك تعديل نصوص وصور المشاريع الحالية (Mo'eenTech و Healora) أو إضافة مشاريع جديدة لتظهر مباشرة في الموقع.</span>
+            <span class="t-en">Edit existing project titles, descriptions, features, and images (Mo'eenTech &amp; Healora) or add new projects to publish live.</span>
+          </p>
+          <div id="cmsProjectsList" style="display:flex; flex-direction:column; gap:18px;">
+            <!-- Populated dynamically via JS -->
           </div>
+        </div>
 
           <!-- SECTION: ACHIEVEMENTS & GALLERY MANAGER -->
           <div class="panel" style="margin-bottom:24px;">
@@ -1511,12 +1466,11 @@
             </div>
           </div>
 
-          <!-- SECTION 6: CONTACT INFO & FOOTER SOCIAL MEDIA LINKS -->
+          <!-- SECTION 6: CONTACT INFO & SOCIAL MEDIA LINKS -->
           <div class="panel" style="margin-bottom:24px;">
             <div class="panel-head">
-              <h3>📞 <span class="t-ar">بيانات التواصل وروابط السوشيال ميديا بالفوتر</span><span class="t-en">Edit
-                  Contact
-                  Info & Footer Social Media</span></h3>
+              <h3>📞 <span class="t-ar">بيانات التواصل وروابط السوشيال ميديا (قسم التواصل والفوتر)</span><span class="t-en">Edit
+                  Contact Info &amp; Social Media (Contact Section &amp; Footer)</span></h3>
             </div>
             <div style="display:flex; flex-direction:column; gap:16px;">
               <div class="grid-3-col" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:14px;">

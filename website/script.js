@@ -375,6 +375,60 @@
     }
 
     // ================= WEBSITE DYNAMIC CONTENT SYNC =================
+    const defaultProjectLogos = {};
+    document.querySelectorAll('#solutionsList .product-card').forEach(card => {
+      const id = card.getAttribute('data-project-id');
+      const img = card.querySelector('.product-logo-plate img');
+      if (id && img) defaultProjectLogos[id] = img.src;
+    });
+
+    function escapeTextHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateExistingProjectCard(card, proj, fallbackImg) {
+      if (!card || !proj) return;
+      const imgEl = card.querySelector('.product-logo-plate img');
+      if (imgEl) {
+        imgEl.src = (proj.image && proj.image.length > 5) ? proj.image : (fallbackImg || 'logo.png');
+        if (proj.brand) imgEl.alt = `${proj.brand} logo`;
+      }
+      const tagAr = card.querySelector('.product-tagline.t-ar');
+      const tagEn = card.querySelector('.product-tagline.t-en');
+      if (tagAr && proj.tagline_ar) tagAr.textContent = proj.tagline_ar;
+      if (tagEn && proj.tagline_en) tagEn.textContent = proj.tagline_en;
+
+      const h3Ar = card.querySelector('.product-body h3 .t-ar');
+      const h3En = card.querySelector('.product-body h3 .t-en');
+      if (h3Ar && proj.title_ar) h3Ar.textContent = proj.title_ar;
+      if (h3En && proj.title_en) h3En.textContent = proj.title_en;
+
+      const pAr = card.querySelector('.product-body p.t-ar');
+      const pEn = card.querySelector('.product-body p.t-en');
+      if (pAr && proj.desc_ar) pAr.textContent = proj.desc_ar;
+      if (pEn && proj.desc_en) pEn.textContent = proj.desc_en;
+
+      const ul = card.querySelector('.feature-list');
+      if (ul && (Array.isArray(proj.features_ar) || Array.isArray(proj.features_en))) {
+        const arList = Array.isArray(proj.features_ar) ? proj.features_ar : [];
+        const enList = Array.isArray(proj.features_en) ? proj.features_en : [];
+        const len = Math.max(arList.length, enList.length);
+        if (len > 0) {
+          let html = '';
+          for (let i = 0; i < len; i++) {
+            const arTxt = escapeTextHtml(arList[i] || enList[i] || '');
+            const enTxt = escapeTextHtml(enList[i] || arList[i] || '');
+            html += `<li><i></i><span class="t-ar">${arTxt}</span><span class="t-en">${enTxt}</span></li>`;
+          }
+          ul.innerHTML = html;
+        }
+      }
+    }
+
     function applyCmsDataToLandingPage() {
       try {
         const raw = localStorage.getItem('preventech_cms_data');
@@ -432,8 +486,70 @@
           if (aboutP1En && data.about.p1_en) aboutP1En.textContent = data.about.p1_en;
         }
 
-        // Solutions & Products
-        if (data.solutions) {
+        // Solutions & Projects (Built-in + Custom Added Projects)
+        const solutionsList = document.getElementById('solutionsList');
+        if (Array.isArray(data.projects) && data.projects.length > 0 && solutionsList) {
+          solutionsList.querySelectorAll('.product-card[data-custom-project="true"]').forEach(el => el.remove());
+
+          data.projects.forEach(proj => {
+            const existingCard = solutionsList.querySelector(`.product-card[data-project-id="${proj.id}"]`);
+            if (existingCard) {
+              updateExistingProjectCard(existingCard, proj, defaultProjectLogos[proj.id]);
+            } else {
+              const card = document.createElement('div');
+              card.className = 'product-card custom-project';
+              card.setAttribute('data-project-id', proj.id || '');
+              card.setAttribute('data-custom-project', 'true');
+
+              const arList = Array.isArray(proj.features_ar) ? proj.features_ar : [];
+              const enList = Array.isArray(proj.features_en) ? proj.features_en : [];
+              const len = Math.max(arList.length, enList.length);
+              let featHtml = '';
+              for (let i = 0; i < len; i++) {
+                featHtml += `<li><i></i><span class="t-ar">${escapeTextHtml(arList[i] || enList[i] || '')}</span><span class="t-en">${escapeTextHtml(enList[i] || arList[i] || '')}</span></li>`;
+              }
+              const imgSrc = (proj.image && proj.image.length > 5) ? proj.image : 'logo.png';
+              const plateClass = (proj.image && proj.image.length > 5) ? 'product-logo-plate' : 'product-logo-plate plate-transparent';
+
+              card.innerHTML = `
+                <div class="product-media">
+                  <div class="${plateClass}"><img src="${escapeTextHtml(imgSrc)}" alt="${escapeTextHtml(proj.brand || 'Project')} logo"></div>
+                  ${proj.brand ? `<div style="font-size:1.15rem;font-weight:800;color:#fff;">${escapeTextHtml(proj.brand)}</div>` : ''}
+                  <div class="product-tagline t-ar">${escapeTextHtml(proj.tagline_ar || '')}</div>
+                  <div class="product-tagline t-en">${escapeTextHtml(proj.tagline_en || '')}</div>
+                </div>
+                <div class="product-body">
+                  <h3><span class="t-ar">${escapeTextHtml(proj.title_ar || '')}</span><span class="t-en">${escapeTextHtml(proj.title_en || '')}</span></h3>
+                  <p class="t-ar">${escapeTextHtml(proj.desc_ar || '')}</p>
+                  <p class="t-en">${escapeTextHtml(proj.desc_en || '')}</p>
+                  ${featHtml ? `<ul class="feature-list">${featHtml}</ul>` : ''}
+                  <a href="#contact" class="btn btn-sm btn-product btn-custom-project">
+                    <span class="t-ar">اعرف المزيد</span><span class="t-en">Learn More</span>
+                  </a>
+                </div>
+              `;
+              solutionsList.appendChild(card);
+            }
+          });
+
+          // Sync custom projects into Booking Solution dropdowns
+          ['bkSolutionAr', 'bkSolutionEn'].forEach(selId => {
+            const sel = document.getElementById(selId);
+            if (!sel) return;
+            sel.querySelectorAll('option[data-custom-opt="true"]').forEach(o => o.remove());
+            const anchor = sel.options[Math.min(2, sel.options.length - 1)] || null;
+            data.projects.forEach(proj => {
+              if (proj.id !== 'moeentech' && proj.id !== 'healora' && proj.brand) {
+                const opt = document.createElement('option');
+                opt.textContent = proj.brand;
+                opt.value = proj.brand;
+                opt.setAttribute('data-custom-opt', 'true');
+                if (anchor) sel.insertBefore(opt, anchor);
+                else sel.appendChild(opt);
+              }
+            });
+          });
+        } else if (data.solutions) {
           const prodH3Ar = document.querySelector('.product-card.moeentech h3 .t-ar');
           const prodH3En = document.querySelector('.product-card.moeentech h3 .t-en');
           const prodPAr = document.querySelector('.product-card.moeentech p.t-ar');
@@ -461,26 +577,47 @@
           if (processTitleEn && data.process.title_en) processTitleEn.textContent = data.process.title_en;
         }
 
-        // Contact Info
+        // Contact Info (Synced across Contact Section AND Footer)
         if (data.contact) {
           const emailEl = document.getElementById('footerEmailDisplay');
           const phoneEl = document.getElementById('footerPhoneDisplay');
           const locEl = document.getElementById('footerLocDisplay');
+          const contactEmailEl = document.getElementById('contactEmailDisplay');
+          const contactPhoneEl = document.getElementById('contactPhoneDisplay');
+          const contactLocAr = document.getElementById('contactLocAr');
+          const contactLocEn = document.getElementById('contactLocEn');
 
-          if (emailEl && data.contact.email) emailEl.innerHTML = `✉ ${data.contact.email}`;
-          if (phoneEl && data.contact.phone) phoneEl.innerHTML = `☎ ${data.contact.phone}`;
-          if (locEl && data.contact.location) locEl.innerHTML = `📍 ${data.contact.location}`;
+          if (data.contact.email) {
+            const safeEmail = escapeTextHtml(data.contact.email);
+            if (emailEl) emailEl.innerHTML = `✉ ${safeEmail}`;
+            if (contactEmailEl) contactEmailEl.innerHTML = `<span class="ic">✉</span> ${safeEmail}`;
+          }
+          if (data.contact.phone) {
+            const safePhone = escapeTextHtml(data.contact.phone);
+            if (phoneEl) phoneEl.innerHTML = `☎ ${safePhone}`;
+            if (contactPhoneEl) contactPhoneEl.innerHTML = `<span class="ic">☎</span> ${safePhone}`;
+          }
+          if (data.contact.location) {
+            const safeLoc = escapeTextHtml(data.contact.location);
+            if (locEl) locEl.innerHTML = `📍 ${safeLoc}`;
+            if (contactLocAr) contactLocAr.textContent = data.contact.location;
+            if (contactLocEn && data.contact.location !== 'الرياض، المملكة العربية السعودية') {
+              contactLocEn.textContent = data.contact.location;
+            }
+          }
         }
 
-        // Social Links
+        // Social Links (Synced across Contact Section AND Footer)
         if (data.social) {
-          const twitterBtn = document.querySelector('footer .social-row a[aria-label*="X"]');
-          const instagramBtn = document.querySelector('footer .social-row a[aria-label*="Instagram"]');
-          const linkedinBtn = document.querySelector('footer .social-row a[aria-label*="LinkedIn"]');
-
-          if (twitterBtn && data.social.twitter) twitterBtn.href = data.social.twitter;
-          if (instagramBtn && data.social.instagram) instagramBtn.href = data.social.instagram;
-          if (linkedinBtn && data.social.linkedin) linkedinBtn.href = data.social.linkedin;
+          if (data.social.twitter) {
+            document.querySelectorAll('.social-row a[aria-label*="X"]').forEach(el => { el.href = data.social.twitter; });
+          }
+          if (data.social.instagram) {
+            document.querySelectorAll('.social-row a[aria-label*="Instagram"]').forEach(el => { el.href = data.social.instagram; });
+          }
+          if (data.social.linkedin) {
+            document.querySelectorAll('.social-row a[aria-label*="LinkedIn"]').forEach(el => { el.href = data.social.linkedin; });
+          }
         }
 
         // Achievements Section

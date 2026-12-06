@@ -643,6 +643,67 @@
       { num: '07', ar: 'تقنيات الرعاية الصحية الآمنة', en: 'Secure Healthcare Technologies' }
     ];
 
+    const defaultProjects = [
+      {
+        id: 'moeentech',
+        brand: "Mo'eenTech",
+        tagline_ar: 'برنامج طبي ذكي (SaMD)',
+        tagline_en: 'AI-Powered Software as a Medical Device',
+        title_ar: 'ذكاء اصطناعي للكشف المبكر عن مضاعفات القدم السكرية',
+        title_en: 'AI-Powered Diabetic Foot Care',
+        desc_ar: "Mo'eenTech هو برنامج طبي ذكي (Software as a Medical Device) يعتمد على الذكاء الاصطناعي لمساعدة مقدمي الرعاية الصحية في الكشف المبكر عن مضاعفات القدم السكرية، وتقييم مستوى الخطورة، وترتيب أولويات المرضى، ودعم اتخاذ القرار السريري.",
+        desc_en: "Mo'eenTech is an Artificial Intelligence-powered Software as a Medical Device (SaMD) designed to support healthcare professionals in the early detection of diabetic foot complications, automated risk assessment, patient prioritization, and remote monitoring.",
+        features_ar: [
+          'تحليل صور القدم بالذكاء الاصطناعي',
+          'تقييم مستوى خطورة المرضى',
+          'دعم اتخاذ القرار السريري',
+          'ترتيب أولويات المرضى',
+          'المتابعة عن بُعد',
+          'لوحة تحكم لمقدمي الرعاية الصحية',
+          'تحسين جودة الرعاية الوقائية'
+        ],
+        features_en: [
+          'AI-powered medical image analysis',
+          'Diabetic foot risk assessment',
+          'Clinical decision support',
+          'Patient prioritization',
+          'Remote patient monitoring',
+          'Healthcare provider dashboard',
+          'Preventive care support'
+        ],
+        image: ''
+      },
+      {
+        id: 'healora',
+        brand: 'Healora',
+        tagline_ar: 'منصة تشغيل المستشفيات الذكية',
+        tagline_en: 'Intelligent Hospital Operations Platform',
+        title_ar: 'منصة ذكية لتحسين تدفق المرضى ورفع كفاءة تشغيل المستشفيات',
+        title_en: 'Intelligent Hospital Operations Platform',
+        desc_ar: 'Healora هي منصة تعتمد على الذكاء الاصطناعي لتحليل بيانات المستشفيات بشكل لحظي، والتنبؤ بحركة المرضى وأوقات الخروج، وإرسال تنبيهات استباقية تساعد على تحسين إدارة الأسرة، وتقليل الاختناقات التشغيلية، ورفع كفاءة استخدام الموارد.',
+        desc_en: 'Healora is an AI-powered platform designed to optimize hospital operations through real-time data analysis, predictive patient flow management, and intelligent discharge planning. By leveraging Artificial Intelligence, Healora helps hospitals reduce discharge delays, improve bed utilization, optimize resource allocation, and enhance operational efficiency.',
+        features_ar: [
+          'التنبؤ بوقت خروج المرضى',
+          'تحسين إدارة الأسرة',
+          'مراقبة تدفق المرضى لحظيًا',
+          'تنبيهات ذكية استباقية',
+          'تحسين توزيع الكوادر',
+          'التكامل مع أنظمة المستشفيات عبر HL7 FHIR',
+          'حماية البيانات من خلال التشفير وتجهيل الهوية'
+        ],
+        features_en: [
+          'Predictive patient discharge',
+          'Bed management optimization',
+          'Real-time patient flow monitoring',
+          'Intelligent predictive alerts',
+          'Resource allocation recommendations',
+          'HL7 FHIR integration',
+          'Secure and privacy-focused data management'
+        ],
+        image: ''
+      }
+    ];
+
     let cmsData = {
       hero: {
         title_ar: 'نقود التحول الصحي عبر حلول تقنية مبتكرة',
@@ -657,6 +718,7 @@
         p1_ar: 'PrevenTech هي شركة سعودية متخصصة في التقنية الصحية (HealthTech)، نطوّر حلولًا رقمية مبتكرة تعتمد على الذكاء الاصطناعي لمعالجة التحديات الصحية وتحسين كفاءة منظومة الرعاية الصحية.',
         p1_en: 'PrevenTech is a Saudi HealthTech company dedicated to developing innovative digital healthcare solutions powered by Artificial Intelligence.'
       },
+      projects: JSON.parse(JSON.stringify(defaultProjects)),
       why_items: JSON.parse(JSON.stringify(defaultWhyItems)),
       achievements: {
         title_ar: 'PrevenTech ضمن المعسكر التدريبي الوطني للذكاء الاصطناعي الصحي',
@@ -760,6 +822,246 @@
       }
     }
 
+    function escapeHtmlAttr(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function compressImageToDataUrl(file, maxSize, callback) {
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const rawUrl = evt.target.result;
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSize || h > maxSize) {
+            if (w >= h) {
+              h = Math.round((h * maxSize) / w);
+              w = maxSize;
+            } else {
+              w = Math.round((w * maxSize) / h);
+              h = maxSize;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const isPng = file.type === 'image/png' || file.type === 'image/webp' || file.type === 'image/svg+xml';
+          const out = isPng ? canvas.toDataURL('image/webp', 0.86) : canvas.toDataURL('image/jpeg', 0.84);
+          callback(out && out.length < rawUrl.length ? out : rawUrl);
+        };
+        img.onerror = () => callback(rawUrl);
+        img.src = rawUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function ensureCmsProjects() {
+      if (!Array.isArray(cmsData.projects) || cmsData.projects.length === 0) {
+        cmsData.projects = JSON.parse(JSON.stringify(defaultProjects));
+      }
+      if (cmsData.solutions && cmsData.projects[0] && cmsData.projects[0].id === 'moeentech') {
+        if (cmsData.solutions.title_ar && !cmsData._projectsMigrated) cmsData.projects[0].title_ar = cmsData.solutions.title_ar;
+        if (cmsData.solutions.title_en && !cmsData._projectsMigrated) cmsData.projects[0].title_en = cmsData.solutions.title_en;
+        if (cmsData.solutions.desc_ar && !cmsData._projectsMigrated) cmsData.projects[0].desc_ar = cmsData.solutions.desc_ar;
+        if (cmsData.solutions.desc_en && !cmsData._projectsMigrated) cmsData.projects[0].desc_en = cmsData.solutions.desc_en;
+      }
+    }
+
+    function renderCmsProjectsList() {
+      const container = document.getElementById('cmsProjectsList');
+      if (!container) return;
+      ensureCmsProjects();
+      container.innerHTML = '';
+
+      cmsData.projects.forEach((proj, index) => {
+        const isCore = proj.id === 'moeentech' || proj.id === 'healora';
+        const card = document.createElement('div');
+        card.style.cssText = 'background:var(--field-bg); border:1px solid var(--line); border-radius:16px; padding:18px; display:flex; flex-direction:column; gap:14px;';
+
+        const featAr = Array.isArray(proj.features_ar) ? proj.features_ar.join('\n') : '';
+        const featEn = Array.isArray(proj.features_en) ? proj.features_en.join('\n') : '';
+        const hasCustomImg = Boolean(proj.image && proj.image.length > 5);
+
+        card.innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--line); padding-bottom:12px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="background:var(--grad); color:#fff; width:28px; height:28px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:.82rem;">${index + 1}</span>
+              <b style="font-size:1rem; color:var(--ink);">${escapeHtmlAttr(proj.brand || 'New Project')}</b>
+              ${isCore ? `<span style="font-size:.72rem; padding:3px 9px; border-radius:999px; background:var(--grad-soft); color:var(--purple-deep); font-weight:700;"><span class="t-ar">أساسي</span><span class="t-en">Core</span></span>` : `<span style="font-size:.72rem; padding:3px 9px; border-radius:999px; background:rgba(46,189,133,0.14); color:var(--success); font-weight:700;"><span class="t-ar">مضاف</span><span class="t-en">Custom</span></span>`}
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label style="cursor:pointer; padding:6px 12px; border-radius:10px; background:var(--card); border:1px solid var(--purple); color:var(--purple-deep); font-size:.8rem; font-weight:700;">
+                <span class="t-ar">🖼️ تغيير صورة المشروع</span><span class="t-en">🖼️ Change Image</span>
+                <input type="file" accept="image/*" data-proj-file="${index}" style="display:none;">
+              </label>
+              ${hasCustomImg ? `<button type="button" data-proj-reset-img="${index}" style="padding:6px 10px; border-radius:10px; background:rgba(255,176,32,0.12); color:var(--warning); border:1px solid rgba(255,176,32,0.3); font-size:.78rem; font-weight:700;"><span class="t-ar">إزالة الصورة</span><span class="t-en">Reset Image</span></button>` : ''}
+              ${!isCore ? `<button type="button" data-proj-del="${index}" style="padding:6px 10px; border-radius:10px; background:rgba(255,82,82,0.12); color:var(--danger); border:1px solid rgba(255,82,82,0.3); font-size:.78rem; font-weight:700;"><span class="t-ar">حذف 🗑️</span><span class="t-en">Delete 🗑️</span></button>` : ''}
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--card); padding:12px 14px; border-radius:12px; border:1px solid var(--line);">
+            <div style="width:72px; height:52px; border-radius:10px; background:var(--field-bg); border:1px dashed var(--line); display:flex; align-items:center; justify-content:center; overflow:hidden; flex:none;">
+              ${hasCustomImg ? `<img src="${escapeHtmlAttr(proj.image)}" alt="" style="max-width:100%; max-height:100%; object-fit:contain;">` : `<span style="font-size:.72rem; color:var(--ink-soft); text-align:center;">${isCore ? 'Default' : 'Logo'}</span>`}
+            </div>
+            <div style="flex:1; min-width:200px;">
+              <label style="font-size:.78rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">اسم المشروع / المنتج (Brand)</span><span class="t-en">Project Brand Name</span></label>
+              <input type="text" data-proj-idx="${index}" data-proj-field="brand" value="${escapeHtmlAttr(proj.brand)}" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+            </div>
+          </div>
+
+          <div class="grid-2-col">
+            <div>
+              <label style="font-size:.78rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">الشارة الفرعية (عربي)</span><span class="t-en">Tagline (Arabic)</span></label>
+              <input type="text" data-proj-idx="${index}" data-proj-field="tagline_ar" value="${escapeHtmlAttr(proj.tagline_ar)}" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); margin-top:4px;">
+            </div>
+            <div>
+              <label style="font-size:.78rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">الشارة الفرعية (English)</span><span class="t-en">Tagline (English)</span></label>
+              <input type="text" data-proj-idx="${index}" data-proj-field="tagline_en" value="${escapeHtmlAttr(proj.tagline_en)}" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); margin-top:4px;">
+            </div>
+          </div>
+
+          <div class="grid-2-col">
+            <div>
+              <label style="font-size:.78rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">العنوان الرئيسي (عربي)</span><span class="t-en">Headline (Arabic)</span></label>
+              <input type="text" data-proj-idx="${index}" data-proj-field="title_ar" value="${escapeHtmlAttr(proj.title_ar)}" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); margin-top:4px;">
+            </div>
+            <div>
+              <label style="font-size:.78rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">العنوان الرئيسي (English)</span><span class="t-en">Headline (English)</span></label>
+              <input type="text" data-proj-idx="${index}" data-proj-field="title_en" value="${escapeHtmlAttr(proj.title_en)}" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); margin-top:4px;">
+            </div>
+          </div>
+
+          <div class="grid-2-col">
+            <div>
+              <label style="font-size:.78rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">وصف المشروع (عربي)</span><span class="t-en">Description (Arabic)</span></label>
+              <textarea rows="3" data-proj-idx="${index}" data-proj-field="desc_ar" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); margin-top:4px; resize:vertical;">${escapeHtmlAttr(proj.desc_ar)}</textarea>
+            </div>
+            <div>
+              <label style="font-size:.78rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">وصف المشروع (English)</span><span class="t-en">Description (English)</span></label>
+              <textarea rows="3" data-proj-idx="${index}" data-proj-field="desc_en" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); margin-top:4px; resize:vertical;">${escapeHtmlAttr(proj.desc_en)}</textarea>
+            </div>
+          </div>
+
+          <div class="grid-2-col">
+            <div>
+              <label style="font-size:.78rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">المميزات (سطر لكل ميزة - عربي)</span><span class="t-en">Features (One per line - Arabic)</span></label>
+              <textarea rows="4" data-proj-idx="${index}" data-proj-field="features_ar" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); margin-top:4px; resize:vertical;">${escapeHtmlAttr(featAr)}</textarea>
+            </div>
+            <div>
+              <label style="font-size:.78rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">المميزات (سطر لكل ميزة - English)</span><span class="t-en">Features (One per line - English)</span></label>
+              <textarea rows="4" data-proj-idx="${index}" data-proj-field="features_en" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); margin-top:4px; resize:vertical;">${escapeHtmlAttr(featEn)}</textarea>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll('[data-proj-idx]').forEach(el => {
+        el.addEventListener('input', (e) => {
+          const idx = parseInt(e.target.getAttribute('data-proj-idx'), 10);
+          const field = e.target.getAttribute('data-proj-field');
+          if (!cmsData.projects[idx]) return;
+          if (field === 'features_ar' || field === 'features_en') {
+            cmsData.projects[idx][field] = e.target.value.split('\n').map(s => s.trim()).filter(Boolean);
+          } else {
+            cmsData.projects[idx][field] = e.target.value;
+          }
+          cmsData._projectsMigrated = true;
+        });
+      });
+
+      container.querySelectorAll('[data-proj-file]').forEach(input => {
+        input.addEventListener('change', (e) => {
+          const idx = parseInt(e.target.getAttribute('data-proj-file'), 10);
+          const file = e.target.files && e.target.files[0];
+          if (!file || !cmsData.projects[idx]) return;
+          if (!file.type.startsWith('image/')) {
+            showToast('خطأ في الملف', 'يرجى اختيار صورة صالحة (PNG, JPG, WEBP).', 'danger');
+            return;
+          }
+          compressImageToDataUrl(file, 700, (compressed) => {
+            cmsData.projects[idx].image = compressed;
+            cmsData._projectsMigrated = true;
+            renderCmsProjectsList();
+            saveCmsToStorage(false);
+            showToast('تم تحديث صورة المشروع 🖼️', `تم حفظ صورة "${cmsData.projects[idx].brand}" ونشرها على الموقع فوراً.`, 'success');
+          });
+        });
+      });
+
+      container.querySelectorAll('[data-proj-reset-img]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-proj-reset-img'), 10);
+          if (!cmsData.projects[idx]) return;
+          cmsData.projects[idx].image = '';
+          cmsData._projectsMigrated = true;
+          renderCmsProjectsList();
+          saveCmsToStorage(false);
+          showToast('تمت استعادة الصورة', 'تمت إزالة الصورة المخصصة بنجاح.', 'info');
+        });
+      });
+
+      container.querySelectorAll('[data-proj-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-proj-del'), 10);
+          const proj = cmsData.projects[idx];
+          if (!proj) return;
+          const isAr = document.body.classList.contains('lang-ar');
+          showConfirm(
+            isAr ? 'حذف المشروع' : 'Delete Project',
+            isAr ? `هل أنت متأكد من حذف مشروع "${proj.brand}"؟` : `Are you sure you want to delete "${proj.brand}"?`,
+            () => {
+              cmsData.projects.splice(idx, 1);
+              cmsData._projectsMigrated = true;
+              renderCmsProjectsList();
+              saveCmsToStorage(false);
+              showToast(isAr ? 'تم حذف المشروع 🗑️' : 'Project Deleted 🗑️', proj.brand, 'info');
+            }
+          );
+        });
+      });
+    }
+
+    const addCmsProjectBtn = document.getElementById('addCmsProjectBtn');
+    if (addCmsProjectBtn) {
+      addCmsProjectBtn.addEventListener('click', () => {
+        ensureCmsProjects();
+        const num = cmsData.projects.length + 1;
+        cmsData.projects.push({
+          id: 'proj-' + Date.now(),
+          brand: `Project ${num}`,
+          tagline_ar: 'حل صحي ذكي مدعوم بالذكاء الاصطناعي',
+          tagline_en: 'AI-Powered Healthcare Solution',
+          title_ar: 'عنوان المشروع الجديد',
+          title_en: 'New Healthcare Project Headline',
+          desc_ar: 'اكتب هنا وصف المشروع وكيف يساهم في تحسين جودة الرعاية الصحية.',
+          desc_en: 'Describe your new solution and how it enhances clinical and operational healthcare outcomes.',
+          features_ar: ['تحليل ذكي للبيانات السريرية', 'دعم اتخاذ القرار الطبي'],
+          features_en: ['Smart clinical data analysis', 'Clinical decision support'],
+          image: ''
+        });
+        cmsData._projectsMigrated = true;
+        renderCmsProjectsList();
+        const container = document.getElementById('cmsProjectsList');
+        if (container && container.lastElementChild) {
+          container.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        const isAr = document.body.classList.contains('lang-ar');
+        showToast(
+          isAr ? 'تمت إضافة مشروع جديد ✨' : 'New Project Added ✨',
+          isAr ? 'عدّل البيانات وارفع الصورة ثم اضغط «تحديث الواجهة والموقع».' : 'Edit details, upload an image, then click Update Website.',
+          'success'
+        );
+      });
+    }
+
     function renderWhyItemsInputs() {
       const container = document.getElementById('cms_why_items_container');
       if (!container) return;
@@ -813,12 +1115,8 @@
         if (document.getElementById('cms_about_p1_en')) document.getElementById('cms_about_p1_en').value = cmsData.about.p1_en || '';
       }
 
-      if (cmsData.solutions) {
-        if (document.getElementById('cms_prod_title_ar')) document.getElementById('cms_prod_title_ar').value = cmsData.solutions.title_ar || '';
-        if (document.getElementById('cms_prod_title_en')) document.getElementById('cms_prod_title_en').value = cmsData.solutions.title_en || '';
-        if (document.getElementById('cms_prod_desc_ar')) document.getElementById('cms_prod_desc_ar').value = cmsData.solutions.desc_ar || '';
-        if (document.getElementById('cms_prod_desc_en')) document.getElementById('cms_prod_desc_en').value = cmsData.solutions.desc_en || '';
-      }
+      ensureCmsProjects();
+      renderCmsProjectsList();
 
       if (cmsData.tech) {
         if (document.getElementById('cms_tech_title_ar')) document.getElementById('cms_tech_title_ar').value = cmsData.tech.title_ar || '';
@@ -954,11 +1252,14 @@
         p1_en: document.getElementById('cms_about_p1_en') ? document.getElementById('cms_about_p1_en').value.trim() : ''
       };
 
+      ensureCmsProjects();
+      cmsData._projectsMigrated = true;
+      const firstProj = cmsData.projects[0] || {};
       cmsData.solutions = {
-        title_ar: document.getElementById('cms_prod_title_ar') ? document.getElementById('cms_prod_title_ar').value.trim() : '',
-        title_en: document.getElementById('cms_prod_title_en') ? document.getElementById('cms_prod_title_en').value.trim() : '',
-        desc_ar: document.getElementById('cms_prod_desc_ar') ? document.getElementById('cms_prod_desc_ar').value.trim() : '',
-        desc_en: document.getElementById('cms_prod_desc_en') ? document.getElementById('cms_prod_desc_en').value.trim() : ''
+        title_ar: firstProj.title_ar || '',
+        title_en: firstProj.title_en || '',
+        desc_ar: firstProj.desc_ar || '',
+        desc_en: firstProj.desc_en || ''
       };
 
       cmsData.tech = {
@@ -1088,7 +1389,9 @@
           isAr ? 'هل أنت تأكد من استعادة النصوص الافتراضية للموقع؟' : 'Are you sure you want to reset all content to default?',
           () => {
             localStorage.removeItem(CMS_STORAGE_KEY);
+            cmsData.projects = JSON.parse(JSON.stringify(defaultProjects));
             cmsData.why_items = JSON.parse(JSON.stringify(defaultWhyItems));
+            delete cmsData._projectsMigrated;
             loadCmsFromStorage();
             window.dispatchEvent(new Event('storage'));
             showToast(isAr ? 'تمت استعادة المحتوى' : 'Reset Complete', isAr ? 'تمت استعادة نصوص الموقع الأصلية بنجاح.' : 'Content reset to default.', 'info');

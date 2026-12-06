@@ -539,7 +539,7 @@
 
     /* ===== HERO ===== */
     .hero {
-      padding: 125px 0 85px;
+      padding: 120px 0 110px;
       position: relative;
       background: var(--hero-grad);
       overflow: hidden;
@@ -561,13 +561,36 @@
 
     .orbit-wrap {
       position: absolute;
-      top: 50%;
-      inset-inline-end: -30px;
+      top: 41%;
+      inset-inline-end: 24px;
       transform: translateY(-50%);
-      width: 560px;
-      height: 560px;
-      opacity: .88;
+      width: 470px;
+      height: 470px;
+      opacity: .9;
       pointer-events: none;
+      z-index: 1;
+    }
+
+    .hero-ai-hand {
+      position: absolute;
+      bottom: -8px;
+      inset-inline-end: -8px;
+      width: 460px;
+      max-width: 43vw;
+      pointer-events: none;
+      z-index: 1;
+      user-select: none;
+    }
+
+    .hero-ai-hand img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 18px 34px rgba(18, 10, 36, 0.35)) drop-shadow(0 0 22px rgba(161, 225, 195, 0.25));
+    }
+
+    [dir="rtl"] .hero-ai-hand img {
+      transform: scaleX(-1);
     }
 
     .orbit-wrap svg {
@@ -862,6 +885,20 @@
 
     .product-card.healora .feature-list li i {
       background: var(--purple);
+    }
+
+    .product-card.custom-project .feature-list li i {
+      background: var(--teal);
+    }
+
+    .btn-custom-project {
+      background: linear-gradient(135deg, var(--purple) 0%, var(--mint) 100%);
+      color: #0E2A1E;
+    }
+
+    .btn-custom-project:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
     }
 
     .btn-product {
@@ -1970,7 +2007,8 @@
         padding: 18px;
       }
 
-      .orbit-wrap {
+      .orbit-wrap,
+      .hero-ai-hand {
         display: none;
       }
     }
