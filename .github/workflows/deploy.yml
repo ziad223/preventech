@@ -1,0 +1,52 @@
+name: Deploy PrevenTech to cPanel
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy website to public_html
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: loose
+          local-dir: ./website/
+          server-dir: /
+          state-name: .ftp-deploy-sync-state-website.json
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/.github*
+            **/.DS_Store
+            **/Thumbs.db
+
+      - name: Deploy dashboard to public_html/dashboard
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: loose
+          local-dir: ./dashboard/
+          server-dir: /dashboard/
+          state-name: .ftp-deploy-sync-state-dashboard.json
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/.github*
+            **/.DS_Store
+            **/Thumbs.db

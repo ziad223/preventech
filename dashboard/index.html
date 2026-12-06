@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrevenTech Dashboard | لوحة التحكم الصحية</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+ <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="lang-ar">
+
+  <!-- ===== TOAST CONTAINER ===== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ===== CUSTOM CONFIRM MODAL ===== -->
+  <div class="modal-overlay" id="customConfirmModal">
+    <div class="modal-card" style="max-width:440px; text-align:center; padding:32px;">
+      <div
+        style="width:64px; height:64px; border-radius:50%; background:var(--grad-soft); border:1px solid var(--purple); color:var(--purple-deep); font-size:1.8rem; display:flex; align-items:center; justify-content:center; margin:0 auto 18px; box-shadow:0 8px 24px rgba(151,80,255,0.25);">
+        ❓</div>
+      <h3 id="confirmTitle" style="font-size:1.3rem; font-weight:800; color:var(--ink); margin-bottom:8px;">
+        <span class="t-ar">تأكيد الإجراء</span><span class="t-en">Action Confirmation</span>
+      </h3>
+      <p id="confirmMessage" style="font-size:.9rem; color:var(--ink-soft); line-height:1.5; margin-bottom:24px;">
+        <span class="t-ar">هل أنت تأكد من استكمال هذا الإجراء؟</span><span class="t-en">Are you sure you want to proceed
+          with this action?</span>
+      </p>
+      <div style="display:flex; gap:12px; justify-content:center;">
+        <button class="btn-primary" id="confirmOkBtn" style="flex:1;">
+          <span class="t-ar">تأكيد الإجراء</span><span class="t-en">Confirm Action</span>
+        </button>
+        <button class="btn-action" id="confirmCancelBtn" style="flex:1; padding:10px 20px; border-radius:999px;">
+          <span class="t-ar">إلغاء</span><span class="t-en">Cancel</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NEW CONSULTATION MODAL ===== -->
+  <div class="modal-overlay" id="newConsultationModal">
+    <div class="modal-card" style="max-width:540px; padding:28px; border-radius:24px;">
+      <div
+        style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; border-bottom:1px solid var(--line); padding-bottom:14px;">
+        <h3 style="font-size:1.25rem; font-weight:800;" class="t-ar">📅 جدولة موعد استشارة جديدة</h3>
+        <h3 style="font-size:1.25rem; font-weight:800;" class="t-en">📅 Schedule New Consultation</h3>
+        <button class="close-modal" id="closeNewConsultationModal">✕</button>
+      </div>
+
+      <form id="newConsultationForm" onsubmit="event.preventDefault(); saveNewConsultation();">
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div>
+            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">🏥 الجهة الصحية
+                / اسم العميل *</span><span class="t-en">🏥 Facility / Client Name *</span></label>
+            <input type="text" id="consultClientName" required placeholder="مثال: مستشفى المملكة - د. عبدالله"
+              class="custom-input t-ar-ph">
+          </div>
+
+          <div>
+            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">📋 موضوع
+                الاستشارة والدمج *</span><span class="t-en">📋 Consultation Topic *</span></label>
+            <select id="consultTopic" class="custom-select">
+              <option value="دمج نظام Mo'eenTech مع الملفات الطبية الموحدة (HIS/EHR)">دمج نظام Mo'eenTech AI مع الملفات
+                الطبية الموحدة (HIS/EHR)</option>
+              <option value="طلب عرض توضيحي لباقة المنشآت الطبية والعيادات">طلب عرض توضيحي لباقة المنشآت الطبية
+                والعيادات</option>
+              <option value="استشارة التحول الرقمي وتجهيز الكاميرات الحرارية">استشارة التحول الرقمي وتجهيز الكاميرات
+                الحرارية</option>
+              <option value="تدريب الطاقم الطبي والاستشاريين المناظرين">تدريب الطاقم الطبي والاستشاريين المناظرين
+              </option>
+            </select>
+          </div>
+
+          <div class="grid-2-col" style="gap:14px;">
+            <div>
+              <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">📅 تاريخ
+                  الاستشارة</span><span class="t-en">📅 Date</span></label>
+              <input type="date" id="consultDate" required value="2026-07-26" class="custom-input">
+            </div>
+            <div>
+              <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">⏰ الوقت
+                  المحدد</span><span class="t-en">⏰ Time</span></label>
+              <select id="consultTime" class="custom-select">
+                <option value="10:00 AM">10:00 صباحًا</option>
+                <option value="11:30 AM">11:30 صباحًا</option>
+                <option value="01:00 PM">01:00 ظهرًا</option>
+                <option value="04:00 PM">04:00 عصرًا</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">🩺 المستشار
+                المنسق</span><span class="t-en">🩺 Assigned Consultant</span></label>
+            <select id="consultDoctor" class="custom-select">
+              <option value="د. سارة أحمد (CMO)">د. سارة أحمد (كبير الموجهين السريريين)</option>
+              <option value="د. محمد العمري">د. محمد العمري (استشاري أوعية دموية)</option>
+              <option value="فريق الدعم السريري">فريق الدعم والتحول الرقمي</option>
+            </select>
+          </div>
+
+          <div style="display:flex; gap:12px; margin-top:10px;">
+            <button type="submit" class="btn-primary" style="flex:1; justify-content:center;">
+              <span class="t-ar">تأكيد وحفظ الاستشارة 📅</span><span class="t-en">Save Consultation 📅</span>
+            </button>
+            <button type="button" class="btn-action" id="cancelConsultationBtn"
+              style="padding:10px 20px; border-radius:999px;">
+              <span class="t-ar">إلغاء</span><span class="t-en">Cancel</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MOBILE SEARCH MODAL ===== -->
+  <div class="modal-overlay" id="mobileSearchModal">
+    <div class="modal-card" style="max-width:540px; padding:24px; border-radius:24px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+        <h3 style="font-size:1.15rem; font-weight:800;" class="t-ar">🔍 البحث السريري الشامل</h3>
+        <h3 style="font-size:1.15rem; font-weight:800;" class="t-en">🔍 Clinical System Search</h3>
+        <button class="close-modal" id="closeMobileSearchModal">✕</button>
+      </div>
+
+      <div class="search-box" style="width:100%; border:1.5px solid var(--purple); background:var(--field-bg);">
+        <svg viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input type="text" id="mobileSearchInput" placeholder="ابحث عن مريض، فحص، موعد أو منشأة..." class="t-ar-ph"
+          autocomplete="off" style="width:100%;">
+        <input type="text" id="mobileSearchInputEn" placeholder="Search patient, scan, booking or hospital..."
+          class="t-en-ph" autocomplete="off" style="width:100%;">
+      </div>
+
+      <div style="margin-top:16px;">
+        <div class="search-dropdown" id="mobileSearchDropdown"
+          style="display:block; position:static; box-shadow:none; border:none; max-height:380px; overflow-y:auto; width:100%;">
+          <div style="text-align:center; padding:20px; color:var(--ink-soft); font-size:.85rem;" class="t-ar">اكتب كلمة
+            البحث للوصول الفوري للمرضى والفحوصات والمستشفيات...</div>
+          <div style="text-align:center; padding:20px; color:var(--ink-soft); font-size:.85rem;" class="t-en">Type your
+            search query to find patients, scans, and hospitals...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+      <div class="profile-menu-divider"></div>
+
+      <div class="profile-menu-item logout-item" id="logoutBtn">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+        <span class="t-ar">تسجيل الخروج</span>
+        <span class="t-en">Sign Out</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SIDEBAR NAVIGATION ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <img src="logo.png" alt="PrevenTech logo">
+      <div class="brand-text">
+        <span class="brand-title">PrevenTech</span>
+        <span class="brand-tag t-ar">لوحة التحكم الصحية</span>
+        <span class="brand-tag t-en">HealthTech Operations</span>
+      </div>
+      <button class="close-sidebar-btn" id="closeSidebarBtn" aria-label="Close Sidebar">✕</button>
+    </div>
+
+    <div class="sidebar-menu">
+      <div class="menu-category t-ar">القائمة الرئيسية</div>
+      <div class="menu-category t-en">Main Operations</div>
+
+      <div class="nav-item active" data-tab="overview">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" rx="2" />
+          <rect x="14" y="3" width="7" height="7" rx="2" />
+          <rect x="14" y="14" width="7" height="7" rx="2" />
+          <rect x="3" y="14" width="7" height="7" rx="2" />
+        </svg>
+        <span class="t-ar">الرئيسية</span><span class="t-en">Overview</span>
+      </div>
+
+      <div class="nav-item" data-tab="cms">
+        <svg viewBox="0 0 24 24">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+        </svg>
+        <span class="t-ar">تعديل محتوى الموقع</span><span class="t-en">Edit Website Content</span>
+      </div>
+
+      <div class="nav-item" data-tab="consultations">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="3" />
+          <path d="M16 2v4M8 2v4M3 10h18" />
+          <path d="M8 14h4M8 18h8" />
+        </svg>
+        <span class="t-ar">الاستشارات المحجوزة</span><span class="t-en">Consultations</span>
+      </div>
+
+      <div class="nav-item" data-tab="leads">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+          <path d="m22 6-10 7L2 6" />
+        </svg>
+        <span class="t-ar">رسائل الموقع</span><span class="t-en">Inquiries & Leads</span>
+      </div>
+
+      <div class="menu-category t-ar">النظام والإعدادات</div>
+      <div class="menu-category t-en">System & Settings</div>
+
+      <div class="nav-item" data-tab="settings">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3" />
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+        <span class="t-ar">الإعدادات</span><span class="t-en">System Settings</span>
+      </div>
+
+      <div class="menu-category t-ar">لغة النظام</div>
+      <div class="menu-category t-en">Language</div>
+
+      <div
+        style="padding:14px 18px; display:flex; justify-content:center; align-items:center; border-top:1px solid var(--line); margin-top:8px;">
+        <div class="lang-toggle" id="sidebarLangToggle" style="width:100%; justify-content:center; padding:5px;">
+          <span class="active" data-lang="ar" style="flex:1; text-align:center;">AR • العربي</span>
+          <span data-lang="en" style="flex:1; text-align:center;">EN • English</span>
+        </div>
+      </div>
+
+      <div class="nav-item logout-item" id="sidebarLogoutBtn" style="color:var(--danger);">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+        <span class="t-ar">تسجيل الخروج</span><span class="t-en">Sign Out</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content">
+    <!-- Top Navigation Bar -->
+    <header class="top-bar">
+      <div class="header-start">
+        <button class="toggle-sidebar-btn" id="toggleSidebar" aria-label="Toggle Sidebar">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <!-- SEARCH WRAPPER & DROPDOWN -->
+        <div class="search-wrapper">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input type="text" id="searchInput" placeholder="ابحث عن موعد، رسالة، حجز أو منشأة..." class="t-ar-ph"
+              autocomplete="off">
+            <input type="text" id="searchInputEn" placeholder="Search booking, lead, inquiry or hospital..."
+              class="t-en-ph" autocomplete="off">
+            <kbd>Ctrl K</kbd>
+          </div>
+
+          <div class="search-dropdown" id="searchDropdown">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Theme Toggle -->
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4.5" />
+            <path
+              d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12H5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" style="display:none;">
+            <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" />
+          </svg>
+        </button>
+
+        <!-- Language Toggle -->
+        <div class="lang-toggle" id="langToggle">
+          <span class="active" data-lang="ar">AR</span>
+          <span data-lang="en">EN</span>
+        </div>
+
+        <!-- Notifications Bell Icon -> Switches to Notifications Page -->
+        <button class="icon-btn nav-trigger" data-tab="notifications" id="notifBtn" aria-label="Notifications Center">
+          <svg viewBox="0 0 24 24">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+        </button>
+
+        <a href="../" class="btn-primary" target="_blank">
+          <span class="t-ar">معاينة الموقع 🌐</span><span class="t-en">View Website 🌐</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="page-body">
+
+      <!-- ================= VIEW 1: OVERVIEW (الرئيسية) ================= -->
+      <div class="page-view active" id="view-overview">
+        <!-- Overview Hero Banner -->
+        <div class="overview-welcome-banner" style="background:var(--grad-soft); border:1px solid var(--purple); border-radius:20px; padding:24px 28px; margin-bottom:28px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px; box-shadow:0 8px 24px -10px rgba(151,80,255,0.15);">
+          <div style="flex:1; min-width:260px;">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+              <span style="font-size:1.6rem;">👋</span>
+              <h1 style="font-size:1.5rem; font-weight:900; margin:0; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
+                <span class="t-ar">مركز إدارة وتحديث الموقع الرئيسي</span>
+                <span class="t-en">PrevenTech Live Control Hub</span>
+              </h1>
+            </div>
+            <p style="margin:0; font-size:.88rem; color:var(--ink-soft); max-width:640px; line-height:1.6;">
+              <span class="t-ar">منصة متكاملة ومباشرة للتحكم في كافة نصوص، صور، فترات الحجز، متابعة الاستفسارات، وإدارة الإشعارات حياً 100%.</span>
+              <span class="t-en">Centralized live management suite for site content, image uploads, booking slots, and website inquiries.</span>
+            </p>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <a href="../" target="_blank" class="btn-action" style="padding:11px 20px; border-radius:14px; font-weight:700; background:var(--card);">
+              <span class="t-ar">معاينة الموقع 🌐</span><span class="t-en">Preview Site 🌐</span>
+            </a>
+            <button class="btn-primary nav-trigger" data-tab="cms" style="padding:11px 24px; border-radius:14px; font-weight:700;">
+              <span class="t-ar">تعديل نصوص وصور الموقع ✏️</span><span class="t-en">Edit Site Content ✏️</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Stat Cards Grid -->
+        <div class="stats-grid" style="margin-bottom:28px;">
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M2 12h20" />
+                </svg>
+              </div>
+              <span class="trend-badge trend-up" id="dashRequestsBadge"><span class="t-ar">مباشر 🟢</span><span class="t-en">Live 🟢</span></span>
+            </div>
+            <div class="stat-val" id="dashTotalRequests">0</div>
+            <div class="stat-lbl"><span class="t-ar">إجمالي الطلبات الواردة</span><span class="t-en">Total Incoming Requests</span></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon" style="background:rgba(151,80,255,0.12); color:var(--purple);">
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                  <path d="m22 6-10 7L2 6" />
+                </svg>
+              </div>
+              <span class="trend-badge trend-up"><span class="t-ar">مباشر 🟢</span><span class="t-en">Live 🟢</span></span>
+            </div>
+            <div class="stat-val" id="dashLeadsCount">0</div>
+            <div class="stat-lbl"><span class="t-ar">رسائل واستفسارات الموقع</span><span class="t-en">Website Inquiries</span></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon" style="background:rgba(46,189,133,0.12); color:var(--success);">
+                <svg viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <path d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
+              </div>
+              <span class="trend-badge trend-up" id="dashBookingsBadge"><span class="t-ar">مباشر 🟢</span><span class="t-en">Live 🟢</span></span>
+            </div>
+            <div class="stat-val" id="dashBookingsCount">0</div>
+            <div class="stat-lbl"><span class="t-ar">حجوزات المواعيد الواردة</span><span class="t-en">Booked Consultations</span></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon" style="background:rgba(79,182,176,0.12); color:var(--teal);">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </div>
+              <span class="trend-badge trend-up" id="dashApiBadge"><span class="t-ar">جاري الفحص...</span><span class="t-en">Checking...</span></span>
+            </div>
+            <div class="stat-val" id="dashApiHealth">—</div>
+            <div class="stat-lbl"><span class="t-ar">استجابة السيرفر والمزامنة</span><span class="t-en">API Sync &amp; Latency</span></div>
+          </div>
+        </div>
+
+        <!-- Dashboard Live Control Grid -->
+        <!-- Panel 1: Live Submitted Bookings Stream -->
+        <div class="panel" style="margin-bottom:28px;">
+          <div class="panel-head">
+            <h3>
+              <svg viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <path d="M16 2v4M8 2v4M3 10h18" />
+              </svg>
+              <span class="t-ar">أحدث حجوزات المواعيد الواردة فوراً من الموقع 📅</span>
+              <span class="t-en">Live Submitted Bookings Stream 📅</span>
+            </h3>
+            <a href="#" class="panel-link nav-trigger" data-tab="consultations"><span class="t-ar">عرض كل الحجوزات ←</span><span class="t-en">View All Bookings →</span></a>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th><span class="t-ar">اسم العميل / المنشأة</span><span class="t-en">Client / Organization</span></th>
+                  <th><span class="t-ar">الجوال والبريد</span><span class="t-en">Contact</span></th>
+                  <th><span class="t-ar">الحل المطلوب</span><span class="t-en">Solution</span></th>
+                  <th><span class="t-ar">تاريخ ووقت الموعد</span><span class="t-en">Date & Time</span></th>
+                  <th><span class="t-ar">الحالة</span><span class="t-en">Status</span></th>
+                  <th><span class="t-ar">الإجراء</span><span class="t-en">Action</span></th>
+                </tr>
+              </thead>
+              <tbody id="overviewBookingsTableBody">
+                <!-- Populated via JS dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Panel 2: Recent Inquiries Panel -->
+        <div class="panel" style="margin-bottom:28px;">
+          <div class="panel-head">
+            <h3>
+              <svg viewBox="0 0 24 24">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                <path d="m22 6-10 7L2 6" />
+              </svg>
+              <span class="t-ar">أحدث استفسارات ورسائل زوار الموقع 📩</span>
+              <span class="t-en">Recent Website Inquiries & Messages 📩</span>
+            </h3>
+            <a href="#" class="panel-link nav-trigger" data-tab="leads"><span class="t-ar">عرض كل الرسائل ←</span><span class="t-en">View All →</span></a>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th><span class="t-ar">اسم المرسل</span><span class="t-en">Sender Name</span></th>
+                  <th><span class="t-ar">البريد والجوال</span><span class="t-en">Contact</span></th>
+                  <th><span class="t-ar">عنوان الرسالة</span><span class="t-en">Subject</span></th>
+                  <th><span class="t-ar">الوقت</span><span class="t-en">Time</span></th>
+                  <th><span class="t-ar">الإجراء</span><span class="t-en">Action</span></th>
+                </tr>
+              </thead>
+              <tbody id="overviewLeadsTableBody">
+                <!-- Populated via JS dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Panel 3: Dedicated Quick Website Controls Card (ف ديف خاصة بها بالأسفل) -->
+        <div class="panel" style="margin-bottom:28px; background:var(--grad-soft); border:1px solid var(--purple);">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px; padding:6px 4px;">
+            <div style="max-width:700px;">
+              <div class="panel-head" style="margin-bottom:8px; border:none; padding:0;">
+                <h3 style="font-size:1.15rem;">
+                  <svg viewBox="0 0 24 24" style="color:var(--purple-deep);">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                  </svg>
+                  <span class="t-ar">التحكم السريع بمحتوى الموقع والإعدادات ✏️</span>
+                  <span class="t-en">Quick Website Content & Availability Controls ✏️</span>
+                </h3>
+              </div>
+              <p style="font-size:.88rem; color:var(--ink-soft); margin:0; line-height:1.7;">
+                <span class="t-ar">تسمح لك لوحة التحكم بالتعديل الفوري المباشر على نصوص الموقع، العناوين، الصور، وإدارة الأيام والفترات المتاحة للحجز وحفظها فوراً بضغطة زر.</span>
+                <span class="t-en">Update main headlines, paragraphs, images, and booking availability calendar directly with instant live sync.</span>
+              </p>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+              <button class="btn-primary nav-trigger" data-tab="cms" style="padding:12px 28px; font-size:.92rem; border-radius:14px; font-weight:700;">
+                <span class="t-ar">الانتقال لصفحة تعديل الموقع والصور 🚀</span><span class="t-en">Go to Content Editor 🚀</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= VIEW: DEDICATED NOTIFICATIONS PAGE ================= -->
+      <div class="page-view" id="view-notifications">
+        <div class="view-header">
+          <div class="view-title-group">
+            <h1>
+              <span class="t-ar">مركز التنبيهات والإشعارات 🔔</span>
+              <span class="t-en">Notifications & Inquiries Center 🔔</span>
+            </h1>
+            <p>
+              <span class="t-ar">متابعة إشعارات الحجوزات، المواعيد، ورسائل تواصل زوار الموقع المباشرة</span>
+              <span class="t-en">Track real-time bookings, scheduled consultations, and website inquiry alerts</span>
+            </p>
+          </div>
+          <button class="btn-primary" id="pageMarkReadBtn">
+            <span class="t-ar">تحديد الكل كمقروء ✔️</span>
+            <span class="t-en">Mark All as Read ✔️</span>
+          </button>
+        </div>
+
+        <!-- Stat Cards for Notifications -->
+        <div class="stats-grid" style="margin-bottom:24px;">
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon">🔔</div>
+              <span class="trend-badge trend-up"><span class="t-ar">بث مباشر</span><span class="t-en">Live
+                  Stream</span></span>
+            </div>
+            <div class="stat-val" id="pageNotifTotalCount">0</div>
+            <div class="stat-lbl"><span class="t-ar">إجمالي الإشعارات</span><span class="t-en">Total
+                Notifications</span></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon" style="background:rgba(46,189,133,0.12); color:var(--success);">📅</div>
+              <span class="trend-badge trend-up"><span class="t-ar">مواعيد</span><span
+                  class="t-en">Appointments</span></span>
+            </div>
+            <div class="stat-val" id="pageNotifConsultCount">0</div>
+            <div class="stat-lbl"><span class="t-ar">إشعارات الاستشارات</span><span class="t-en">Consultation
+                Alerts</span></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon" style="background:rgba(79,182,176,0.12); color:var(--teal);">📩</div>
+              <span class="trend-badge trend-up"><span class="t-ar">رسائل</span><span
+                  class="t-en">Messages</span></span>
+            </div>
+            <div class="stat-val" id="pageNotifLeadsCount">0</div>
+            <div class="stat-lbl"><span class="t-ar">إشعارات الرسائل</span><span class="t-en">Message Alerts</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon" style="background:rgba(151,80,255,0.12); color:var(--purple);">⚡</div>
+              <span class="trend-badge trend-up"><span class="t-ar">حالة النظام</span><span class="t-en">System
+                  Status</span></span>
+            </div>
+            <div class="stat-val" id="pageNotifUnreadCount">0</div>
+            <div class="stat-lbl"><span class="t-ar">إشعارات جديدة غير مقروءة</span><span class="t-en">Unread
+                Notifications</span></div>
+          </div>
+        </div>
+
+        <!-- Filter Tabs & List -->
+        <div class="panel">
+          <div class="notif-filters">
+            <span class="notif-filter-pill active" data-notif-filter="all" id="notifFilterAll"><span class="t-ar">جميع
+                الإشعارات</span><span class="t-en">All Notifications</span></span>
+            <span class="notif-filter-pill" data-notif-filter="consultations" id="notifFilterConsult"><span
+                class="t-ar">📅 المواعيد والحجوزات</span><span class="t-en">📅 Consultations & Bookings</span></span>
+            <span class="notif-filter-pill" data-notif-filter="leads" id="notifFilterLeads"><span class="t-ar">📩 رسائل
+                واستفسارات الموقع</span><span class="t-en">📩 Inquiries & Messages</span></span>
+          </div>
+
+          <div class="notif-page-list" id="dynamicNotifList" style="display:flex; flex-direction:column; gap:14px;">
+            <!-- Dynamic Notification Items rendered via JS -->
+          </div>
+        </div>
+      </div>
+
+
+
+      <!-- ================= VIEW 3: CONSULTATIONS ================= -->
+      <div class="page-view" id="view-consultations">
+        <div class="view-header">
+          <div class="view-title-group">
+            <h1>
+              <span class="t-ar">مركز إدارة الاستشارات والمواعيد 📅</span>
+              <span class="t-en">Digital Health Consultation Hub 📅</span>
+            </h1>
+            <p>
+              <span class="t-ar">جدول استشارات التحول الرقمي ودمج أنظمة الذكاء الاصطناعي مع المستشفيات</span>
+              <span class="t-en">Digital transformation and AI hospital integration schedule</span>
+            </p>
+          </div>
+          <button class="btn-primary" id="openNewConsultationBtn">
+            <span class="t-ar">جدولة استشارة جديدة +</span><span class="t-en">Schedule Consultation +</span>
+          </button>
+        </div>
+
+        <!-- Consultation Stats Grid -->
+        <div class="stats-grid" style="margin-bottom:24px;">
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon">📅</div><span class="trend-badge trend-up"><span class="t-ar">مباشر 🟢</span><span
+                  class="t-en">Live 🟢</span></span>
+            </div>
+            <div class="stat-val" id="consultationsTotalCount">0</div>
+            <div class="stat-lbl"><span class="t-ar">إجمالي الاستشارات المحجوزة</span><span class="t-en">Total Booked
+                Consultations</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon" style="background:rgba(46,189,133,0.12); color:var(--success);">🟢</div><span
+                class="trend-badge trend-up"><span class="t-ar">جاهز</span><span class="t-en">Confirmed</span></span>
+            </div>
+            <div class="stat-val" id="consultationsConfirmedCount">0</div>
+            <div class="stat-lbl"><span class="t-ar">مواعيد مؤكدة جاهزة للانعقاد</span><span class="t-en">Confirmed
+                Sessions Ready</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon" style="background:rgba(255,176,32,0.12); color:var(--warning);">🟡</div><span
+                class="trend-badge trend-alert"><span class="t-ar">مراجعة</span><span class="t-en">Pending</span></span>
+            </div>
+            <div class="stat-val" id="consultationsPendingCount">0</div>
+            <div class="stat-lbl"><span class="t-ar">طلبات استشارة قيد الانتظار</span><span class="t-en">Pending
+                Inquiries</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon" style="background:rgba(151,80,255,0.12); color:var(--purple-deep);">🕒</div><span
+                class="trend-badge trend-up"><span class="t-ar">مباشر 🟢</span><span class="t-en">Active 🟢</span></span>
+            </div>
+            <div class="stat-val" id="consultationsActiveSlotsCount">0</div>
+            <div class="stat-lbl"><span class="t-ar">فترات الحجز المتاحة يومياً</span><span class="t-en">Active Daily
+                Booking Slots</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th><span class="t-ar">الجهة الصحية / العميل</span><span class="t-en">Facility / Client</span></th>
+                  <th><span class="t-ar">موضوع الاستشارة والدمج</span><span class="t-en">Consultation Topic</span></th>
+                  <th><span class="t-ar">التاريخ والوقت المحدد</span><span class="t-en">Scheduled Time</span></th>
+                  <th><span class="t-ar">الجوال والبريد</span><span class="t-en">Contact</span></th>
+                  <th><span class="t-ar">الحالة</span><span class="t-en">Status</span></th>
+                  <th><span class="t-ar">الإجراء المباشر</span><span class="t-en">Action</span></th>
+                </tr>
+              </thead>
+              <tbody id="consultationsBookingsTableBody">
+                <!-- Populated via JS dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= VIEW 4: LEADS & INQUIRIES ================= -->
+      <div class="page-view" id="view-leads">
+        <div class="view-header">
+          <div class="view-title-group">
+            <h1>
+              <span class="t-ar">مركز رسائل واستفسارات الشراكة 📩</span>
+              <span class="t-en">Partnership Inquiries & Enterprise Leads 📩</span>
+            </h1>
+            <p>
+              <span class="t-ar">متابعة طلبات العروض التوضيحية واستفسارات المستشفيات والعيادات الواردة من الموقع</span>
+              <span class="t-en">Manage demo requests and partnership leads received from PrevenTech portal</span>
+            </p>
+          </div>
+          <button class="btn-primary" onclick="exportLeadsExcel()">
+            <span class="t-ar">تصدير القائمة (Excel)</span><span class="t-en">Export Leads (Excel)</span>
+          </button>
+        </div>
+
+        <div class="stats-grid" style="margin-bottom:24px;">
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon">📩</div><span class="trend-badge trend-up"><span class="t-ar">نشط</span><span
+                  class="t-en">Active</span></span>
+            </div>
+            <div class="stat-val" id="leadsTotalCount">0</div>
+            <div class="stat-lbl"><span class="t-ar">إجمالي الاستفسارات الواردة</span><span class="t-en">Total
+                Inquiries</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon" style="background:rgba(255,82,82,0.12); color:var(--danger);">جديد</div><span
+                class="trend-badge trend-alert"><span class="t-ar">عاجل</span><span class="t-en">Urgent</span></span>
+            </div>
+            <div class="stat-val" id="leadsUnreadCount">0</div>
+            <div class="stat-lbl"><span class="t-ar">رسائل جديدة تنتظر الرد</span><span class="t-en">New Unread
+                Messages</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th><span class="t-ar">اسم المرسل / المسمى</span><span class="t-en">Sender Name & Title</span></th>
+                  <th><span class="t-ar">الجهة الصحية / نوع الطلب</span><span class="t-en">Facility & Type</span></th>
+                  <th><span class="t-ar">البريد والتواصل</span><span class="t-en">Email & Contact</span></th>
+                  <th><span class="t-ar">محتوى الاستفسار والملاحظات</span><span class="t-en">Message Summary</span></th>
+                  <th><span class="t-ar">التاريخ والوقت</span><span class="t-en">Date & Time</span></th>
+                  <th><span class="t-ar">الإجراء</span><span class="t-en">Action</span></th>
+                </tr>
+              </thead>
+              <tbody id="leadsTableBody">
+                <!-- Populated via JS dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= VIEW 5: ANALYTICS & REPORTS ================= -->
+      <div class="page-view" id="view-analytics">
+        <div class="view-header">
+          <div class="view-title-group">
+            <h1>
+              <span class="t-ar">مجمع التحليلات السريرية والتقارير التنفيذية 📊</span>
+              <span class="t-en">Executive Clinical Analytics Suite & AI Impact Reports 📊</span>
+            </h1>
+            <p>
+              <span class="t-ar">تحليل دقة نموذج الذكاء الاصطناعي، معدلات الاكتشاف المبكر، وأثر الوقاية على مستوى
+                المملكة</span>
+              <span class="t-en">AI accuracy trends, early detection rates, and kingdom-wide health impact
+                metrics</span>
+            </p>
+          </div>
+          <button class="btn-primary"
+            onclick="showToast('تصدير تقرير الأثر', 'جاري إعداد وتصوير تقرير الأثر السريري الشامل بصيغة PDF...', 'success');">
+            <span class="t-ar">تصدير تقرير الأثر (PDF) 📄</span><span class="t-en">Export Impact Report (PDF) 📄</span>
+          </button>
+        </div>
+
+        <!-- Top Executive KPIs -->
+        <div class="stats-grid" style="margin-bottom:24px;">
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon">🎯</div><span class="trend-badge trend-up">98.8%</span>
+            </div>
+            <div class="stat-val">98.8%</div>
+            <div class="stat-lbl"><span class="t-ar">دقة النموذج التشخيصي (AI Sensitivity)</span><span class="t-en">AI
+                Diagnostic Sensitivity Score</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon" style="background:rgba(46,189,133,0.12); color:var(--success);">⏱️</div><span
+                class="trend-badge trend-up">-64%</span>
+            </div>
+            <div class="stat-val">3.2m</div>
+            <div class="stat-lbl"><span class="t-ar">متوسط زمن التشخيص المساعد</span><span class="t-en">Avg Assisted
+                Diagnosis Time</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon" style="background:rgba(151,80,255,0.12); color:var(--purple-deep);">🛡️</div><span
+                class="trend-badge trend-up">94.2%</span>
+            </div>
+            <div class="stat-val">94.2%</div>
+            <div class="stat-lbl"><span class="t-ar">معدل الوقاية من مضاعفات القدم</span><span class="t-en">Amputation
+                Prevention Rate</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon" style="background:rgba(79,182,176,0.12); color:var(--teal);">📈</div><span
+                class="trend-badge trend-up">+42%</span>
+            </div>
+            <div class="stat-val">14,820</div>
+            <div class="stat-lbl"><span class="t-ar">إجمالي الفحوصات التراكمية بالمملكة</span><span
+                class="t-en">Cumulative Kingdom Scans</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= VIEW 6: SETTINGS ================= -->
+      <div class="page-view" id="view-settings">
+        <div class="view-header">
+          <div class="view-title-group">
+            <h1>
+              <span class="t-ar">إعدادات المنظومة والذكاء الاصطناعي ⚙️</span>
+              <span class="t-en">System & AI Configuration Suite ⚙️</span>
+            </h1>
+            <p>
+              <span class="t-ar">تخصيص حساسية خوارزميات Mo'eenTech AI، إعدادات الحماية والأمان، والربط البرمجي</span>
+              <span class="t-en">Customize Mo'eenTech AI confidence thresholds, HIPAA compliance, and API
+                integrations</span>
+            </p>
+          </div>
+          <button class="btn-primary"
+            onclick="showToast('تم حفظ الإعدادات', 'تم حفظ وتطبيق جميع إعدادات خوارزميات AI والربط السحابي بنجاح!', 'success');">
+            <span class="t-ar">حفظ جميع التغييرات</span><span class="t-en">Save All Changes</span>
+          </button>
+        </div>
+
+        <div class="grid-2-col">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>⚙️ <span class="t-ar">خوارزميات الذكاء الاصطناعي والحساسية</span><span class="t-en">AI Algorithms &
+                  Model Confidence</span></h3>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div>
+                <label style="font-size:.88rem; font-weight:700;">
+                  <span class="t-ar">حد الثقة التشخيصية للتنبيه التلقائي: <b>85%</b></span>
+                  <span class="t-en">AI Automatic Alert Confidence Threshold: <b>85%</b></span>
+                </label>
+                <input type="range" min="70" max="98" value="85"
+                  style="width:100%; margin-top:8px; accent-color:var(--purple);">
+              </div>
+              <div class="setting-row">
+                <span style="font-size:.88rem; font-weight:600;"><span class="t-ar">الكشف الحراري التلقائي للقدمين
+                    بالتوازي</span><span class="t-en">Dual Feet Parallel Thermal Scanning</span></span>
+                <input type="checkbox" checked style="accent-color:var(--purple); transform:scale(1.2);">
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>🛡️ <span class="t-ar">الأمان والامتثال للأنظمة الصحية</span><span class="t-en">Healthcare Security &
+                  Compliance</span></h3>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div class="setting-row">
+                <div>
+                  <b style="font-size:.88rem;"><span class="t-ar">الاستضافة بالظلة السحابية الصحية السعودية</span><span
+                      class="t-en">Saudi National Health Cloud Hosting</span></b>
+                  <div style="font-size:.76rem; color:var(--ink-soft);"><span class="t-ar">تشفير البيانات وفق معايير
+                      HIPAA و Saudi NDMO</span><span class="t-en">HIPAA & Saudi NDMO Certified Encryption</span></div>
+                </div>
+                <span class="risk-tag risk-low"><span class="t-ar">ممتثل 100%</span><span class="t-en">100%
+                    Compliant</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+
+      <!-- ================= VIEW 8: NOTIFICATION PREFERENCES (تفضيلات الإشعارات) ================= -->
+      <div class="page-view" id="view-notif-settings">
+        <div class="view-header">
+          <div class="view-title-group">
+            <h1>
+              <span class="t-ar">تفضيلات الإشعارات والتنبيهات 🔔</span>
+              <span class="t-en">Notification Preferences & Alert Channels 🔔</span>
+            </h1>
+            <p>
+              <span class="t-ar">تخصيص القنوات وقواعد التنبيه التلقائي للحالات الطبية والمواعيد</span>
+              <span class="t-en">Customize push alerts, SMS notifications, and escalation rules</span>
+            </p>
+          </div>
+          <button class="btn-primary"
+            onclick="showToast('تحديث الإشعارات', 'تم حفظ وتطبيق تفضيلات التنبيهات وقنوات التواصل.', 'success');">
+            <span class="t-ar">حفظ التفضيلات</span><span class="t-en">Save Preferences</span>
+          </button>
+        </div>
+
+        <div class="grid-2-col">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>⚠️ <span class="t-ar">تنبيهات الحالات عالية الخطورة الطارئة</span><span class="t-en">High Risk
+                  Emergency Alerts</span></h3>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="setting-row">
+                <div>
+                  <b style="font-size:.9rem;"><span class="t-ar">إرسال رسائل SMS فورية عند الكشف عن حالة
+                      عاجلة</span><span class="t-en">Instant SMS for Emergency Detections</span></b>
+                  <div style="font-size:.78rem; color:var(--ink-soft);"><span class="t-ar">تنبيه فوري لجوال الاستشاري
+                      المناظر</span><span class="t-en">Instant notification to consultant mobile</span></div>
+                </div>
+                <input type="checkbox" checked style="accent-color:var(--purple); transform:scale(1.3);">
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>📅 <span class="t-ar">إشعارات المواعيد والرسائل</span><span class="t-en">Appointment & Message
+                  Alerts</span></h3>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="setting-row">
+                <div>
+                  <b style="font-size:.9rem;"><span class="t-ar">تذكير قبل الموعد بـ 15 دقيقة</span><span
+                      class="t-en">15-minute Advance Reminder</span></b>
+                  <div style="font-size:.78rem; color:var(--ink-soft);"><span class="t-ar">تنبيه لبدء الجلسة الافتراضية
+                      مع المستشفى</span><span class="t-en">Alert to launch virtual session with facility</span></div>
+                </div>
+                <input type="checkbox" checked style="accent-color:var(--purple); transform:scale(1.3);">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= VIEW 9: SECURITY & PRIVACY (الأمان والخصوصية) ================= -->
+      <div class="page-view" id="view-security">
+        <div class="view-header">
+          <div class="view-title-group">
+            <h1>
+              <span class="t-ar">مركز الأمان والخصوصية والتحقق الحيوي 🛡️</span>
+              <span class="t-en">Security, Privacy & Biometric Suite 🛡️</span>
+            </h1>
+            <p>
+              <span class="t-ar">إدارة كلمات المرور، المصادقة الثنائية (2FA)، والجلسات النشطة للأجهزة</span>
+              <span class="t-en">Manage 2FA, biometric authentication, and active sessions</span>
+            </p>
+          </div>
+          <button class="btn-primary"
+            onclick="showToast('تحديث الأمان', 'تم توثيق إعدادات الحماية الثنائية 2FA وتأكيد الأجهزة الحالية.', 'success');">
+            <span class="t-ar">حفظ وتأكيد الأمان</span><span class="t-en">Save Security Settings</span>
+          </button>
+        </div>
+
+        <div class="grid-2-col" style="margin-bottom:24px;">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>🔐 <span class="t-ar">المصادقة الثنائية والتحقق الحيوي</span><span class="t-en">Two-Factor & Biometric
+                  Auth</span></h3>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="setting-row">
+                <div>
+                  <b style="font-size:.9rem;"><span class="t-ar">المصادقة الثنائية (2FA Authenticator)</span><span
+                      class="t-en">Two-Factor Authentication (2FA)</span></b>
+                  <div style="font-size:.78rem; color:var(--ink-soft);"><span class="t-ar">تأكيد الدخول عبر تطبيق Google
+                      Authenticator</span><span class="t-en">Secured via Google Authenticator App</span></div>
+                </div>
+                <span class="risk-tag risk-low"><span class="t-ar">مفعل 🟢</span><span class="t-en">Enabled
+                    🟢</span></span>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <b style="font-size:.9rem;"><span class="t-ar">الدخول بالبصمة البيومترية (Face ID / Touch
+                      ID)</span><span class="t-en">Biometric Login (Face ID / Touch ID)</span></b>
+                  <div style="font-size:.78rem; color:var(--ink-soft);"><span class="t-ar">الدخول السريع والآمن من
+                      الأجهزة المعتمدة</span><span class="t-en">Fast login from verified hardware</span></div>
+                </div>
+                <span class="risk-tag risk-low"><span class="t-ar">نشط 🟢</span><span class="t-en">Active
+                    🟢</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>💻 <span class="t-ar">الأجهزة والجلسات النشطة الحالية</span><span class="t-en">Active Devices &
+                  Sessions</span></h3>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div class="setting-row">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="font-size:1.2rem;">💻</span>
+                  <div>
+                    <b style="font-size:.88rem;"><span class="t-ar">جهاز متصفح Windows PC • الرياض</span><span
+                        class="t-en">Windows PC Browser • Riyadh</span></b>
+                    <div style="font-size:.76rem; color:var(--success); font-weight:700;"><span class="t-ar">الجلسة
+                        الحالية النشطة الآن</span><span class="t-en">Current Active Session</span></div>
+                  </div>
+                </div>
+                <span class="status-tag status-confirmed"><span class="t-ar">الجهاز الحالي</span><span
+                    class="t-en">Current Device</span></span>
+              </div>
+
+              <div class="setting-row">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="font-size:1.2rem;">📱</span>
+                  <div>
+                    <b style="font-size:.88rem;"><span class="t-ar">هاتف iPhone 15 Pro • الرياض</span><span
+                        class="t-en">iPhone 15 Pro • Riyadh</span></b>
+                    <div style="font-size:.76rem; color:var(--ink-soft);"><span class="t-ar">آخر نشاط: منذ
+                        ساعتين</span><span class="t-en">Last active: 2 hours ago</span></div>
+                  </div>
+                </div>
+                <button class="btn-action"
+                  onclick="showConfirm('إنهاء الجلسة', 'هل تود تسجيل الخروج وإنهاء الجلسة على هاتف iPhone 15 Pro؟', () => showToast('إنهاء الجلسة', 'تم إنهاء الجلسة بنجاح على الهاتف المجرّد.', 'success'));"
+                  style="color:var(--danger);">
+                  <span class="t-ar">إنهاء الجلسة</span><span class="t-en">End Session</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= VIEW 10: LANDING PAGE CMS (تعديل محتوى الموقع) ================= -->
+      <div class="page-view" id="view-cms">
+        <div class="view-header">
+          <div class="view-title-group">
+            <h1>
+              <span class="t-ar">تعديل نصوص وصور الموقع ✏️</span>
+              <span class="t-en">Edit Website Content & Images ✏️</span>
+            </h1>
+            <p>
+              <span class="t-ar">تعديل بسيط ومباشر للنصوص الرئيسية، الصور، وعناصر الابتكار وتحديثها فوراً على الموقع
+                الرئيسي</span>
+              <span class="t-en">Simple interface to update main headlines, images, and innovation items live</span>
+            </p>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <a href="https://preventech.solutions/" target="_blank" class="btn-action"
+              style="padding:10px 16px; border-radius:12px;">
+              <span class="t-ar">معاينة الموقع 🌐</span><span class="t-en">Preview Site 🌐</span>
+            </a>
+            <button class="btn-primary" id="saveCmsBtn" style="padding:10px 24px;">
+              <span class="t-ar">تحديث الواجهة والموقع 🚀</span><span class="t-en">Update Website 🚀</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SECTION 1: HERO & IMAGES -->
+        <div class="panel" style="margin-bottom:24px;">
+          <div class="panel-head">
+            <h3>🏠 <span class="t-ar">الواجهة الرئيسية والصور (Hero & Images)</span><span class="t-en">Hero & Header
+                Images</span></h3>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="grid-2-col">
+              <div>
+                <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">العنوان
+                    الرئيسي (عربي)</span><span class="t-en">Main Headline (Arabic)</span></label>
+                <input type="text" id="cms_hero_title_ar" value="نقود التحول الصحي عبر حلول تقنية مبتكرة"
+                  style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+              </div>
+              <div>
+                <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">العنوان
+                    الرئيسي (English)</span><span class="t-en">Main Headline (English)</span></label>
+                <input type="text" id="cms_hero_title_en"
+                  value="Leading Healthcare Transformation Through Innovative Technology"
+                  style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+              </div>
+            </div>
+
+            <div class="grid-2-col">
+              <div>
+                <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">النص
+                    التعريفي (عربي)</span><span class="t-en">Subtitle Paragraph (Arabic)</span></label>
+                <textarea id="cms_hero_desc_ar" rows="3"
+                  style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">نطوّر تقنيات صحية ذكية تجمع بين الابتكار والذكاء الاصطناعي لتحسين جودة الرعاية الصحية، ودعم اتخاذ القرار السريري، وتمكين منظومة صحية أكثر كفاءة واستدامة.</textarea>
+              </div>
+              <div>
+                <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">النص
+                    التعريفي (English)</span><span class="t-en">Subtitle Paragraph (English)</span></label>
+                <textarea id="cms_hero_desc_en" rows="3"
+                  style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">We develop intelligent healthcare technologies powered by Artificial Intelligence to enhance the quality of care, support clinical decision-making, and enable a more efficient and sustainable healthcare ecosystem.</textarea>
+              </div>
+            </div>
+
+            <div>
+              <label
+                style="font-size:.84rem; font-weight:700; color:var(--ink-soft); margin-bottom:8px; display:block;">
+                🖼️ <span class="t-ar">شعار وصورة الواجهة (Logo & Hero Image)</span><span class="t-en">Logo & Hero
+                  Image</span>
+              </label>
+
+              <div class="image-upload-dropzone" id="heroImageDropzone"
+                style="border:2px dashed var(--purple); border-radius:18px; padding:24px; text-align:center; background:var(--field-bg); cursor:pointer; transition:all .25s ease; position:relative;">
+                <input type="file" id="cms_hero_file_input" accept="image/*" style="display:none;">
+
+                <div id="imageUploadPlaceholder"
+                  style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+                  <div
+                    style="width:54px; height:54px; border-radius:50%; background:var(--grad-soft); border:1px solid var(--purple); color:var(--purple-deep); display:flex; align-items:center; justify-content:center; font-size:1.6rem;">
+                    📤
+                  </div>
+                  <b style="font-size:.92rem; color:var(--ink);"><span class="t-ar">انقر هنا لاختيار الصورة أو اسحب
+                      الملف لرفعه مباشرة</span><span class="t-en">Click to upload or drag & drop image file</span></b>
+                  <span style="font-size:.78rem; color:var(--ink-soft);"><span class="t-ar">صيغ الصور المتاحة: PNG, JPG,
+                      SVG, WEBP</span><span class="t-en">Supported Formats: PNG, JPG, SVG, WEBP</span></span>
+                </div>
+
+                <div id="imagePreviewContainer"
+                  style="display:none; flex-direction:column; align-items:center; gap:10px;">
+                  <img id="imagePreviewImg" src="logo.png" alt="Preview"
+                    style="max-height:80px; max-width:180px; border-radius:12px; object-fit:contain; border:1px solid var(--line); padding:6px; background:var(--card);">
+                  <div style="font-size:.82rem; font-weight:700; color:var(--success);" id="imagePreviewName">logo.png
+                  </div>
+                  <button type="button" class="btn-action" id="changeImageBtn"
+                    style="padding:4px 14px; font-size:.78rem; color:var(--purple-deep); border-color:var(--purple);">
+                    <span class="t-ar">تغيير الصورة 🔄</span><span class="t-en">Change Image 🔄</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: ABOUT US -->
+        <div class="panel" style="margin-bottom:24px;">
+          <div class="panel-head">
+            <h3>ℹ️ <span class="t-ar">تعديل قسم من نحن (About Us)</span><span class="t-en">Edit About Us Section</span>
+            </h3>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="grid-2-col">
+              <div>
+                <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">عنوان القسم
+                    (عربي)</span><span class="t-en">Section Title (Arabic)</span></label>
+                <input type="text" id="cms_about_title_ar" value="نبتكر حلولًا صحية تصنع أثرًا"
+                  style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+              </div>
+              <div>
+                <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">عنوان القسم
+                    (English)</span><span class="t-en">Section Title (English)</span></label>
+                <input type="text" id="cms_about_title_en" value="Innovating Healthcare with Purpose"
+                  style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+              </div>
+            </div>
+
+            <div class="grid-2-col">
+              <div>
+                <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">وصف الشركة
+                    (عربي)</span><span class="t-en">Company Description (Arabic)</span></label>
+                <textarea id="cms_about_p1_ar" rows="3"
+                  style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">PrevenTech هي شركة سعودية متخصصة في التقنية الصحية (HealthTech)، نطوّر حلولًا رقمية مبتكرة تعتمد على الذكاء الاصطناعي لمعالجة التحديات الصحية وتحسين كفاءة منظومة الرعاية الصحية.</textarea>
+              </div>
+              <div>
+                <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">وصف الشركة
+                    (English)</span><span class="t-en">Company Description (English)</span></label>
+                <textarea id="cms_about_p1_en" rows="3"
+                  style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">PrevenTech is a Saudi HealthTech company dedicated to developing innovative digital healthcare solutions powered by Artificial Intelligence.</textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 3: SOLUTIONS & PRODUCTS -->
+        <div class="panel" style="margin-bottom:24px;">
+          <div class="panel-head">
+            <h3>🩺 <span class="t-ar">تعديل قسم الحلول والمنتجات (Mo'eenTech AI)</span><span class="t-en">Edit Products
+                & Solutions</span></h3>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="grid-2-col">
+              <div>
+                <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">اسم المنتج
+                    الرئيسي (عربي)</span><span class="t-en">Product Headline (Arabic)</span></label>
+                <input type="text" id="cms_prod_title_ar" value="ذكاء اصطناعي للكشف المبكر عن مضاعفات القدم السكرية"
+                  style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+              </div>
+              <div>
+                <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">اسم المنتج
+                    الرئيسي (English)</span><span class="t-en">Product Headline (English)</span></label>
+                <input type="text" id="cms_prod_title_en" value="AI-Powered Diabetic Foot Care"
+                  style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+              </div>
+            </div>
+
+            <div class="grid-2-col">
+              <div>
+                <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">وصف المنتج
+                    (عربي)</span><span class="t-en">Product Description (Arabic)</span></label>
+                <textarea id="cms_prod_desc_ar" rows="3"
+                  style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">Mo'eenTech هو برنامج طبي ذكي (Software as a Medical Device) يعتمد على الذكاء الاصطناعي لمساعدة مقدمي الرعاية الصحية في الكشف المبكر عن مضاعفات القدم السكرية، وتقييم مستوى الخطورة، وترتيب أولويات المرضى، ودعم اتخاذ القرار السريري.</textarea>
+              </div>
+              <div>
+                <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">وصف المنتج
+                    (English)</span><span class="t-en">Product Description (English)</span></label>
+                <textarea id="cms_prod_desc_en" rows="3"
+                  style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">Mo'eenTech is an Artificial Intelligence-powered Software as a Medical Device (SaMD) designed to support healthcare professionals in the early detection of diabetic foot complications, automated risk assessment, patient prioritization, and remote monitoring.</textarea>
+              </div>
+              <div class="grid-3-col" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:14px;">
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--purple-deep);"><span class="t-ar">رابط
+                      حساب
+                      منصة X (تويتر)</span><span class="t-en">X (Twitter) URL</span></label>
+                  <input type="text" id="cms_social_twitter" value="https://x.com/PrevenTechCO?s=20"
+                    style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--purple-deep);"><span class="t-ar">رابط
+                      حساب
+                      إنستغرام (Instagram)</span><span class="t-en">Instagram URL</span></label>
+                  <input type="text" id="cms_social_instagram" value="https://www.instagram.com/preventech.sa"
+                    style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--purple-deep);"><span class="t-ar">رابط
+                      حساب
+                      لينكد إن (LinkedIn)</span><span class="t-en">LinkedIn URL</span></label>
+                  <input type="text" id="cms_social_linkedin"
+                    value="https://www.linkedin.com/company/preventechco/?viewAsMember=true"
+                    style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION: ACHIEVEMENTS & GALLERY MANAGER -->
+          <div class="panel" style="margin-bottom:24px;">
+            <div class="panel-head">
+              <h3>🏆 <span class="t-ar">إدارة سيكشن الإنجازات والمعرض الصوري</span><span class="t-en">Achievements Section &amp; Gallery Manager</span></h3>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:20px; padding-top:4px;">
+
+              <!-- Title -->
+              <div class="grid-2-col">
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">عنوان القسم الرئيسي (عربي)</span><span class="t-en">Section Title (Arabic)</span></label>
+                  <input type="text" id="cms_achieve_title_ar" value="PrevenTech ضمن المعسكر التدريبي الوطني للذكاء الاصطناعي الصحي" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">عنوان القسم الرئيسي (English)</span><span class="t-en">Section Title (English)</span></label>
+                  <input type="text" id="cms_achieve_title_en" value="PrevenTech at the National Healthcare AI Sandbox Boot Camp" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+              </div>
+
+              <!-- Description -->
+              <div class="grid-2-col">
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">النص الوصفي (عربي)</span><span class="t-en">Description (Arabic)</span></label>
+                  <textarea id="cms_achieve_desc_ar" rows="4" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px; resize:vertical;">شاركت PrevenTech في المعسكر التدريبي للبيئة التجريبية الوطنية للذكاء الاصطناعي في الصحة، بإشراف الشؤون الصحية بوزارة الحرس الوطني (MNGHA)، وتنظيم هيئة المنشآت الصغيرة والمتوسطة (منشآت)، بالشراكة مع الهيئة السعودية للبيانات والذكاء الاصطناعي (SDAIA)، والمركز الوطني لتنمية التقنية (NTDP)، والهيئة العامة للغذاء والدواء، إلى جانب Siemens Healthineers وHUMAIN وجهات رائدة أخرى، خلال الفترة من 19 أبريل حتى 18 يونيو 2026.</textarea>
+                </div>
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">النص الوصفي (English)</span><span class="t-en">Description (English)</span></label>
+                  <textarea id="cms_achieve_desc_en" rows="4" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px; resize:vertical;">PrevenTech took part in the National Healthcare AI Sandbox Boot Camp, held under the supervision of the Ministry of National Guard Health Affairs (MNGHA) and organized by Monsha'at in partnership with SDAIA, NTDP, the Saudi Food &amp; Drug Authority, Siemens Healthineers, HUMAIN, and other leading organizations, running from April 19 to June 18, 2026.</textarea>
+                </div>
+              </div>
+
+              <!-- Highlight Pills (4 Cards) -->
+              <div>
+                <label style="font-size:.84rem; font-weight:700; color:var(--purple-deep); margin-bottom:12px; display:block;">🎯 <span class="t-ar">بطاقات الإنجازات الأربعة</span><span class="t-en">4 Achievement Highlight Cards</span></label>
+                <div style="display:flex; flex-direction:column; gap:12px;">
+
+                  <!-- Pill 1 -->
+                  <div style="background:var(--field-bg); padding:14px 16px; border-radius:14px; border:1px solid var(--line);">
+                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                      <input type="text" id="cms_achieve_pill1_icon" value="🏛️" style="width:54px; text-align:center; font-size:1.2rem; padding:6px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                      <b style="font-size:.85rem; color:var(--purple-deep);">1️⃣ <span class="t-ar">البطاقة الأولى</span><span class="t-en">Card 1</span></b>
+                    </div>
+                    <div class="grid-2-col" style="gap:10px;">
+                      <div style="display:flex; flex-direction:column; gap:8px;">
+                        <input type="text" id="cms_achieve_pill1_title_ar" value="إشراف وتنظيم رسمي" placeholder="العنوان (عربي)" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                        <input type="text" id="cms_achieve_pill1_desc_ar" value="MNGHA • منشآت • SDAIA" placeholder="الوصف (عربي)" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                      </div>
+                      <div style="display:flex; flex-direction:column; gap:8px;">
+                        <input type="text" id="cms_achieve_pill1_title_en" value="Official Governance" placeholder="Title (English)" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                        <input type="text" id="cms_achieve_pill1_desc_en" value="MNGHA • Monsha'at • SDAIA" placeholder="Description (English)" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Pill 2 -->
+                  <div style="background:var(--field-bg); padding:14px 16px; border-radius:14px; border:1px solid var(--line);">
+                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                      <input type="text" id="cms_achieve_pill2_icon" value="🗓️" style="width:54px; text-align:center; font-size:1.2rem; padding:6px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                      <b style="font-size:.85rem; color:var(--purple-deep);">2️⃣ <span class="t-ar">البطاقة الثانية</span><span class="t-en">Card 2</span></b>
+                    </div>
+                    <div class="grid-2-col" style="gap:10px;">
+                      <div style="display:flex; flex-direction:column; gap:8px;">
+                        <input type="text" id="cms_achieve_pill2_title_ar" value="مدة المعسكر" placeholder="العنوان (عربي)" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                        <input type="text" id="cms_achieve_pill2_desc_ar" value="19 أبريل - 18 يونيو 2026" placeholder="الوصف (عربي)" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                      </div>
+                      <div style="display:flex; flex-direction:column; gap:8px;">
+                        <input type="text" id="cms_achieve_pill2_title_en" value="Boot Camp Duration" placeholder="Title (English)" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                        <input type="text" id="cms_achieve_pill2_desc_en" value="April 19 - June 18, 2026" placeholder="Description (English)" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Pill 3 -->
+                  <div style="background:var(--field-bg); padding:14px 16px; border-radius:14px; border:1px solid var(--line);">
+                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                      <input type="text" id="cms_achieve_pill3_icon" value="🤝" style="width:54px; text-align:center; font-size:1.2rem; padding:6px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                      <b style="font-size:.85rem; color:var(--purple-deep);">3️⃣ <span class="t-ar">البطاقة الثالثة</span><span class="t-en">Card 3</span></b>
+                    </div>
+                    <div class="grid-2-col" style="gap:10px;">
+                      <div style="display:flex; flex-direction:column; gap:8px;">
+                        <input type="text" id="cms_achieve_pill3_title_ar" value="شركاء التقنية" placeholder="العنوان (عربي)" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                        <input type="text" id="cms_achieve_pill3_desc_ar" value="Siemens Healthineers &amp; HUMAIN" placeholder="الوصف (عربي)" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                      </div>
+                      <div style="display:flex; flex-direction:column; gap:8px;">
+                        <input type="text" id="cms_achieve_pill3_title_en" value="Global Tech Partners" placeholder="Title (English)" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                        <input type="text" id="cms_achieve_pill3_desc_en" value="Siemens Healthineers &amp; HUMAIN" placeholder="Description (English)" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Pill 4 -->
+                  <div style="background:var(--field-bg); padding:14px 16px; border-radius:14px; border:1px solid var(--line);">
+                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                      <input type="text" id="cms_achieve_pill4_icon" value="🏆" style="width:54px; text-align:center; font-size:1.2rem; padding:6px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                      <b style="font-size:.85rem; color:var(--purple-deep);">4️⃣ <span class="t-ar">البطاقة الرابعة</span><span class="t-en">Card 4</span></b>
+                    </div>
+                    <div class="grid-2-col" style="gap:10px;">
+                      <div style="display:flex; flex-direction:column; gap:8px;">
+                        <input type="text" id="cms_achieve_pill4_title_ar" value="الاعتماد التقني" placeholder="العنوان (عربي)" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                        <input type="text" id="cms_achieve_pill4_desc_ar" value="البيئة التجريبية الوطنية (Sandbox)" placeholder="الوصف (عربي)" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                      </div>
+                      <div style="display:flex; flex-direction:column; gap:8px;">
+                        <input type="text" id="cms_achieve_pill4_title_en" value="AI Certification" placeholder="Title (English)" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                        <input type="text" id="cms_achieve_pill4_desc_en" value="National Health AI Sandbox" placeholder="Description (English)" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Gallery Images (5 slots) -->
+              <div>
+                <label style="font-size:.84rem; font-weight:700; color:var(--purple-deep); margin-bottom:6px; display:block;">📸 <span class="t-ar">صور معرض الإنجازات (5 صور) — انقر على أي إطار لرفع صورة</span><span class="t-en">Achievement Gallery (5 Photos) — Click any slot to upload</span></label>
+                <p style="font-size:.78rem; color:var(--ink-soft); margin-bottom:14px; line-height:1.6;"><span class="t-ar">الصور المرفوعة تحل فوراً محل الصور الحالية في الموقع عند الضغط على زر «تحديث الموقع».</span><span class="t-en">Uploaded images replace current gallery photos instantly when you click "Update Website".</span></p>
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px;">
+
+                  <!-- Slot 0 -->
+                  <div style="border:2px dashed var(--purple); border-radius:14px; overflow:hidden; cursor:pointer; position:relative; aspect-ratio:4/3; background:var(--field-bg); transition:border-color .2s;" onclick="document.getElementById('achieveFile0').click()" onmouseenter="this.style.borderColor='var(--success)'" onmouseleave="this.style.borderColor='var(--purple)'">
+                    <input type="file" id="achieveFile0" accept="image/*" style="display:none;" data-slot="0">
+                    <img id="achieveImgPreview0" src="" alt="" style="width:100%; height:100%; object-fit:cover; display:none; position:absolute; inset:0;">
+                    <div id="achieveImgPlaceholder0" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--ink-soft);">
+                      <span style="font-size:1.6rem;">📤</span>
+                      <span style="font-size:.75rem; font-weight:700;"><span class="t-ar">صورة 1</span><span class="t-en">Photo 1</span></span>
+                    </div>
+                    <div id="achieveImgOverlay0" style="position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,0.65); color:#fff; font-size:.72rem; font-weight:700; text-align:center; padding:6px 8px; display:none; border-radius:0 0 12px 12px; align-items:center; justify-content:center;">
+                      <span>📷 <span class="t-ar">انقر لتغيير الصورة 🔄</span><span class="t-en">Click to Change 🔄</span></span>
+                    </div>
+                  </div>
+
+                  <!-- Slot 1 -->
+                  <div style="border:2px dashed var(--purple); border-radius:14px; overflow:hidden; cursor:pointer; position:relative; aspect-ratio:4/3; background:var(--field-bg); transition:border-color .2s;" onclick="document.getElementById('achieveFile1').click()" onmouseenter="this.style.borderColor='var(--success)'" onmouseleave="this.style.borderColor='var(--purple)'">
+                    <input type="file" id="achieveFile1" accept="image/*" style="display:none;" data-slot="1">
+                    <img id="achieveImgPreview1" src="" alt="" style="width:100%; height:100%; object-fit:cover; display:none; position:absolute; inset:0;">
+                    <div id="achieveImgPlaceholder1" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--ink-soft);">
+                      <span style="font-size:1.6rem;">📤</span>
+                      <span style="font-size:.75rem; font-weight:700;"><span class="t-ar">صورة 2</span><span class="t-en">Photo 2</span></span>
+                    </div>
+                    <div id="achieveImgOverlay1" style="position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,0.65); color:#fff; font-size:.72rem; font-weight:700; text-align:center; padding:6px 8px; display:none; border-radius:0 0 12px 12px; align-items:center; justify-content:center;">
+                      <span>📷 <span class="t-ar">انقر لتغيير الصورة 🔄</span><span class="t-en">Click to Change 🔄</span></span>
+                    </div>
+                  </div>
+
+                  <!-- Slot 2 -->
+                  <div style="border:2px dashed var(--purple); border-radius:14px; overflow:hidden; cursor:pointer; position:relative; aspect-ratio:4/3; background:var(--field-bg); transition:border-color .2s;" onclick="document.getElementById('achieveFile2').click()" onmouseenter="this.style.borderColor='var(--success)'" onmouseleave="this.style.borderColor='var(--purple)'">
+                    <input type="file" id="achieveFile2" accept="image/*" style="display:none;" data-slot="2">
+                    <img id="achieveImgPreview2" src="" alt="" style="width:100%; height:100%; object-fit:cover; display:none; position:absolute; inset:0;">
+                    <div id="achieveImgPlaceholder2" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--ink-soft);">
+                      <span style="font-size:1.6rem;">📤</span>
+                      <span style="font-size:.75rem; font-weight:700;"><span class="t-ar">صورة 3</span><span class="t-en">Photo 3</span></span>
+                    </div>
+                    <div id="achieveImgOverlay2" style="position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,0.65); color:#fff; font-size:.72rem; font-weight:700; text-align:center; padding:6px 8px; display:none; border-radius:0 0 12px 12px; align-items:center; justify-content:center;">
+                      <span>📷 <span class="t-ar">انقر لتغيير الصورة 🔄</span><span class="t-en">Click to Change 🔄</span></span>
+                    </div>
+                  </div>
+
+                  <!-- Slot 3 -->
+                  <div style="border:2px dashed var(--purple); border-radius:14px; overflow:hidden; cursor:pointer; position:relative; aspect-ratio:4/3; background:var(--field-bg); transition:border-color .2s;" onclick="document.getElementById('achieveFile3').click()" onmouseenter="this.style.borderColor='var(--success)'" onmouseleave="this.style.borderColor='var(--purple)'">
+                    <input type="file" id="achieveFile3" accept="image/*" style="display:none;" data-slot="3">
+                    <img id="achieveImgPreview3" src="" alt="" style="width:100%; height:100%; object-fit:cover; display:none; position:absolute; inset:0;">
+                    <div id="achieveImgPlaceholder3" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--ink-soft);">
+                      <span style="font-size:1.6rem;">📤</span>
+                      <span style="font-size:.75rem; font-weight:700;"><span class="t-ar">صورة 4</span><span class="t-en">Photo 4</span></span>
+                    </div>
+                    <div id="achieveImgOverlay3" style="position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,0.65); color:#fff; font-size:.72rem; font-weight:700; text-align:center; padding:6px 8px; display:none; border-radius:0 0 12px 12px; align-items:center; justify-content:center;">
+                      <span>📷 <span class="t-ar">انقر لتغيير الصورة 🔄</span><span class="t-en">Click to Change 🔄</span></span>
+                    </div>
+                  </div>
+
+                  <!-- Slot 4 -->
+                  <div style="border:2px dashed var(--purple); border-radius:14px; overflow:hidden; cursor:pointer; position:relative; aspect-ratio:4/3; background:var(--field-bg); transition:border-color .2s;" onclick="document.getElementById('achieveFile4').click()" onmouseenter="this.style.borderColor='var(--success)'" onmouseleave="this.style.borderColor='var(--purple)'">
+                    <input type="file" id="achieveFile4" accept="image/*" style="display:none;" data-slot="4">
+                    <img id="achieveImgPreview4" src="" alt="" style="width:100%; height:100%; object-fit:cover; display:none; position:absolute; inset:0;">
+                    <div id="achieveImgPlaceholder4" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--ink-soft);">
+                      <span style="font-size:1.6rem;">📤</span>
+                      <span style="font-size:.75rem; font-weight:700;"><span class="t-ar">صورة 5</span><span class="t-en">Photo 5</span></span>
+                    </div>
+                    <div id="achieveImgOverlay4" style="position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,0.65); color:#fff; font-size:.72rem; font-weight:700; text-align:center; padding:6px 8px; display:none; border-radius:0 0 12px 12px; align-items:center; justify-content:center;">
+                      <span>📷 <span class="t-ar">انقر لتغيير الصورة 🔄</span><span class="t-en">Click to Change 🔄</span></span>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- SECTION 7: BOOKING AVAILABILITY & CALENDAR CONTROLLER -->
+          <div class="panel" style="margin-bottom:24px;">
+            <div class="panel-head">
+              <h3>🗓️ <span class="t-ar">تحديد الأيام والمواعيد المتاحة للحجز بالموقع</span><span class="t-en">Booking
+                  Available Days & Time Slots</span></h3>
+            </div>
+            <p style="font-size:.85rem; color:var(--ink-soft); margin-bottom:16px;">
+              <span class="t-ar">التحكم بالأيام والفترات الزمنية المتاحة للحجز من قبل زوار الموقع. أي يوم غير محدد هنا
+                سيتم تعطيله تلقائياً في تقويم الحجز.</span>
+              <span class="t-en">Control working days and available hours for website booking appointments.</span>
+            </p>
+
+            <div style="margin-bottom:20px;">
+              <label
+                style="font-size:.84rem; font-weight:700; color:var(--purple-deep); margin-bottom:10px; display:block;">
+                📅 <span class="t-ar">أيام الأسبوع المتاحة لاستقبال المواعيد:</span><span class="t-en">Available Working
+                  Days:</span>
+              </label>
+              <div style="display:flex; flex-wrap:wrap; gap:12px;" id="availDaysContainer">
+                <label class="avail-day-chip"><input type="checkbox" class="cms-day-cb" value="0" checked> <span>الأحد
+                    (Sunday)</span></label>
+                <label class="avail-day-chip"><input type="checkbox" class="cms-day-cb" value="1" checked> <span>الإثنين
+                    (Monday)</span></label>
+                <label class="avail-day-chip"><input type="checkbox" class="cms-day-cb" value="2" checked>
+                  <span>الثلاثاء (Tuesday)</span></label>
+                <label class="avail-day-chip"><input type="checkbox" class="cms-day-cb" value="3" checked>
+                  <span>الأربعاء (Wednesday)</span></label>
+                <label class="avail-day-chip"><input type="checkbox" class="cms-day-cb" value="4" checked> <span>الخميس
+                    (Thursday)</span></label>
+                <label class="avail-day-chip"><input type="checkbox" class="cms-day-cb" value="5"> <span>الجمعة
+                    (Friday)</span></label>
+                <label class="avail-day-chip"><input type="checkbox" class="cms-day-cb" value="6"> <span>السبت
+                    (Saturday)</span></label>
+              </div>
+            </div>
+
+            <div>
+              <label
+                style="font-size:.84rem; font-weight:700; color:var(--purple-deep); margin-bottom:10px; display:block;">
+                ⏰ <span class="t-ar">فترات المواعيد المتاحة (ساعات الاستشارة):</span><span class="t-en">Available Time
+                  Slots:</span>
+              </label>
+              <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:14px;"
+                id="cmsTimeSlotsGrid">
+                <!-- Rendered dynamically -->
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <input type="text" id="addSlotAr" placeholder="اسم الفترة بالعربي (مثال: 05:00 مساءً)"
+                  style="flex:1; min-width:200px; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink);">
+                <input type="text" id="addSlotEn" placeholder="Time slot in English (e.g. 05:00 PM)"
+                  style="flex:1; min-width:200px; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink);">
+                <button type="button" class="btn-primary" id="addTimeSlotBtn"
+                  style="padding:10px 20px; font-size:.84rem;">
+                  <span class="t-ar">+ إضافة فترة زمنية</span><span class="t-en">+ Add Time Slot</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+
+
+          <!-- SECTION 4: INNOVATION & WHY PREVENTECH (7 ITEMS) -->
+          <div class="panel" style="margin-bottom:24px;">
+            <div class="panel-head">
+              <h3>💡 <span class="t-ar">عناصر الابتكار ولماذا PrevenTech (العناصر الـ 7)</span><span
+                  class="t-en">Innovation & Why PrevenTech (7 Items)</span></h3>
+            </div>
+            <p style="font-size:.85rem; color:var(--ink-soft); margin-bottom:16px;">
+              <span class="t-ar">يمكنك تعديل نصوص العناصر السبعة مباشرة، متضمنة عنصر "تقنيات الرعاية الصحية
+                الآمنة".</span>
+              <span class="t-en">Manage innovation list items including Secure Healthcare Technologies.</span>
+            </p>
+
+            <div style="display:flex; flex-direction:column; gap:14px;" id="cms_why_items_container">
+              <!-- Items 01 - 07 populated dynamically -->
+            </div>
+          </div>
+
+          <!-- SECTION 5: TECHNOLOGIES & PROCESS -->
+          <div class="panel" style="margin-bottom:24px;">
+            <div class="panel-head">
+              <h3>⚡ <span class="t-ar">عناوين قسم تقنياتنا ومنهجية العمل</span><span class="t-en">Edit Technologies &
+                  Process Headlines</span></h3>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div class="grid-2-col">
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">عنوان قسم
+                      تقنياتنا (عربي)</span><span class="t-en">Tech Section Title (Arabic)</span></label>
+                  <input type="text" id="cms_tech_title_ar" value="نعتمد على أحدث التقنيات لبناء حلولنا"
+                    style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">عنوان قسم
+                      تقنياتنا (English)</span><span class="t-en">Tech Section Title (English)</span></label>
+                  <input type="text" id="cms_tech_title_en"
+                    value="We leverage cutting-edge technologies to build scalable healthcare solutions"
+                    style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+              </div>
+
+              <div class="grid-2-col">
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">عنوان قسم
+                      منهجية العمل (عربي)</span><span class="t-en">Process Title (Arabic)</span></label>
+                  <input type="text" id="cms_process_title_ar"
+                    value="نؤمن أن الابتكار يبدأ بفهم المشكلة وينتهي بتقديم حل يصنع أثرًا"
+                    style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">عنوان قسم
+                      منهجية العمل (English)</span><span class="t-en">Process Title (English)</span></label>
+                  <input type="text" id="cms_process_title_en"
+                    value="Innovation starts with understanding healthcare challenges and ends with delivering impactful solutions"
+                    style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 6: CONTACT INFO & FOOTER SOCIAL MEDIA LINKS -->
+          <div class="panel" style="margin-bottom:24px;">
+            <div class="panel-head">
+              <h3>📞 <span class="t-ar">بيانات التواصل وروابط السوشيال ميديا بالفوتر</span><span class="t-en">Edit
+                  Contact
+                  Info & Footer Social Media</span></h3>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div class="grid-3-col" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:14px;">
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">البريد
+                      الإلكتروني (Email)</span><span class="t-en">Email Address</span></label>
+                  <input type="text" id="cms_contact_email" value="PrevenTechSA@hotmail.com"
+                    style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">رقم الهاتف
+                      /
+                      الجوال (Phone)</span><span class="t-en">Phone Number</span></label>
+                  <input type="text" id="cms_contact_phone" value="+966 53 200 5645"
+                    style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">المقر /
+                      العنوان (Location)</span><span class="t-en">Location</span></label>
+                  <input type="text" id="cms_contact_location" value="الرياض، المملكة العربية السعودية"
+                    style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+              </div>
+
+              <div class="grid-3-col" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:14px;">
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--purple-deep);"><span class="t-ar">رابط
+                      حساب
+                      منصة X (تويتر)</span><span class="t-en">X (Twitter) URL</span></label>
+                  <input type="text" id="cms_social_twitter" value="https://x.com/PrevenTechCO?s=20"
+                    style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--purple-deep);"><span class="t-ar">رابط
+                      حساب
+                      إنستغرام (Instagram)</span><span class="t-en">Instagram URL</span></label>
+                  <input type="text" id="cms_social_instagram" value="https://www.instagram.com/preventech.sa"
+                    style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--purple-deep);"><span class="t-ar">رابط
+                      حساب
+                      لينكد إن (LinkedIn)</span><span class="t-en">LinkedIn URL</span></label>
+                  <input type="text" id="cms_social_linkedin"
+                    value="https://www.linkedin.com/company/preventech-healthcare-technology-solutions/"
+                    style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Save Action Bar at bottom -->
+          <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:20px;">
+            <button class="btn-action" id="resetCmsBtn"
+              style="padding:12px 20px; color:var(--danger); border-color:var(--danger); border-radius:12px;">
+              <span class="t-ar">استعادة النصوص الأصلية 🔄</span><span class="t-en">Reset Default 🔄</span>
+            </button>
+            <button class="btn-primary" id="saveCmsBtnBottom" onclick="document.getElementById('saveCmsBtn').click();"
+              style="padding:12px 32px; font-size:1rem;">
+              <span class="t-ar">تحديث الواجهة والموقع الآن 🚀</span><span class="t-en">Update Website Now 🚀</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ===== MODAL SCAN VIEWER ===== -->
+  <div class="modal-overlay" id="scanModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="modalPatientName"><span class="t-ar">تقرير الفحص السريري الذكي</span><span class="t-en">AI Clinical
+              Scan Report</span></h3>
+          <span style="font-size:.8rem; color:var(--ink-soft);"><span class="t-ar">نظام Mo'eenTech AI (Software as a
+              Medical Device)</span><span class="t-en">Mo'eenTech AI Software as a Medical Device</span></span>
+        </div>
+        <div class="close-modal" id="closeModal">✕</div>
+      </div>
+
+      <div class="scan-detail-grid">
+        <div class="scan-preview-box">
+          <div class="thermal-sim"><span class="t-ar">حرارة موضعية 38.4°C</span><span class="t-en">Thermal Hotspot
+              38.4°C</span></div>
+          <b><span class="t-ar">التحليل الحراري والبصري بالذكاء الاصطناعي</span><span class="t-en">AI Thermal & Visual
+              Analysis</span></b>
+          <span style="font-size:.8rem; color:var(--ink-soft);"><span class="t-ar">تم اكتشاف مؤشرات التهاب مبكر في
+              الأنسجة السفلية</span><span class="t-en">Early tissue inflammation indicators detected</span></span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div style="background:var(--field-bg); padding:16px; border-radius:14px; border:1px solid var(--line);">
+            <b style="font-size:.88rem;"><span class="t-ar">التشخيص المبدئي المساعد:</span><span class="t-en">Primary AI
+                Assisted Diagnosis:</span></b>
+            <p style="font-size:.9rem; color:var(--ink-soft); margin-top:4px;">
+              <span class="t-ar">احتمالية عالية لوجود قرحة غائرة في مرحلة مبكرة (Stage 1 Diabetic Foot Ulcer).</span>
+              <span class="t-en">High probability of Stage 1 Diabetic Foot Ulcer onset.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL DAILY EXECUTIVE PDF REPORT ===== -->
+  <div class="modal-overlay" id="dailyReportModal">
+    <div class="modal-card" style="max-width:850px; padding:0; overflow:hidden;">
+      <div class="modal-head report-no-print" style="padding:20px 28px; background:var(--card);">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div
+            style="width:42px; height:42px; border-radius:12px; background:var(--grad-soft); border:1px solid var(--purple); color:var(--purple-deep); font-size:1.3rem; display:flex; align-items:center; justify-content:center;">
+            📄</div>
+          <div>
+            <h3 style="font-size:1.2rem; font-weight:800;"><span class="t-ar">معاينة التقرير اليومي التنفيذي
+                (PDF)</span><span class="t-en">Daily Executive Report Preview (PDF)</span></h3>
+            <span style="font-size:.78rem; color:var(--ink-soft);">PrevenTech / Mo'eenTech AI Operations</span>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button class="btn-primary" onclick="downloadDailyReportPDF();" style="padding:8px 18px; font-size:.84rem;">
+            <span class="t-ar">تحميل ملف PDF مباشر 📥</span><span class="t-en">Download Direct PDF 📥</span>
+          </button>
+          <button class="btn-action" onclick="window.print();" style="padding:8px 14px; font-size:.84rem;">
+            <span class="t-ar">طباعة 🖨️</span><span class="t-en">Print 🖨️</span>
+          </button>
+          <div class="close-modal" id="closeDailyReportModal">✕</div>
+        </div>
+      </div>
+
+      <!-- REPORT DOCUMENT CONTENT -->
+      <div id="dailyReportPrintContent" class="daily-report-document"
+        style="padding:36px; background:var(--card); color:var(--ink); font-family:'Cairo', 'IBM Plex Sans Arabic', sans-serif;">
+
+        <!-- Report Header -->
+        <div
+          style="display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid var(--purple); padding-bottom:20px; margin-bottom:24px;">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <img src="logo.png" alt="PrevenTech Logo" style="height:48px;">
+            <div>
+              <h2
+                style="font-size:1.4rem; font-weight:900; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
+                PrevenTech • Mo'eenTech AI</h2>
+              <div style="font-size:.82rem; color:var(--ink-soft); font-weight:700;"><span class="t-ar">المنظومة الوطنية
+                  للكشف المبكر عن مضاعفات القدم السكرية</span><span class="t-en">National Diabetic Foot Early Screening
+                  Platform</span></div>
+            </div>
+          </div>
+          <div style="text-align:start; font-size:.8rem; color:var(--ink-soft); line-height:1.4;">
+            <div><b><span class="t-ar">تاريخ التقرير:</span><span class="t-en">Report Date:</span></b> July 25, 2026
+            </div>
+            <div><b><span class="t-ar">رقم التقرير:</span><span class="t-en">Report ID:</span></b> <span
+                style="font-family:monospace; color:var(--purple-deep); font-weight:700;">#REP-20260725-EXEC</span>
+            </div>
+            <div><b><span class="t-ar">حالة التقرير:</span><span class="t-en">Status:</span></b> <span
+                style="color:var(--success); font-weight:700;">🟢 <span class="t-ar">معتمد وموثق</span><span
+                  class="t-en">Verified</span></span></div>
+          </div>
+        </div>
+
+        <!-- Executive Overview Summary -->
+        <div
+          style="background:var(--field-bg); border:1px solid var(--line); border-radius:18px; padding:20px; margin-bottom:24px;">
+          <h4 style="font-size:1rem; font-weight:800; color:var(--purple-deep); margin-bottom:12px;">📊 <span
+              class="t-ar">الملخص التنفيذي لليوم</span><span class="t-en">Daily Executive Operational Summary</span>
+          </h4>
+          <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; text-align:center;">
+            <div style="background:var(--card); padding:12px; border-radius:14px; border:1px solid var(--line);">
+              <div style="font-size:1.4rem; font-weight:900; color:var(--ink);">1,482</div>
+              <div style="font-size:.74rem; color:var(--ink-soft); font-weight:700;"><span class="t-ar">إجمالي
+                  الفحوصات</span><span class="t-en">Total Scans</span></div>
+            </div>
+            <div style="background:var(--card); padding:12px; border-radius:14px; border:1px solid var(--line);">
+              <div style="font-size:1.4rem; font-weight:900; color:var(--danger);">142</div>
+              <div style="font-size:.74rem; color:var(--ink-soft); font-weight:700;"><span class="t-ar">حالات عاجلة
+                  كُشفت</span><span class="t-en">High Risk Cases</span></div>
+            </div>
+            <div style="background:var(--card); padding:12px; border-radius:14px; border:1px solid var(--line);">
+              <div style="font-size:1.4rem; font-weight:900; color:var(--success);">98.8%</div>
+              <div style="font-size:.74rem; color:var(--ink-soft); font-weight:700;"><span class="t-ar">دقة التشخيص
+                  (AI)</span><span class="t-en">AI Sensitivity</span></div>
+            </div>
+            <div style="background:var(--card); padding:12px; border-radius:14px; border:1px solid var(--line);">
+              <div style="font-size:1.4rem; font-weight:900; color:var(--purple-deep);">94.2%</div>
+              <div style="font-size:.74rem; color:var(--ink-soft); font-weight:700;"><span class="t-ar">نسبة الوقاية من
+                  البتر</span><span class="t-en">Amputation Prevention</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL RECORD DETAILS PREVIEW ===== -->
+  <div class="modal-overlay" id="recordDetailsModal" style="z-index:999999;">
+    <div class="modal-card" style="max-width:620px; padding:28px;">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:42px; height:42px; border-radius:14px; background:var(--grad-soft); border:1px solid var(--purple); color:var(--purple-deep); font-size:1.3rem; display:flex; align-items:center; justify-content:center;">📋</div>
+          <div>
+            <h3 id="recordModalTitle" style="font-size:1.2rem; font-weight:800; margin:0;"><span class="t-ar">تفاصيل السجل</span><span class="t-en">Record Details</span></h3>
+            <span id="recordModalSubtitle" style="font-size:.78rem; color:var(--ink-soft);">PrevenTech Live Records</span>
+          </div>
+        </div>
+        <div class="close-modal" id="closeRecordDetailsModal">✕</div>
+      </div>
+      <div id="recordModalBody" style="display:flex; flex-direction:column; gap:16px; margin-top:20px;">
+        <!-- Filled dynamically -->
+      </div>
+      <div style="display:flex; align-items:center; justify-content:flex-end; gap:12px; margin-top:24px; border-top:1px solid var(--line); padding-top:18px;">
+        <button class="btn-action" id="deleteFromModalBtn" style="background:rgba(255,82,82,0.12); color:var(--danger); border-color:rgba(255,82,82,0.3); padding:10px 20px; font-weight:700;">
+          <span class="t-ar">حذف السجل 🗑️</span><span class="t-en">Delete Record 🗑️</span>
+        </button>
+        <button class="btn-primary" id="closeFromModalBtn" style="padding:10px 24px; font-weight:700;">
+          <span class="t-ar">إغلاق ✖</span><span class="t-en">Close ✖</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="cloud-sync.js"></script>
+ 
+</body>
+
+</html>
