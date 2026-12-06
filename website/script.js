@@ -206,8 +206,38 @@
     }
     toggle.addEventListener('click', updateSummary);
 
+    function makeLocalRecordId(prefix) {
+      const uid = (typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID().slice(0, 8).toUpperCase()
+        : Math.floor(100000 + Math.random() * 900000).toString(36).toUpperCase();
+      return `${prefix}-${uid}`;
+    }
+
+    function submitWebsiteRecord(type, record) {
+      const isLocalPreview =
+        /^(127\.0\.0\.1|localhost)$/i.test(window.location.hostname) ||
+        window.location.protocol === 'file:';
+
+      if (window.PrevenTechCloud && typeof window.PrevenTechCloud.enqueueSubmission === 'function') {
+        window.PrevenTechCloud.enqueueSubmission(type, record);
+      }
+
+      if (isLocalPreview) {
+        const key = type === 'booking' ? 'preventech_bookings' : 'preventech_leads';
+        const existing = JSON.parse(localStorage.getItem(key) || '[]');
+        existing.unshift(record);
+        localStorage.setItem(key, JSON.stringify(existing));
+        window.dispatchEvent(new Event('storage'));
+      }
+    }
+
     // ---- booking: submit ----
-    document.getElementById('bkSubmit').addEventListener('click', () => {
+    const bkSubmitBtn = document.getElementById('bkSubmit');
+    let lastBookingSubmitAt = 0;
+    bkSubmitBtn.addEventListener('click', () => {
+      const now = Date.now();
+      if (now - lastBookingSubmitAt < 2500) return;
+
       const name = document.getElementById('bkName').value.trim();
       const email = document.getElementById('bkEmail').value.trim();
       const phone = document.getElementById('bkPhone').value.trim();
@@ -221,15 +251,18 @@
         return;
       }
 
-      // Save booking into localStorage for dashboard live synchronization
+      lastBookingSubmitAt = now;
+
+      // Save booking and queue cloud sync without polluting live dashboard cache
       try {
         const dateStr = `${selectedDate.d} ${MONTHS_AR[selectedDate.m]} ${selectedDate.y}`;
         const timeStr = selectedTime ? selectedTime.ar : '';
         const titleStr = document.getElementById('bkTitle') ? document.getElementById('bkTitle').value.trim() : '';
         const inquiryStr = document.getElementById('bkInquiryAr') ? document.getElementById('bkInquiryAr').value : 'استفسار عام';
+        const uid = makeLocalRecordId('UID').slice(4);
 
         const newBooking = {
-          id: 'BK-' + Math.floor(1000 + Math.random() * 9000),
+          id: 'BK-' + uid,
           name: name,
           email: email,
           phone: phone,
@@ -241,14 +274,11 @@
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           status: 'مؤكدة'
         };
-
-        const existingBookings = JSON.parse(localStorage.getItem('preventech_bookings') || '[]');
-        existingBookings.unshift(newBooking);
-        localStorage.setItem('preventech_bookings', JSON.stringify(existingBookings));
+        submitWebsiteRecord('booking', newBooking);
 
         // Save as Contact Lead/Inquiry
         const newLead = {
-          id: 'LD-' + Math.floor(1000 + Math.random() * 9000),
+          id: 'LD-' + uid,
           name: name,
           title: titleStr || 'ممثل منشأة',
           org: org || 'منشأة صحية',
@@ -260,12 +290,7 @@
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           date: dateStr
         };
-
-        const existingLeads = JSON.parse(localStorage.getItem('preventech_leads') || '[]');
-        existingLeads.unshift(newLead);
-        localStorage.setItem('preventech_leads', JSON.stringify(existingLeads));
-
-        window.dispatchEvent(new Event('storage'));
+        submitWebsiteRecord('lead', newLead);
       } catch (e) {
         console.error('Booking & Contact sync error:', e);
       }
@@ -321,8 +346,12 @@
     // ---- Contact Us Section Form Handler ----
     const contactSectionForm = document.getElementById('contactSectionForm');
     if (contactSectionForm) {
+      let lastContactSubmitAt = 0;
       contactSectionForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        const now = Date.now();
+        if (now - lastContactSubmitAt < 2500) return;
+
         const name = document.getElementById('ctName').value.trim();
         const email = document.getElementById('ctEmail').value.trim();
         const org = document.getElementById('ctOrg') ? document.getElementById('ctOrg').value.trim() : '';
@@ -338,10 +367,12 @@
           return;
         }
 
-        // Save lead into localStorage for live dashboard synchronization
+        lastContactSubmitAt = now;
+
+        // Queue lead for cloud sync without polluting live dashboard cache
         try {
           const newLead = {
-            id: 'LD-' + Math.floor(1000 + Math.random() * 9000),
+            id: makeLocalRecordId('LD'),
             name: name,
             title: 'تواصل مباشر عبر الموقع',
             org: org || 'جهة صحية',
@@ -353,11 +384,7 @@
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             date: 'اليوم'
           };
-
-          const existingLeads = JSON.parse(localStorage.getItem('preventech_leads') || '[]');
-          existingLeads.unshift(newLead);
-          localStorage.setItem('preventech_leads', JSON.stringify(existingLeads));
-          window.dispatchEvent(new Event('storage'));
+          submitWebsiteRecord('lead', newLead);
         } catch (err) {
           console.error('Contact lead save error:', err);
         }

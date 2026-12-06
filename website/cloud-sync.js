@@ -8,11 +8,11 @@
     /^(127\.0\.0\.1|localhost)$/i.test(window.location.hostname) ||
     window.location.protocol === "file:";
 
-  const INIT_KEY = "preventech_cloud_sync_initialized_v1";
-  const SYNCED_BOOKINGS_KEY = "preventech_cloud_synced_bookings_v1";
-  const SYNCED_LEADS_KEY = "preventech_cloud_synced_leads_v1";
+  const OUTBOX_BOOKINGS_KEY = "preventech_outbox_bookings_v1";
+  const OUTBOX_LEADS_KEY = "preventech_outbox_leads_v1";
 
   let flushing = false;
+  let pendingFlush = false;
 
   function apiReady() {
     return !IS_LOCAL_PREVIEW && !API_BASE.includes("YOUR-WORKER");
@@ -31,16 +31,17 @@
     localStorage.setItem(key, JSON.stringify(value));
   }
 
-  function initializeBaseline() {
-    if (localStorage.getItem(INIT_KEY) === "1") return;
-
-    // لا نرفع بيانات Local قديمة تلقائياً من الاختبارات السابقة.
-    const existingBookingIds = readArray("preventech_bookings").map(v => v?.id).filter(Boolean);
-    const existingLeadIds = readArray("preventech_leads").map(v => v?.id).filter(Boolean);
-
-    writeArray(SYNCED_BOOKINGS_KEY, existingBookingIds);
-    writeArray(SYNCED_LEADS_KEY, existingLeadIds);
-    localStorage.setItem(INIT_KEY, "1");
+  function enqueueSubmission(type, record) {
+    if (!record || !record.id) return;
+    const outboxKey = type === "booking" ? OUTBOX_BOOKINGS_KEY : OUTBOX_LEADS_KEY;
+    const queue = readArray(outboxKey);
+    if (!queue.some(item => item?.id === record.id)) {
+      queue.push(record);
+      writeArray(outboxKey, queue);
+    }
+    if (apiReady()) {
+      setTimeout(flushNewRecords, 0);
+    }
   }
 
   async function request(path, options = {}) {
@@ -91,56 +92,63 @@
   }
 
   async function flushCollection({
-    storageKey,
-    syncedKey,
+    outboxKey,
     endpoint
   }) {
-    const items = readArray(storageKey);
-    const synced = new Set(readArray(syncedKey));
+    const queue = readArray(outboxKey);
+    if (queue.length === 0) return;
 
-    for (const item of items) {
-      if (!item?.id || synced.has(item.id)) continue;
+    const sentIds = new Set();
+
+    for (const item of queue) {
+      if (!item?.id) continue;
 
       try {
         await request(endpoint, {
           method: "POST",
           body: JSON.stringify(item)
         });
-
-        synced.add(item.id);
-        writeArray(syncedKey, [...synced]);
+        sentIds.add(item.id);
       } catch (error) {
         console.error(`[PrevenTech Cloud Sync] failed ${endpoint}:`, error);
       }
     }
+
+    // Read fresh queue in case new items were enqueued while awaiting POSTs.
+    const latest = readArray(outboxKey);
+    const remaining = latest.filter(item => item?.id && !sentIds.has(item.id));
+    writeArray(outboxKey, remaining);
   }
 
   async function flushNewRecords() {
-    if (!apiReady() || flushing) return;
+    if (!apiReady()) return;
+    if (flushing) {
+      pendingFlush = true;
+      return;
+    }
     flushing = true;
+    pendingFlush = false;
 
     try {
       await flushCollection({
-        storageKey: "preventech_bookings",
-        syncedKey: SYNCED_BOOKINGS_KEY,
+        outboxKey: OUTBOX_BOOKINGS_KEY,
         endpoint: "/api/public/bookings"
       });
 
       await flushCollection({
-        storageKey: "preventech_leads",
-        syncedKey: SYNCED_LEADS_KEY,
+        outboxKey: OUTBOX_LEADS_KEY,
         endpoint: "/api/public/leads"
       });
     } finally {
       flushing = false;
+      if (pendingFlush) {
+        pendingFlush = false;
+        setTimeout(flushNewRecords, 0);
+      }
     }
   }
 
-  initializeBaseline();
-
-  window.addEventListener("storage", () => {
-    // الكود الحالي يعمل window.dispatchEvent(new Event('storage'))
-    // بعد الحجز أو إرسال نموذج التواصل.
+  window.addEventListener("online", () => {
     setTimeout(flushNewRecords, 0);
   });
 
@@ -158,6 +166,7 @@
 
   window.PrevenTechCloud = {
     refresh: refreshPublicSettings,
-    flush: flushNewRecords
+    flush: flushNewRecords,
+    enqueueSubmission
   };
 })();
