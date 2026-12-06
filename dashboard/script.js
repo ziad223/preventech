@@ -1599,7 +1599,7 @@
           <div style="font-size:.88rem; color:var(--ink-soft);">📞 <b>رقم الجوال والتواصل:</b> ${b.phone || 'غير محدد'}</div>
           <div style="font-size:.88rem; color:var(--purple-deep); font-weight:700;">⚙️ <b>الحل المطلوب:</b> ${b.solution || 'استشارة تقنية'}</div>
           <div style="font-size:.88rem; color:var(--ink-soft);">📅 <b>التاريخ والوقت المحدد:</b> ${b.date} • ${b.time}</div>
-          ${b.notes ? `<div style="font-size:.86rem; color:var(--ink); background:var(--card); padding:12px 14px; border-radius:12px; border:1px solid var(--line); margin-top:4px;"><b>📝 الملاحظات والتفاصيل:</b><br>${b.notes}</div>` : ''}
+          ${b.notes ? `<div style="font-size:.86rem; color:var(--ink); background:var(--card); padding:12px 14px; border-radius:12px; border:1px solid var(--line); margin-top:4px; max-height:220px; overflow-y:auto; overflow-wrap:anywhere; word-break:break-word; white-space:pre-wrap; line-height:1.6;"><b>📝 الملاحظات والتفاصيل:</b><br>${escapeHtmlAttr(b.notes)}</div>` : ''}
         </div>
       `;
       }
@@ -1657,8 +1657,8 @@
           <div style="font-size:.88rem; color:var(--ink-soft);">📞 <b>رقم التواصل:</b> ${l.phone || 'غير محدد'}</div>
           <div style="font-size:.88rem; color:var(--purple-deep); font-weight:700;">📌 <b>نوع الاستفسار:</b> ${l.inquiry || 'تواصل عام'}</div>
           <div style="font-size:.88rem; color:var(--ink-soft);">🕒 <b>الوقت والتاريخ:</b> ${l.date || 'اليوم'} ${l.timestamp ? '• ' + l.timestamp : ''}</div>
-          <div style="font-size:.86rem; color:var(--ink); background:var(--card); padding:12px 14px; border-radius:12px; border:1px solid var(--line); margin-top:4px;">
-            <b>💬 نص الرسالة والملاحظات:</b><br>"${l.message || l.inquiry || 'طلب تواصل واستشارة عبر الموقع'}"
+          <div style="font-size:.86rem; color:var(--ink); background:var(--card); padding:12px 14px; border-radius:12px; border:1px solid var(--line); margin-top:4px; max-height:220px; overflow-y:auto; overflow-wrap:anywhere; word-break:break-word; white-space:pre-wrap; line-height:1.6;">
+            <b>💬 نص الرسالة والملاحظات:</b><br>"${escapeHtmlAttr(l.message || l.inquiry || 'طلب تواصل واستشارة عبر الموقع')}"
           </div>
         </div>
       `;
@@ -1692,6 +1692,12 @@
     };
 
     // ================= LIVE WEBSITE BOOKINGS SYNC ENGINE =================
+    let bookingsDisplayLimit = 25;
+    window.loadMoreBookings = function () {
+      bookingsDisplayLimit += 25;
+      renderLiveDashboardBookings();
+    };
+
     function renderLiveDashboardBookings() {
       const bookings = getStoredArray('preventech_bookings');
 
@@ -1740,10 +1746,14 @@
       `).join('');
       }
 
-      // Render Consultations Hub Table (All Bookings)
+      // Render Consultations Hub Table (Paginated for clean UX)
       const consultBody = document.getElementById('consultationsBookingsTableBody');
       if (consultBody) {
-        consultBody.innerHTML = bookings.length === 0 ? emptyBookingsHtml : bookings.map(b => `
+        if (bookings.length === 0) {
+          consultBody.innerHTML = emptyBookingsHtml;
+        } else {
+          const visibleBookings = bookings.slice(0, bookingsDisplayLimit);
+          let rowsHtml = visibleBookings.map(b => `
         <tr>
           <td>
             <b>${b.name}</b><br>
@@ -1761,6 +1771,16 @@
           </td>
         </tr>
       `).join('');
+          if (bookings.length > bookingsDisplayLimit) {
+            rowsHtml += `<tr><td colspan="6" style="text-align:center; padding:18px;">
+              <button type="button" class="btn-primary" onclick="loadMoreBookings()" style="padding:9px 22px; font-size:.86rem;">
+                <span class="t-ar">عرض المزيد (${visibleBookings.length} / ${bookings.length}) ↓</span>
+                <span class="t-en">Load More (${visibleBookings.length} / ${bookings.length}) ↓</span>
+              </button>
+            </td></tr>`;
+          }
+          consultBody.innerHTML = rowsHtml;
+        }
       }
     }
 

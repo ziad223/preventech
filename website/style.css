@@ -538,7 +538,7 @@
 
     /* ===== HERO ===== */
     .hero {
-      padding: 120px 0 110px;
+      padding: 120px 0 115px;
       position: relative;
       background: var(--hero-grad);
       overflow: hidden;
@@ -560,10 +560,10 @@
 
     .orbit-wrap {
       position: absolute;
-      bottom: 118px;
-      inset-inline-end: 145px;
-      width: 240px;
-      height: 240px;
+      bottom: 136px;
+      inset-inline-end: 170px;
+      width: 310px;
+      height: 310px;
       pointer-events: none;
       z-index: 2;
       display: flex;
@@ -573,10 +573,10 @@
 
     .sphere-aura {
       position: absolute;
-      inset: 14px;
+      inset: 10px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(161, 225, 195, 0.48) 0%, rgba(151, 80, 255, 0.28) 52%, transparent 74%);
-      filter: blur(18px);
+      background: radial-gradient(circle, rgba(161, 225, 195, 0.52) 0%, rgba(151, 80, 255, 0.3) 54%, transparent 76%);
+      filter: blur(22px);
       animation: pulseAura 3.5s ease-in-out infinite;
     }
 
@@ -587,23 +587,23 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      perspective: 750px;
+      perspective: 850px;
       animation: floatInPlace 3.4s ease-in-out infinite;
     }
 
     .hud-ring {
       position: absolute;
-      width: 214px;
-      height: 214px;
+      width: 282px;
+      height: 282px;
       border-radius: 50%;
-      border: 1.5px dashed rgba(255, 255, 255, 0.34);
+      border: 1.6px dashed rgba(255, 255, 255, 0.36);
       animation: spin 18s linear infinite;
     }
 
     .orbit-3d-tilt {
       position: absolute;
-      width: 204px;
-      height: 204px;
+      width: 268px;
+      height: 268px;
       transform-style: preserve-3d;
     }
 
@@ -612,8 +612,8 @@
     }
 
     .orbit-tilt-2 {
-      width: 188px;
-      height: 188px;
+      width: 244px;
+      height: 244px;
       transform: rotateX(70deg) rotateY(24deg);
     }
 
@@ -625,40 +625,40 @@
     }
 
     .orbit-spin-1 {
-      border: 1.8px solid rgba(161, 225, 195, 0.78);
-      box-shadow: 0 0 12px rgba(161, 225, 195, 0.32);
+      border: 2px solid rgba(161, 225, 195, 0.82);
+      box-shadow: 0 0 14px rgba(161, 225, 195, 0.38);
       animation: spin 6s linear infinite;
     }
 
     .orbit-spin-2 {
-      border: 1.6px dashed rgba(255, 255, 255, 0.68);
+      border: 1.8px dashed rgba(255, 255, 255, 0.72);
       animation: spin 8.5s linear infinite reverse;
     }
 
     .orbit-dot {
       position: absolute;
-      top: -5px;
+      top: -6px;
       left: 50%;
-      width: 10px;
-      height: 10px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
       transform: translateX(-50%);
     }
 
     .dot-mint {
       background: #A1E1C3;
-      box-shadow: 0 0 12px #A1E1C3, 0 0 22px #FFFFFF;
+      box-shadow: 0 0 14px #A1E1C3, 0 0 24px #FFFFFF;
     }
 
     .dot-white {
       background: #FFFFFF;
-      box-shadow: 0 0 12px #FFFFFF, 0 0 20px #5CE1E6;
+      box-shadow: 0 0 14px #FFFFFF, 0 0 22px #5CE1E6;
     }
 
     .sphere-3d-tilt {
       position: relative;
-      width: 108px;
-      height: 108px;
+      width: 144px;
+      height: 144px;
       transform-style: preserve-3d;
       transform: rotateX(-16deg) rotateZ(12deg);
     }
@@ -673,10 +673,10 @@
 
     .sphere-core-glow {
       position: absolute;
-      inset: 12px;
+      inset: 14px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.92), rgba(161, 225, 195, 0.65) 45%, rgba(151, 80, 255, 0.35) 100%);
-      box-shadow: 0 0 26px rgba(161, 225, 195, 0.75), inset 0 0 18px rgba(255, 255, 255, 0.6);
+      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.94), rgba(161, 225, 195, 0.68) 45%, rgba(151, 80, 255, 0.36) 100%);
+      box-shadow: 0 0 32px rgba(161, 225, 195, 0.8), inset 0 0 22px rgba(255, 255, 255, 0.65);
       transform: translateZ(0);
     }
 
@@ -684,67 +684,67 @@
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      border: 1.5px solid rgba(255, 255, 255, 0.58);
-      box-shadow: 0 0 8px rgba(161, 225, 195, 0.25);
+      border: 1.7px solid rgba(255, 255, 255, 0.62);
+      box-shadow: 0 0 10px rgba(161, 225, 195, 0.28);
     }
 
     .s-meridian.m0 { transform: rotateY(0deg); }
-    .s-meridian.m1 { transform: rotateY(30deg); border-color: rgba(161, 225, 195, 0.65); }
+    .s-meridian.m1 { transform: rotateY(30deg); border-color: rgba(161, 225, 195, 0.68); }
     .s-meridian.m2 { transform: rotateY(60deg); }
-    .s-meridian.m3 { transform: rotateY(90deg); border-color: rgba(161, 225, 195, 0.75); }
+    .s-meridian.m3 { transform: rotateY(90deg); border-color: rgba(161, 225, 195, 0.78); }
     .s-meridian.m4 { transform: rotateY(120deg); }
-    .s-meridian.m5 { transform: rotateY(150deg); border-color: rgba(161, 225, 195, 0.65); }
+    .s-meridian.m5 { transform: rotateY(150deg); border-color: rgba(161, 225, 195, 0.68); }
 
     .s-lat {
       position: absolute;
       left: 50%;
       top: 50%;
       border-radius: 50%;
-      border: 1.5px solid rgba(161, 225, 195, 0.75);
+      border: 1.7px solid rgba(161, 225, 195, 0.78);
       transform-style: preserve-3d;
     }
 
     .s-lat.lat-eq {
-      width: 108px;
-      height: 108px;
-      margin: -54px 0 0 -54px;
-      border-color: rgba(255, 255, 255, 0.85);
+      width: 144px;
+      height: 144px;
+      margin: -72px 0 0 -72px;
+      border-color: rgba(255, 255, 255, 0.88);
       transform: rotateX(90deg);
     }
 
     .s-lat.lat-top {
-      width: 84px;
-      height: 84px;
-      margin: -42px 0 0 -42px;
-      transform: rotateX(90deg) translateZ(34px);
+      width: 112px;
+      height: 112px;
+      margin: -56px 0 0 -56px;
+      transform: rotateX(90deg) translateZ(45px);
     }
 
     .s-lat.lat-bot {
-      width: 84px;
-      height: 84px;
-      margin: -42px 0 0 -42px;
-      transform: rotateX(90deg) translateZ(-34px);
+      width: 112px;
+      height: 112px;
+      margin: -56px 0 0 -56px;
+      transform: rotateX(90deg) translateZ(-45px);
     }
 
     .lat-node {
       position: absolute;
-      width: 8px;
-      height: 8px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       background: #FFFFFF;
-      box-shadow: 0 0 12px #A1E1C3, 0 0 18px #FFFFFF;
+      box-shadow: 0 0 14px #A1E1C3, 0 0 22px #FFFFFF;
     }
 
     .lat-node.n1 {
-      top: -4px;
+      top: -5px;
       left: 50%;
-      margin-left: -4px;
+      margin-left: -5px;
     }
 
     .lat-node.n2 {
-      bottom: -4px;
+      bottom: -5px;
       left: 50%;
-      margin-left: -4px;
+      margin-left: -5px;
       background: #A1E1C3;
     }
 
@@ -759,10 +759,10 @@
 
     .hero-ai-hand {
       position: absolute;
-      bottom: -8px;
-      inset-inline-end: -8px;
-      width: 460px;
-      max-width: 43vw;
+      bottom: -10px;
+      inset-inline-end: -10px;
+      width: 540px;
+      max-width: 46vw;
       pointer-events: none;
       z-index: 1;
       user-select: none;
@@ -772,11 +772,32 @@
       display: block;
       width: 100%;
       height: auto;
-      filter: drop-shadow(0 18px 34px rgba(18, 10, 36, 0.35)) drop-shadow(0 0 22px rgba(161, 225, 195, 0.25));
+      transform-origin: bottom right;
+      animation: handGentleLtr 4.6s ease-in-out infinite;
+      filter: drop-shadow(0 18px 34px rgba(18, 10, 36, 0.35)) drop-shadow(0 0 24px rgba(161, 225, 195, 0.28));
     }
 
     [dir="rtl"] .hero-ai-hand img {
-      transform: scaleX(-1);
+      transform-origin: bottom left;
+      animation: handGentleRtl 4.6s ease-in-out infinite;
+    }
+
+    @keyframes handGentleLtr {
+      0%, 100% {
+        transform: rotate(0deg) translateY(0px);
+      }
+      50% {
+        transform: rotate(1.4deg) translateY(-4px);
+      }
+    }
+
+    @keyframes handGentleRtl {
+      0%, 100% {
+        transform: scaleX(-1) rotate(0deg) translateY(0px);
+      }
+      50% {
+        transform: scaleX(-1) rotate(1.4deg) translateY(-4px);
+      }
     }
 
     @keyframes floatInPlace {
@@ -832,19 +853,19 @@
     }
 
     .hero h1 {
-      font-size: clamp(2.4rem, 4.8vw, 3.8rem);
+      font-size: clamp(2.4rem, 4.5vw, 3.6rem);
       font-weight: 800;
       line-height: 1.26;
       margin-bottom: 24px;
-      max-width: 860px;
+      max-width: 720px;
       text-shadow: 0 2px 30px rgba(0, 0, 0, 0.12);
     }
 
     .hero p {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       color: rgba(255, 255, 255, 0.94);
       margin-bottom: 40px;
-      max-width: 720px;
+      max-width: 630px;
       line-height: 1.8;
     }
 
@@ -2171,15 +2192,23 @@
 
     @media (max-width:1180px) {
       .hero-ai-hand {
-        width: 370px;
+        width: 420px;
       }
 
       .orbit-wrap {
-        width: 195px;
-        height: 195px;
-        bottom: 92px;
-        inset-inline-end: 112px;
+        width: 245px;
+        height: 245px;
+        bottom: 104px;
+        inset-inline-end: 132px;
       }
+
+      .hud-ring { width: 222px; height: 222px; }
+      .orbit-3d-tilt { width: 210px; height: 210px; }
+      .orbit-tilt-2 { width: 192px; height: 192px; }
+      .sphere-3d-tilt { width: 114px; height: 114px; }
+      .s-lat.lat-eq { width: 114px; height: 114px; margin: -57px 0 0 -57px; }
+      .s-lat.lat-top { width: 88px; height: 88px; margin: -44px 0 0 -44px; transform: rotateX(90deg) translateZ(36px); }
+      .s-lat.lat-bot { width: 88px; height: 88px; margin: -44px 0 0 -44px; transform: rotateX(90deg) translateZ(-36px); }
     }
 
     @media (max-width:980px) {
