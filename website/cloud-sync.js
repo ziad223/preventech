@@ -1,8 +1,8 @@
 (() => {
   "use strict";
 
-  // ضع رابط الـWorker بعد Deploy.
-  const API_BASE = "https://preventech-api.negm.workers.dev";
+  // استخدام نطاق الموقع الرسمي مباشرة (نفس الدومين بدون روابط خارجية).
+  const API_BASE = "";
 
   const INIT_KEY = "preventech_cloud_sync_initialized_v1";
   const SYNCED_BOOKINGS_KEY = "preventech_cloud_synced_bookings_v1";
