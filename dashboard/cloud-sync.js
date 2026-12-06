@@ -7,6 +7,7 @@
 
   let suppressLocalChange = false;
   let syncing = false;
+  let pendingPush = false;
   let promptDismissed = false;
 
   function publishApiStatus(status) {
@@ -218,12 +219,21 @@
       });
     } finally {
       syncing = false;
+      if (pendingPush) {
+        pendingPush = false;
+        setTimeout(() => pushLocalChanges(), 50);
+      }
     }
   }
 
   async function pushLocalChanges() {
-    if (!apiReady() || suppressLocalChange || syncing) return;
+    if (!apiReady() || suppressLocalChange) return;
+    if (syncing) {
+      pendingPush = true;
+      return;
+    }
     syncing = true;
+    pendingPush = false;
 
     try {
       const localBookings = parseStorage("preventech_bookings", []);
@@ -283,6 +293,10 @@
       console.error("[PrevenTech Dashboard Sync] push:", error);
     } finally {
       syncing = false;
+      if (pendingPush) {
+        pendingPush = false;
+        setTimeout(() => pushLocalChanges(), 50);
+      }
     }
   }
 

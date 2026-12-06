@@ -1029,34 +1029,139 @@
       });
     }
 
+    // ---- Add New Project Modal Form Handler ----
     const addCmsProjectBtn = document.getElementById('addCmsProjectBtn');
-    if (addCmsProjectBtn) {
-      addCmsProjectBtn.addEventListener('click', () => {
+    const addProjectModal = document.getElementById('addProjectModal');
+    const closeAddProjectModal = document.getElementById('closeAddProjectModal');
+    const cancelAddProjectBtn = document.getElementById('cancelAddProjectBtn');
+    const addProjectForm = document.getElementById('addProjectForm');
+    const newProjImageInput = document.getElementById('newProjImageInput');
+    const newProjImgPreview = document.getElementById('newProjImgPreview');
+    const newProjImgPlaceholder = document.getElementById('newProjImgPlaceholder');
+    const clearNewProjImgBtn = document.getElementById('clearNewProjImgBtn');
+    let pendingNewProjectImg = '';
+
+    function resetNewProjectModal() {
+      pendingNewProjectImg = '';
+      if (addProjectForm) addProjectForm.reset();
+      if (newProjImgPreview) {
+        newProjImgPreview.src = '';
+        newProjImgPreview.style.display = 'none';
+      }
+      if (newProjImgPlaceholder) newProjImgPlaceholder.style.display = 'inline';
+      if (clearNewProjImgBtn) clearNewProjImgBtn.style.display = 'none';
+    }
+
+    function openNewProjectModal() {
+      resetNewProjectModal();
+      if (addProjectModal) {
+        addProjectModal.classList.add('open');
+        addProjectModal.style.display = 'flex';
+      }
+    }
+
+    function hideNewProjectModal() {
+      if (addProjectModal) {
+        addProjectModal.classList.remove('open');
+        addProjectModal.style.display = 'none';
+      }
+    }
+
+    if (addCmsProjectBtn) addCmsProjectBtn.addEventListener('click', openNewProjectModal);
+    if (closeAddProjectModal) closeAddProjectModal.addEventListener('click', hideNewProjectModal);
+    if (cancelAddProjectBtn) cancelAddProjectBtn.addEventListener('click', hideNewProjectModal);
+    if (addProjectModal) {
+      addProjectModal.addEventListener('click', (e) => {
+        if (e.target === addProjectModal) hideNewProjectModal();
+      });
+    }
+
+    if (newProjImageInput) {
+      newProjImageInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('خطأ في الملف', 'يرجى اختيار صورة صالحة (PNG, JPG, WEBP).', 'danger');
+          return;
+        }
+        compressImageToDataUrl(file, 700, (compressed) => {
+          pendingNewProjectImg = compressed;
+          if (newProjImgPreview) {
+            newProjImgPreview.src = compressed;
+            newProjImgPreview.style.display = 'block';
+          }
+          if (newProjImgPlaceholder) newProjImgPlaceholder.style.display = 'none';
+          if (clearNewProjImgBtn) clearNewProjImgBtn.style.display = 'inline-block';
+        });
+      });
+    }
+
+    if (clearNewProjImgBtn) {
+      clearNewProjImgBtn.addEventListener('click', () => {
+        pendingNewProjectImg = '';
+        if (newProjImageInput) newProjImageInput.value = '';
+        if (newProjImgPreview) {
+          newProjImgPreview.src = '';
+          newProjImgPreview.style.display = 'none';
+        }
+        if (newProjImgPlaceholder) newProjImgPlaceholder.style.display = 'inline';
+        clearNewProjImgBtn.style.display = 'none';
+      });
+    }
+
+    if (addProjectForm) {
+      addProjectForm.addEventListener('submit', () => {
+        const isAr = document.body.classList.contains('lang-ar');
+        const brand = (document.getElementById('newProjBrand')?.value || '').trim();
+        const taglineAr = (document.getElementById('newProjTaglineAr')?.value || '').trim();
+        const taglineEn = (document.getElementById('newProjTaglineEn')?.value || '').trim();
+        const titleAr = (document.getElementById('newProjTitleAr')?.value || '').trim();
+        const titleEn = (document.getElementById('newProjTitleEn')?.value || '').trim();
+        const descAr = (document.getElementById('newProjDescAr')?.value || '').trim();
+        const descEn = (document.getElementById('newProjDescEn')?.value || '').trim();
+        const featArRaw = document.getElementById('newProjFeatAr')?.value || '';
+        const featEnRaw = document.getElementById('newProjFeatEn')?.value || '';
+
+        if (!brand || (!titleAr && !titleEn) || (!descAr && !descEn)) {
+          showToast(
+            isAr ? 'بيانات ناقصة' : 'Missing Fields',
+            isAr ? 'يرجى كتابة اسم المشروع والعنوان والوصف على الأقل.' : 'Please enter project brand, title, and description.',
+            'warning'
+          );
+          return;
+        }
+
         ensureCmsProjects();
-        const num = cmsData.projects.length + 1;
+        const featuresAr = featArRaw.split('\n').map(s => s.trim()).filter(Boolean);
+        const featuresEn = featEnRaw.split('\n').map(s => s.trim()).filter(Boolean);
+
         cmsData.projects.push({
           id: 'proj-' + Date.now(),
-          brand: `Project ${num}`,
-          tagline_ar: 'حل صحي ذكي مدعوم بالذكاء الاصطناعي',
-          tagline_en: 'AI-Powered Healthcare Solution',
-          title_ar: 'عنوان المشروع الجديد',
-          title_en: 'New Healthcare Project Headline',
-          desc_ar: 'اكتب هنا وصف المشروع وكيف يساهم في تحسين جودة الرعاية الصحية.',
-          desc_en: 'Describe your new solution and how it enhances clinical and operational healthcare outcomes.',
-          features_ar: ['تحليل ذكي للبيانات السريرية', 'دعم اتخاذ القرار الطبي'],
-          features_en: ['Smart clinical data analysis', 'Clinical decision support'],
-          image: ''
+          brand: brand,
+          tagline_ar: taglineAr || taglineEn || 'مشروع تقني صحي',
+          tagline_en: taglineEn || taglineAr || 'Healthcare Tech Solution',
+          title_ar: titleAr || titleEn,
+          title_en: titleEn || titleAr,
+          desc_ar: descAr || descEn,
+          desc_en: descEn || descAr,
+          features_ar: featuresAr.length ? featuresAr : featuresEn,
+          features_en: featuresEn.length ? featuresEn : featuresAr,
+          image: pendingNewProjectImg
         });
         cmsData._projectsMigrated = true;
+
         renderCmsProjectsList();
+        saveCmsToStorage(false);
+        hideNewProjectModal();
+
         const container = document.getElementById('cmsProjectsList');
         if (container && container.lastElementChild) {
           container.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
-        const isAr = document.body.classList.contains('lang-ar');
+
         showToast(
-          isAr ? 'تمت إضافة مشروع جديد ✨' : 'New Project Added ✨',
-          isAr ? 'عدّل البيانات وارفع الصورة ثم اضغط «تحديث الواجهة والموقع».' : 'Edit details, upload an image, then click Update Website.',
+          isAr ? 'تمت إضافة المشروع بنجاح 🚀' : 'Project Added Live 🚀',
+          isAr ? `تم حفظ "${brand}" ونشره في قسم مشاريعنا بالموقع!` : `"${brand}" saved and published live under Our Projects!`,
           'success'
         );
       });

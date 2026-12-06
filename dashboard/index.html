@@ -1665,6 +1665,102 @@
     </div>
   </div>
 
+  <!-- ===== MODAL ADD NEW PROJECT ===== -->
+  <div class="modal-overlay" id="addProjectModal" style="z-index:999999;">
+    <div class="modal-card" style="max-width:720px; padding:28px; max-height:90vh; overflow-y:auto;">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:42px; height:42px; border-radius:14px; background:var(--grad-soft); border:1px solid var(--purple); color:var(--purple-deep); font-size:1.3rem; display:flex; align-items:center; justify-content:center;">🩺</div>
+          <div>
+            <h3 style="font-size:1.2rem; font-weight:800; margin:0;"><span class="t-ar">إضافة مشروع جديد ✨</span><span class="t-en">Add New Project ✨</span></h3>
+            <span style="font-size:.78rem; color:var(--ink-soft);"><span class="t-ar">أدخل بيانات المشروع وارفع صورته ليظهر فوراً في قسم مشاريعنا بالموقع</span><span class="t-en">Fill project details and upload an image to publish live under Our Projects</span></span>
+          </div>
+        </div>
+        <div class="close-modal" id="closeAddProjectModal">✕</div>
+      </div>
+
+      <form id="addProjectForm" onsubmit="return false;" style="display:flex; flex-direction:column; gap:14px; margin-top:18px;">
+        <!-- Image Upload -->
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--field-bg); padding:14px; border-radius:14px; border:1px dashed var(--purple);">
+          <div id="newProjImgBox" style="width:84px; height:60px; border-radius:12px; background:var(--card); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; overflow:hidden; flex:none;">
+            <span id="newProjImgPlaceholder" style="font-size:.74rem; color:var(--ink-soft); text-align:center;">🖼️</span>
+            <img id="newProjImgPreview" src="" alt="" style="max-width:100%; max-height:100%; object-fit:contain; display:none;">
+          </div>
+          <div style="flex:1; min-width:200px; display:flex; flex-direction:column; gap:6px;">
+            <div style="font-size:.84rem; font-weight:700; color:var(--ink);"><span class="t-ar">صورة / شعار المشروع</span><span class="t-en">Project Logo / Image</span></div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <label style="cursor:pointer; padding:7px 14px; border-radius:10px; background:var(--card); border:1px solid var(--purple); color:var(--purple-deep); font-size:.8rem; font-weight:700;">
+                <span class="t-ar">📤 رفع صورة المشروع</span><span class="t-en">📤 Upload Project Image</span>
+                <input type="file" accept="image/*" id="newProjImageInput" style="display:none;">
+              </label>
+              <button type="button" id="clearNewProjImgBtn" style="display:none; padding:7px 12px; border-radius:10px; background:rgba(255,82,82,0.12); color:var(--danger); font-size:.78rem; font-weight:700;">
+                <span class="t-ar">إزالة</span><span class="t-en">Clear</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">اسم المشروع / المنتج (Brand) *</span><span class="t-en">Project Brand Name *</span></label>
+          <input type="text" id="newProjBrand" placeholder="مثلاً: CarePulse AI" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+        </div>
+
+        <div class="grid-2-col">
+          <div>
+            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">الشارة الفرعية (عربي)</span><span class="t-en">Tagline (Arabic)</span></label>
+            <input type="text" id="newProjTaglineAr" placeholder="حل طبي ذكي..." style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+          </div>
+          <div>
+            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">الشارة الفرعية (English)</span><span class="t-en">Tagline (English)</span></label>
+            <input type="text" id="newProjTaglineEn" placeholder="AI-Powered Healthcare Platform" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+          </div>
+        </div>
+
+        <div class="grid-2-col">
+          <div>
+            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">العنوان الرئيسي (عربي) *</span><span class="t-en">Headline (Arabic) *</span></label>
+            <input type="text" id="newProjTitleAr" placeholder="عنوان المشروع بالعربي" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+          </div>
+          <div>
+            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">العنوان الرئيسي (English)</span><span class="t-en">Headline (English)</span></label>
+            <input type="text" id="newProjTitleEn" placeholder="Project Headline in English" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+          </div>
+        </div>
+
+        <div class="grid-2-col">
+          <div>
+            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">وصف المشروع (عربي) *</span><span class="t-en">Description (Arabic) *</span></label>
+            <textarea id="newProjDescAr" rows="3" placeholder="اكتب وصفاً واضحاً للمشروع..." style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px; resize:vertical;"></textarea>
+          </div>
+          <div>
+            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">وصف المشروع (English)</span><span class="t-en">Description (English)</span></label>
+            <textarea id="newProjDescEn" rows="3" placeholder="Describe your new project..." style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px; resize:vertical;"></textarea>
+          </div>
+        </div>
+
+        <div class="grid-2-col">
+          <div>
+            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">المميزات (سطر لكل ميزة - عربي)</span><span class="t-en">Features (One per line - Arabic)</span></label>
+            <textarea id="newProjFeatAr" rows="3" placeholder="تحليل ذكي للبيانات&#10;دعم اتخاذ القرار السريري" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px; resize:vertical;"></textarea>
+          </div>
+          <div>
+            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">المميزات (سطر لكل ميزة - English)</span><span class="t-en">Features (One per line - English)</span></label>
+            <textarea id="newProjFeatEn" rows="3" placeholder="Smart clinical analytics&#10;Clinical decision support" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px; resize:vertical;"></textarea>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:flex-end; gap:12px; margin-top:8px; border-top:1px solid var(--line); padding-top:16px;">
+          <button type="button" class="btn-action" id="cancelAddProjectBtn" style="padding:10px 20px; border-radius:12px; font-weight:700;">
+            <span class="t-ar">إلغاء</span><span class="t-en">Cancel</span>
+          </button>
+          <button type="submit" class="btn-primary" id="submitAddProjectBtn" style="padding:10px 24px;">
+            <span class="t-ar">حفظ وإضافة المشروع 🚀</span><span class="t-en">Save &amp; Add Project 🚀</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ===== MODAL RECORD DETAILS PREVIEW ===== -->
   <div class="modal-overlay" id="recordDetailsModal" style="z-index:999999;">
     <div class="modal-card" style="max-width:620px; padding:28px;">
