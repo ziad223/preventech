@@ -1664,7 +1664,15 @@
       if (!s) return;
 
       const card = healthEl.closest('.stat-card');
-      if (s.state === 'online') {
+      if (s.state === 'local') {
+        healthEl.textContent = 'Local';
+        badgeEl.className = 'trend-badge trend-up';
+        badgeEl.innerHTML = '<span class="t-ar">معاينة محلية 💻</span><span class="t-en">Local Mode 💻</span>';
+        if (card) {
+          card.style.cursor = 'default';
+          card.onclick = null;
+        }
+      } else if (s.state === 'online') {
         healthEl.textContent = `${s.latencyMs} ms`;
         badgeEl.className = 'trend-badge trend-up';
         badgeEl.innerHTML = '<span class="t-ar">متصل مباشر 🟢</span><span class="t-en">Online 🟢</span>';

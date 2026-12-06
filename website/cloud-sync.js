@@ -4,6 +4,10 @@
   // استخدام نطاق الموقع الرسمي مباشرة (نفس الدومين بدون روابط خارجية).
   const API_BASE = "";
 
+  const IS_LOCAL_PREVIEW =
+    /^(127\.0\.0\.1|localhost)$/i.test(window.location.hostname) ||
+    window.location.protocol === "file:";
+
   const INIT_KEY = "preventech_cloud_sync_initialized_v1";
   const SYNCED_BOOKINGS_KEY = "preventech_cloud_synced_bookings_v1";
   const SYNCED_LEADS_KEY = "preventech_cloud_synced_leads_v1";
@@ -11,7 +15,7 @@
   let flushing = false;
 
   function apiReady() {
-    return !API_BASE.includes("YOUR-WORKER");
+    return !IS_LOCAL_PREVIEW && !API_BASE.includes("YOUR-WORKER");
   }
 
   function readArray(key) {
