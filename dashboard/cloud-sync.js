@@ -5,10 +5,15 @@
   const API_BASE = "";
   const ADMIN_KEY_STORAGE = "preventech_admin_api_key_v1";
 
+  const IS_LOCAL_PREVIEW =
+    /^(127\.0\.0\.1|localhost)$/i.test(window.location.hostname) ||
+    window.location.protocol === "file:";
+
   let suppressLocalChange = false;
   let syncing = false;
   let pendingPush = false;
   let promptDismissed = false;
+  let pendingKeyPromise = null;
 
   function publishApiStatus(status) {
     window.PrevenTechApiStatus = status;
@@ -23,25 +28,88 @@
   };
 
   function apiReady() {
-    return !API_BASE.includes("YOUR-WORKER");
+    return !IS_LOCAL_PREVIEW && !API_BASE.includes("YOUR-WORKER");
   }
 
-  function getAdminKey(interactive = true) {
-    let key = localStorage.getItem(ADMIN_KEY_STORAGE);
+  function askAdminKeyModal() {
+    if (pendingKeyPromise) return pendingKeyPromise;
+
+    pendingKeyPromise = new Promise((resolve) => {
+      const existing = document.getElementById("ptAdminAuthModal");
+      if (existing) existing.remove();
+
+      const isAr = document.body?.classList?.contains("lang-ar") ?? true;
+      const modal = document.createElement("div");
+      modal.id = "ptAdminAuthModal";
+      modal.className = "modal-overlay open";
+      modal.style.cssText = "z-index:999999; display:flex;";
+
+      modal.innerHTML = `
+        <div class="modal-card" style="max-width:440px; padding:28px; gap:16px;">
+          <div class="modal-head" style="padding-bottom:12px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:40px; height:40px; border-radius:12px; background:var(--grad-soft); border:1px solid var(--purple); display:flex; align-items:center; justify-content:center; font-size:1.2rem;">🔑</div>
+              <div>
+                <h3 style="margin:0; font-size:1.1rem; font-weight:800;">${isAr ? "تفعيل مزامنة لوحة التحكم" : "Connect Dashboard Sync"}</h3>
+                <span style="font-size:.76rem; color:var(--ink-soft);">${isAr ? "يُحفظ في هذا المتصفح تلقائياً" : "Saved automatically in this browser"}</span>
+              </div>
+            </div>
+          </div>
+          <form id="ptAdminAuthForm" style="display:flex; flex-direction:column; gap:14px;">
+            <div>
+              <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);">Admin API Key</label>
+              <input id="ptAdminKeyInput" type="password" autocomplete="current-password" placeholder="${isAr ? "أدخل مفتاح الأدمن..." : "Enter Admin API Key..."}"
+                style="width:100%; padding:11px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:6px;">
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+              <button type="button" id="ptAdminKeyCancel" class="btn-action" style="padding:9px 18px; border-radius:12px; font-weight:700;">
+                ${isAr ? "لاحقاً" : "Later"}
+              </button>
+              <button type="submit" class="btn-primary" style="padding:9px 22px;">
+                ${isAr ? "تأكيد وحفظ" : "Connect"}
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+      const input = document.getElementById("ptAdminKeyInput");
+      const form = document.getElementById("ptAdminAuthForm");
+      const cancelBtn = document.getElementById("ptAdminKeyCancel");
+      setTimeout(() => input?.focus(), 60);
+
+      const finish = (val) => {
+        modal.remove();
+        pendingKeyPromise = null;
+        resolve(val);
+      };
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const key = (input?.value || "").trim();
+        if (!key) {
+          input?.focus();
+          return;
+        }
+        localStorage.setItem(ADMIN_KEY_STORAGE, key);
+        finish(key);
+      });
+
+      cancelBtn.addEventListener("click", () => {
+        promptDismissed = true;
+        finish(null);
+      });
+    });
+
+    return pendingKeyPromise;
+  }
+
+  async function getAdminKey(interactive = true) {
+    const key = localStorage.getItem(ADMIN_KEY_STORAGE);
     if (key) return key;
     if (!interactive || promptDismissed) return null;
-
-    key = window.prompt(
-      "أدخل Admin API Key الخاص بـ PrevenTech.\nسيتم حفظه لهذه الجلسة فقط."
-    );
-
-    if (!key) {
-      promptDismissed = true;
-      return null;
-    }
-    key = key.trim();
-    localStorage.setItem(ADMIN_KEY_STORAGE, key);
-    return key;
+    return askAdminKeyModal();
   }
 
   async function request(path, options = {}, admin = false, interactive = true) {
@@ -51,7 +119,7 @@
     };
 
     if (admin) {
-      const key = getAdminKey(interactive);
+      const key = await getAdminKey(interactive);
       if (!key) {
         const err = new Error("Admin API Key is required");
         err.code = "AUTH_REQUIRED";
@@ -311,6 +379,8 @@
 
     // استلام حجوزات ورسائل جديدة من زوار الموقع.
     setInterval(() => pullRemote(false), 15_000);
+  } else if (IS_LOCAL_PREVIEW) {
+    publishApiStatus({ state: "local", latencyMs: null, lastSync: null });
   } else {
     console.warn(
       "[PrevenTech Dashboard Sync] ضع رابط Worker الحقيقي داخل cloud-sync.js"
