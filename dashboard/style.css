@@ -277,8 +277,8 @@
     }
 
     .sidebar-header img {
-        height: 40px;
-        width: 40px;
+        height: 46px;
+        width: 46px;
         object-fit: contain;
         flex: none;
         filter: drop-shadow(0 3px 10px rgba(151, 80, 255, 0.35));

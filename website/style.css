@@ -242,7 +242,7 @@
     }
 
     .brand img {
-      height: 62px;
+      height: 54px;
       width: auto;
       filter: drop-shadow(0 3px 12px rgba(151, 80, 255, 0.35));
       transition: transform .3s ease;
