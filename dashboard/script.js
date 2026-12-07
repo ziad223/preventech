@@ -772,16 +772,24 @@
       }
     };
 
-    function getResolvedHeroLogos() {
-      const hero = cmsData.hero || {};
+    function getResolvedHeroLogos(heroOverride) {
+      let hero = heroOverride;
+      if (!hero) {
+        try {
+          const saved = localStorage.getItem('preventech_cms_data');
+          hero = saved ? (JSON.parse(saved)?.hero || {}) : {};
+        } catch (e) {
+          hero = {};
+        }
+      }
       const darkLogo = hero.img_dark || hero.img || 'logo.png';
       const lightLogo = hero.img_light || darkLogo || 'logo.png';
       return { dark: darkLogo, light: lightLogo };
     }
 
-    function applyDashboardLogos(mode) {
+    function applyDashboardLogos(mode, heroOverride) {
       const currentMode = mode || document.documentElement.getAttribute('data-theme') || 'dark';
-      const { dark, light } = getResolvedHeroLogos();
+      const { dark, light } = getResolvedHeroLogos(heroOverride);
       const targetSrc = currentMode === 'light' ? light : dark;
       document.querySelectorAll('.sidebar-header img').forEach(img => {
         if (img.getAttribute('src') !== targetSrc) img.src = targetSrc;
@@ -833,7 +841,7 @@
             cmsData.hero.img_light = base64Data;
           }
           updateHeroLogoPreview(mode, base64Data, file.name);
-          applyDashboardLogos();
+          applyDashboardLogos(null, cmsData.hero);
           saveCmsToStorage(false);
           fileInput.value = '';
           showToast('تم حفظ اللوجو 🖼️', `تم تثبيت لوجو ${cfg.labelAr} "${file.name}" وتحديث الموقع فوراً.`, 'success');
@@ -867,7 +875,7 @@
             updateHeroLogoPreview('light', '', '');
           }
           fileInput.value = '';
-          applyDashboardLogos();
+          applyDashboardLogos(null, cmsData.hero);
           saveCmsToStorage(false);
           showToast('تم تحديث اللوجو 🖼️', `تم إعادة ضبط لوجو ${cfg.labelAr}.`, 'info');
         });
@@ -1414,6 +1422,7 @@
     }
 
     function populateCmsForm() {
+      if (!cmsData.hero) cmsData.hero = {};
       if (cmsData.hero) {
         if (document.getElementById('cms_hero_title_ar')) document.getElementById('cms_hero_title_ar').value = cmsData.hero.title_ar || '';
         if (document.getElementById('cms_hero_title_en')) document.getElementById('cms_hero_title_en').value = cmsData.hero.title_en || '';
@@ -1423,7 +1432,7 @@
         const lightLogo = cmsData.hero.img_light || '';
         updateHeroLogoPreview('dark', darkLogo, darkLogo.startsWith('data:') ? 'شعار الوضع الداكن' : darkLogo);
         updateHeroLogoPreview('light', lightLogo, lightLogo ? (lightLogo.startsWith('data:') ? 'شعار الوضع الفاتح' : lightLogo) : '');
-        applyDashboardLogos();
+        applyDashboardLogos(null, cmsData.hero);
       }
 
       if (cmsData.about) {
