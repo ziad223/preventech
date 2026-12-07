@@ -1066,37 +1066,82 @@
 
             <div>
               <label
-                style="font-size:.84rem; font-weight:700; color:var(--ink-soft); margin-bottom:8px; display:block;">
-                🖼️ <span class="t-ar">شعار وصورة الواجهة (Logo & Hero Image)</span><span class="t-en">Logo & Hero
-                  Image</span>
+                style="font-size:.84rem; font-weight:700; color:var(--ink-soft); margin-bottom:10px; display:block;">
+                🖼️ <span class="t-ar">شعار الموقع حسب المظهر (Logo: Dark & Light Mode)</span><span class="t-en">Site
+                  Logo (Dark & Light Mode)</span>
               </label>
 
-              <div class="image-upload-dropzone" id="heroImageDropzone"
-                style="border:2px dashed var(--purple); border-radius:18px; padding:24px; text-align:center; background:var(--field-bg); cursor:pointer; transition:all .25s ease; position:relative;">
-                <input type="file" id="cms_hero_file_input" accept="image/*" style="display:none;">
-
-                <div id="imageUploadPlaceholder"
-                  style="display:flex; flex-direction:column; align-items:center; gap:8px;">
-                  <div
-                    style="width:54px; height:54px; border-radius:50%; background:var(--grad-soft); border:1px solid var(--purple); color:var(--purple-deep); display:flex; align-items:center; justify-content:center; font-size:1.6rem;">
-                    📤
+              <div class="grid-2-col" style="gap:16px;">
+                <!-- Dark Mode Logo -->
+                <div class="image-upload-dropzone" id="heroDarkLogoDropzone"
+                  style="border:2px dashed var(--purple); border-radius:18px; padding:20px; text-align:center; background:var(--field-bg); cursor:pointer; transition:all .25s ease; position:relative;">
+                  <input type="file" id="cms_hero_dark_logo_input" accept="image/*" style="display:none;">
+                  <div style="font-size:.8rem; font-weight:800; color:var(--ink); margin-bottom:10px;">
+                    🌙 <span class="t-ar">لوجو الوضع الداكن (Dark)</span><span class="t-en">Dark Mode Logo</span>
                   </div>
-                  <b style="font-size:.92rem; color:var(--ink);"><span class="t-ar">انقر هنا لاختيار الصورة أو اسحب
-                      الملف لرفعه مباشرة</span><span class="t-en">Click to upload or drag & drop image file</span></b>
-                  <span style="font-size:.78rem; color:var(--ink-soft);"><span class="t-ar">صيغ الصور المتاحة: PNG, JPG,
-                      SVG, WEBP</span><span class="t-en">Supported Formats: PNG, JPG, SVG, WEBP</span></span>
+
+                  <div id="darkLogoPlaceholder"
+                    style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+                    <div
+                      style="width:48px; height:48px; border-radius:50%; background:var(--grad-soft); border:1px solid var(--purple); color:var(--purple-deep); display:flex; align-items:center; justify-content:center; font-size:1.35rem;">
+                      📤
+                    </div>
+                    <b style="font-size:.86rem; color:var(--ink);"><span class="t-ar">ارفع لوجو الوضع الداكن</span><span class="t-en">Upload Dark Logo</span></b>
+                    <span style="font-size:.74rem; color:var(--ink-soft);">PNG, JPG, SVG, WEBP</span>
+                  </div>
+
+                  <div id="darkLogoPreviewContainer"
+                    style="display:none; flex-direction:column; align-items:center; gap:10px;">
+                    <img id="darkLogoPreviewImg" src="logo.png" alt="Dark Logo Preview"
+                      style="height:72px; max-width:180px; border-radius:12px; object-fit:contain; border:1px solid rgba(161,225,195,0.25); padding:10px 14px; background:#160E2C;">
+                    <div style="font-size:.78rem; font-weight:700; color:var(--success);" id="darkLogoPreviewName">logo.png</div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+                      <button type="button" class="btn-action" id="changeDarkLogoBtn"
+                        style="padding:4px 12px; font-size:.76rem; color:var(--purple-deep); border-color:var(--purple);">
+                        <span class="t-ar">تغيير 🔄</span><span class="t-en">Change 🔄</span>
+                      </button>
+                      <button type="button" class="btn-action" id="resetDarkLogoBtn"
+                        style="padding:4px 12px; font-size:.76rem; color:var(--danger); border-color:rgba(255,82,82,0.35);">
+                        <span class="t-ar">الافتراضي 🗑️</span><span class="t-en">Reset 🗑️</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
-                <div id="imagePreviewContainer"
-                  style="display:none; flex-direction:column; align-items:center; gap:10px;">
-                  <img id="imagePreviewImg" src="logo.png" alt="Preview"
-                    style="max-height:80px; max-width:180px; border-radius:12px; object-fit:contain; border:1px solid var(--line); padding:6px; background:var(--card);">
-                  <div style="font-size:.82rem; font-weight:700; color:var(--success);" id="imagePreviewName">logo.png
+                <!-- Light Mode Logo -->
+                <div class="image-upload-dropzone" id="heroLightLogoDropzone"
+                  style="border:2px dashed var(--purple); border-radius:18px; padding:20px; text-align:center; background:var(--field-bg); cursor:pointer; transition:all .25s ease; position:relative;">
+                  <input type="file" id="cms_hero_light_logo_input" accept="image/*" style="display:none;">
+                  <div style="font-size:.8rem; font-weight:800; color:var(--ink); margin-bottom:10px;">
+                    ☀️ <span class="t-ar">لوجو الوضع الفاتح (Light)</span><span class="t-en">Light Mode Logo</span>
                   </div>
-                  <button type="button" class="btn-action" id="changeImageBtn"
-                    style="padding:4px 14px; font-size:.78rem; color:var(--purple-deep); border-color:var(--purple);">
-                    <span class="t-ar">تغيير الصورة 🔄</span><span class="t-en">Change Image 🔄</span>
-                  </button>
+
+                  <div id="lightLogoPlaceholder"
+                    style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+                    <div
+                      style="width:48px; height:48px; border-radius:50%; background:var(--grad-soft); border:1px solid var(--purple); color:var(--purple-deep); display:flex; align-items:center; justify-content:center; font-size:1.35rem;">
+                      📤
+                    </div>
+                    <b style="font-size:.86rem; color:var(--ink);"><span class="t-ar">ارفع لوجو الوضع الفاتح</span><span class="t-en">Upload Light Logo</span></b>
+                    <span style="font-size:.74rem; color:var(--ink-soft);">PNG, JPG, SVG, WEBP</span>
+                  </div>
+
+                  <div id="lightLogoPreviewContainer"
+                    style="display:none; flex-direction:column; align-items:center; gap:10px;">
+                    <img id="lightLogoPreviewImg" src="logo.png" alt="Light Logo Preview"
+                      style="height:72px; max-width:180px; border-radius:12px; object-fit:contain; border:1px solid rgba(26,17,48,0.14); padding:10px 14px; background:#FFFFFF;">
+                    <div style="font-size:.78rem; font-weight:700; color:var(--success);" id="lightLogoPreviewName">logo.png</div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+                      <button type="button" class="btn-action" id="changeLightLogoBtn"
+                        style="padding:4px 12px; font-size:.76rem; color:var(--purple-deep); border-color:var(--purple);">
+                        <span class="t-ar">تغيير 🔄</span><span class="t-en">Change 🔄</span>
+                      </button>
+                      <button type="button" class="btn-action" id="resetLightLogoBtn"
+                        style="padding:4px 12px; font-size:.76rem; color:var(--danger); border-color:rgba(255,82,82,0.35);">
+                        <span class="t-ar">إزالة 🗑️</span><span class="t-en">Remove 🗑️</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

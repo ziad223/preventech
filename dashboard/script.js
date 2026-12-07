@@ -154,6 +154,7 @@
         iconMoon.style.display = 'block';
       }
       try { localStorage.setItem('preventech-dash-theme', mode); } catch (e) { }
+      if (typeof applyDashboardLogos === 'function') applyDashboardLogos(mode);
     }
 
     let savedTheme = null;
@@ -710,7 +711,9 @@
         title_en: 'Leading Healthcare Transformation Through Innovative Technology',
         desc_ar: 'نطوّر تقنيات صحية ذكية تجمع بين الابتكار والذكاء الاصطناعي لتحسين جودة الرعاية الصحية، ودعم اتخاذ القرار السريري، وتمكين منظومة صحية أكثر كفاءة واستدامة.',
         desc_en: 'We develop intelligent healthcare technologies powered by Artificial Intelligence to enhance the quality of care, support clinical decision-making, and enable a more efficient and sustainable healthcare ecosystem.',
-        img: 'logo.png'
+        img: 'logo.png',
+        img_dark: 'logo.png',
+        img_light: ''
       },
       about: {
         title_ar: 'نبتكر حلولًا صحية تصنع أثرًا',
@@ -741,69 +744,80 @@
       }
     };
 
-    // Image Upload Dropzone Handling
-    const heroImageDropzone = document.getElementById('heroImageDropzone');
-    const cmsHeroFileInput = document.getElementById('cms_hero_file_input');
-    const imageUploadPlaceholder = document.getElementById('imageUploadPlaceholder');
-    const imagePreviewContainer = document.getElementById('imagePreviewContainer');
-    const imagePreviewImg = document.getElementById('imagePreviewImg');
-    const imagePreviewName = document.getElementById('imagePreviewName');
-    const changeImageBtn = document.getElementById('changeImageBtn');
+    // Hero Logo Upload Dropzones (Dark & Light Mode)
+    const HERO_LOGO_SLOTS = {
+      dark: {
+        dropzoneId: 'heroDarkLogoDropzone',
+        inputId: 'cms_hero_dark_logo_input',
+        placeholderId: 'darkLogoPlaceholder',
+        previewBoxId: 'darkLogoPreviewContainer',
+        previewImgId: 'darkLogoPreviewImg',
+        previewNameId: 'darkLogoPreviewName',
+        changeBtnId: 'changeDarkLogoBtn',
+        resetBtnId: 'resetDarkLogoBtn',
+        labelAr: 'الوضع الداكن 🌙',
+        fallbackSrc: 'logo.png'
+      },
+      light: {
+        dropzoneId: 'heroLightLogoDropzone',
+        inputId: 'cms_hero_light_logo_input',
+        placeholderId: 'lightLogoPlaceholder',
+        previewBoxId: 'lightLogoPreviewContainer',
+        previewImgId: 'lightLogoPreviewImg',
+        previewNameId: 'lightLogoPreviewName',
+        changeBtnId: 'changeLightLogoBtn',
+        resetBtnId: 'resetLightLogoBtn',
+        labelAr: 'الوضع الفاتح ☀️',
+        fallbackSrc: ''
+      }
+    };
 
-    function updateImagePreviewUI(src, name = 'logo.png') {
+    function getResolvedHeroLogos() {
+      const hero = cmsData.hero || {};
+      const darkLogo = hero.img_dark || hero.img || 'logo.png';
+      const lightLogo = hero.img_light || darkLogo || 'logo.png';
+      return { dark: darkLogo, light: lightLogo };
+    }
+
+    function applyDashboardLogos(mode) {
+      const currentMode = mode || document.documentElement.getAttribute('data-theme') || 'dark';
+      const { dark, light } = getResolvedHeroLogos();
+      const targetSrc = currentMode === 'light' ? light : dark;
+      document.querySelectorAll('.sidebar-header img').forEach(img => {
+        if (img.getAttribute('src') !== targetSrc) img.src = targetSrc;
+      });
+    }
+
+    function updateHeroLogoPreview(mode, src, name) {
+      const cfg = HERO_LOGO_SLOTS[mode];
+      if (!cfg) return;
+      const placeholder = document.getElementById(cfg.placeholderId);
+      const previewBox = document.getElementById(cfg.previewBoxId);
+      const previewImg = document.getElementById(cfg.previewImgId);
+      const previewName = document.getElementById(cfg.previewNameId);
+
       if (src) {
-        if (imagePreviewImg) imagePreviewImg.src = src;
-        if (imagePreviewName) imagePreviewName.textContent = name || 'صورة مخصصة';
-        if (imageUploadPlaceholder) imageUploadPlaceholder.style.display = 'none';
-        if (imagePreviewContainer) imagePreviewContainer.style.display = 'flex';
+        if (previewImg) previewImg.src = src;
+        if (previewName) {
+          previewName.textContent = name || (src.startsWith('data:') ? 'شعار مخصص' : src);
+        }
+        if (placeholder) placeholder.style.display = 'none';
+        if (previewBox) previewBox.style.display = 'flex';
       } else {
-        if (imageUploadPlaceholder) imageUploadPlaceholder.style.display = 'flex';
-        if (imagePreviewContainer) imagePreviewContainer.style.display = 'none';
+        if (placeholder) placeholder.style.display = 'flex';
+        if (previewBox) previewBox.style.display = 'none';
       }
     }
 
-    if (heroImageDropzone && cmsHeroFileInput) {
-      heroImageDropzone.addEventListener('click', (e) => {
-        if (e.target !== changeImageBtn && (!changeImageBtn || !changeImageBtn.contains(e.target))) {
-          cmsHeroFileInput.click();
-        }
-      });
+    function setupHeroLogoDropzone(mode) {
+      const cfg = HERO_LOGO_SLOTS[mode];
+      const dropzone = document.getElementById(cfg.dropzoneId);
+      const fileInput = document.getElementById(cfg.inputId);
+      const changeBtn = document.getElementById(cfg.changeBtnId);
+      const resetBtn = document.getElementById(cfg.resetBtnId);
+      if (!dropzone || !fileInput) return;
 
-      if (changeImageBtn) {
-        changeImageBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          cmsHeroFileInput.click();
-        });
-      }
-
-      heroImageDropzone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        heroImageDropzone.style.borderColor = 'var(--success)';
-        heroImageDropzone.style.background = 'rgba(52, 211, 153, 0.08)';
-      });
-
-      heroImageDropzone.addEventListener('dragleave', (e) => {
-        e.preventDefault();
-        heroImageDropzone.style.borderColor = 'var(--purple)';
-        heroImageDropzone.style.background = 'var(--field-bg)';
-      });
-
-      heroImageDropzone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        heroImageDropzone.style.borderColor = 'var(--purple)';
-        heroImageDropzone.style.background = 'var(--field-bg)';
-        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-          handleFileSelect(e.dataTransfer.files[0]);
-        }
-      });
-
-      cmsHeroFileInput.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) {
-          handleFileSelect(e.target.files[0]);
-        }
-      });
-
-      function handleFileSelect(file) {
+      function applyHeroLogoFile(file) {
         if (!file.type.startsWith('image/')) {
           showToast('خطأ في الملف', 'يرجى اختيار ملف صورة صالح (PNG, JPG, SVG, WEBP).', 'danger');
           return;
@@ -812,15 +826,83 @@
         reader.onload = (evt) => {
           const base64Data = evt.target.result;
           if (!cmsData.hero) cmsData.hero = {};
-          cmsData.hero.img = base64Data;
-          updateImagePreviewUI(base64Data, file.name);
+          if (mode === 'dark') {
+            cmsData.hero.img_dark = base64Data;
+            cmsData.hero.img = base64Data;
+          } else {
+            cmsData.hero.img_light = base64Data;
+          }
+          updateHeroLogoPreview(mode, base64Data, file.name);
+          applyDashboardLogos();
           saveCmsToStorage(false);
-          if (cmsHeroFileInput) cmsHeroFileInput.value = '';
-          showToast('تم حفظ اللوجو 🖼️', `تم تثبيت صورة اللوجو "${file.name}" وتحديث الموقع فوراً.`, 'success');
+          fileInput.value = '';
+          showToast('تم حفظ اللوجو 🖼️', `تم تثبيت لوجو ${cfg.labelAr} "${file.name}" وتحديث الموقع فوراً.`, 'success');
         };
         reader.readAsDataURL(file);
       }
+
+      dropzone.addEventListener('click', (e) => {
+        const isChange = changeBtn && (e.target === changeBtn || changeBtn.contains(e.target));
+        const isReset = resetBtn && (e.target === resetBtn || resetBtn.contains(e.target));
+        if (!isChange && !isReset) fileInput.click();
+      });
+
+      if (changeBtn) {
+        changeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          fileInput.click();
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!cmsData.hero) cmsData.hero = {};
+          if (mode === 'dark') {
+            cmsData.hero.img_dark = 'logo.png';
+            cmsData.hero.img = 'logo.png';
+            updateHeroLogoPreview('dark', 'logo.png', 'logo.png');
+          } else {
+            cmsData.hero.img_light = '';
+            updateHeroLogoPreview('light', '', '');
+          }
+          fileInput.value = '';
+          applyDashboardLogos();
+          saveCmsToStorage(false);
+          showToast('تم تحديث اللوجو 🖼️', `تم إعادة ضبط لوجو ${cfg.labelAr}.`, 'info');
+        });
+      }
+
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.style.borderColor = 'var(--success)';
+        dropzone.style.background = 'rgba(52, 211, 153, 0.08)';
+      });
+
+      dropzone.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dropzone.style.borderColor = 'var(--purple)';
+        dropzone.style.background = 'var(--field-bg)';
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.style.borderColor = 'var(--purple)';
+        dropzone.style.background = 'var(--field-bg)';
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          applyHeroLogoFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          applyHeroLogoFile(e.target.files[0]);
+        }
+      });
     }
+
+    setupHeroLogoDropzone('dark');
+    setupHeroLogoDropzone('light');
 
     function escapeHtmlAttr(val) {
       return String(val ?? '')
@@ -1337,7 +1419,11 @@
         if (document.getElementById('cms_hero_title_en')) document.getElementById('cms_hero_title_en').value = cmsData.hero.title_en || '';
         if (document.getElementById('cms_hero_desc_ar')) document.getElementById('cms_hero_desc_ar').value = cmsData.hero.desc_ar || '';
         if (document.getElementById('cms_hero_desc_en')) document.getElementById('cms_hero_desc_en').value = cmsData.hero.desc_en || '';
-        updateImagePreviewUI(cmsData.hero.img || 'logo.png', 'logo.png');
+        const darkLogo = cmsData.hero.img_dark || cmsData.hero.img || 'logo.png';
+        const lightLogo = cmsData.hero.img_light || '';
+        updateHeroLogoPreview('dark', darkLogo, darkLogo.startsWith('data:') ? 'شعار الوضع الداكن' : darkLogo);
+        updateHeroLogoPreview('light', lightLogo, lightLogo ? (lightLogo.startsWith('data:') ? 'شعار الوضع الفاتح' : lightLogo) : '');
+        applyDashboardLogos();
       }
 
       if (cmsData.about) {
@@ -1469,12 +1555,16 @@
     };
 
     function readFormToCmsData() {
+      const prevHero = cmsData.hero || {};
+      const darkLogo = prevHero.img_dark || prevHero.img || 'logo.png';
       cmsData.hero = {
         title_ar: document.getElementById('cms_hero_title_ar') ? document.getElementById('cms_hero_title_ar').value.trim() : '',
         title_en: document.getElementById('cms_hero_title_en') ? document.getElementById('cms_hero_title_en').value.trim() : '',
         desc_ar: document.getElementById('cms_hero_desc_ar') ? document.getElementById('cms_hero_desc_ar').value.trim() : '',
         desc_en: document.getElementById('cms_hero_desc_en') ? document.getElementById('cms_hero_desc_en').value.trim() : '',
-        img: cmsData.hero ? (cmsData.hero.img || 'logo.png') : 'logo.png'
+        img: darkLogo,
+        img_dark: darkLogo,
+        img_light: prevHero.img_light || ''
       };
 
       cmsData.about = {

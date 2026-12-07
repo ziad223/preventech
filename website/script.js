@@ -49,9 +49,35 @@
 
     // ---- theme toggle (light / dark) ----
     const themeToggle = document.getElementById('themeToggle');
+    function getCmsBrandLogos() {
+      try {
+        const raw = localStorage.getItem('preventech_cms_data');
+        if (!raw) return { dark: 'logo.png', light: 'logo.png' };
+        const data = JSON.parse(raw);
+        const hero = data?.hero || {};
+        const darkLogo = hero.img_dark || hero.img || 'logo.png';
+        const lightLogo = hero.img_light || darkLogo || 'logo.png';
+        return { dark: darkLogo, light: lightLogo };
+      } catch (e) {
+        return { dark: 'logo.png', light: 'logo.png' };
+      }
+    }
+    function applyThemeBrandLogos(mode) {
+      const currentMode = mode || html.getAttribute('data-theme') || 'dark';
+      const { dark, light } = getCmsBrandLogos();
+      const headerLogo = currentMode === 'light' ? light : dark;
+      document.querySelectorAll('.brand img').forEach(img => {
+        if (img.getAttribute('src') !== headerLogo) img.src = headerLogo;
+      });
+      // Footer always uses a dark (--deep) background in both themes
+      document.querySelectorAll('.footer-brand img').forEach(img => {
+        if (img.getAttribute('src') !== dark) img.src = dark;
+      });
+    }
     function applyTheme(mode) {
       html.setAttribute('data-theme', mode);
       try { localStorage.setItem('preventech-theme', mode); } catch (e) { }
+      applyThemeBrandLogos(mode);
     }
     let savedTheme = null;
     try { savedTheme = localStorage.getItem('preventech-theme'); } catch (e) { }
@@ -493,11 +519,7 @@
           if (heroPAr && data.hero.desc_ar) heroPAr.textContent = data.hero.desc_ar;
           if (heroPEn && data.hero.desc_en) heroPEn.textContent = data.hero.desc_en;
 
-          if (data.hero.img) {
-            document.querySelectorAll('.brand img, .footer-brand img').forEach(img => {
-              img.src = data.hero.img;
-            });
-          }
+          applyThemeBrandLogos();
         }
 
         // About Section Title & Description
