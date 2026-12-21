@@ -119,7 +119,7 @@ function pt_verify_admin(): void {
         pt_json(500, ['ok' => false, 'error' => 'cURL extension is not enabled on server']);
     }
 
-    $ch = curl_init('https://preventech-api.negm.workers.dev/api/admin/availability');
+    $ch = curl_init('https://preventech-api.negm.workers.dev/api/admin/bookings?limit=1');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_HTTPHEADER, [
         'Origin: https://preventech.solutions',
