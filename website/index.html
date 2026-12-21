@@ -123,6 +123,8 @@
         <a href="#partners"><span class="t-ar">الشركاء</span><span class="t-en">Partners</span></a>
         <a href="#achievements"><span class="t-ar">إنجازاتنا</span><span class="t-en">Achievements</span></a>
         <a href="#booking"><span class="t-ar">احجز استشارة</span><span class="t-en">Book a Consultation</span></a>
+        <a href="#training"><span class="t-ar">التدريب</span><span class="t-en">Training</span></a>
+        <a href="#testimonials"><span class="t-ar">آراء المتدربين</span><span class="t-en">Testimonials</span></a>
       </nav>
       <div class="nav-actions">
         <button class="theme-toggle" id="themeToggle" aria-label="Switch theme">
@@ -156,6 +158,8 @@
       <a href="#partners"><span class="t-ar">الشركاء</span><span class="t-en">Partners</span></a>
       <a href="#achievements"><span class="t-ar">إنجازاتنا</span><span class="t-en">Achievements</span></a>
       <a href="#booking"><span class="t-ar">احجز استشارة</span><span class="t-en">Book a Consultation</span></a>
+      <a href="#training"><span class="t-ar">فرص التدريب</span><span class="t-en">Training Opportunities</span></a>
+      <a href="#testimonials"><span class="t-ar">آراء المتدربين</span><span class="t-en">Trainee Testimonials</span></a>
       <a href="#contact" class="mm-cta">
         <span class="t-ar">تواصل معنا ✉️</span><span class="t-en">Contact Us ✉️</span>
       </a>
@@ -1038,6 +1042,103 @@
     </div>
   </section>
 
+  <!-- ================= TRAINING OPPORTUNITIES ================= -->
+  <section id="training" class="training-section">
+    <div class="wrap">
+      <div class="training-showcase">
+        <div class="training-copy">
+          <div class="eyebrow">
+            <span class="t-ar">التدريب والتطوير المهني</span>
+            <span class="t-en">Training &amp; Career Development</span>
+          </div>
+          <h2 class="section-title">
+            <span class="t-ar" id="trainingTitleAr">فرص التدريب</span>
+            <span class="t-en" id="trainingTitleEn">Training Opportunities</span>
+          </h2>
+          <p class="section-sub training-desc">
+            <span class="t-ar" id="trainingDescAr">انضم إلى برامج التدريب والتطوير المهني في PrevenTech واكتسب خبرة عملية في تطوير تقنيات الرعاية الصحية الذكية والذكاء الاصطناعي الطبي.</span>
+            <span class="t-en" id="trainingDescEn">Join PrevenTech’s professional training programs and gain hands-on experience building AI-driven Healthcare Technology &amp; Digital Health innovations.</span>
+          </p>
+
+          <div class="training-tracks-wrap">
+            <div class="training-tracks-label">
+              <span class="t-ar">المسارات المتاحة حالياً:</span>
+              <span class="t-en">Available Programs:</span>
+            </div>
+            <div class="training-tracks" id="trainingTracksList">
+              <!-- Populated dynamically from Dashboard / DB -->
+            </div>
+          </div>
+
+          <div class="training-cta-row">
+            <button type="button" id="openTrainingModalBtn" class="btn btn-primary">
+              <span class="t-ar">قدم على التدريب • Apply for Training</span>
+              <span class="t-en">Apply for Training</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="training-visual" aria-hidden="true">
+          <div class="training-visual-card">
+            <div class="training-visual-glow"></div>
+            <div class="training-visual-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+            </div>
+            <h3>
+              <span class="t-ar">بيئة ابتكار صحي متكاملة</span>
+              <span class="t-en">HealthTech Innovation Hub</span>
+            </h3>
+            <p>
+              <span class="t-ar">إشراف مباشر • مشاريع تقنية وطبية حقيقية • شهادات وتطوير مهني</span>
+              <span class="t-en">Direct Mentorship • Real AI HealthTech Projects • Career Growth</span>
+            </p>
+            <div class="training-visual-tags">
+              <span>SaMD &amp; AI</span>
+              <span>HealthTech</span>
+              <span>COOP • Summer • GDP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TRAINEE TESTIMONIALS ================= -->
+  <section id="testimonials" class="testimonials-section">
+    <div class="wrap">
+      <div class="testimonials-frame">
+        <div class="testimonials-head">
+          <div class="eyebrow">
+            <span class="t-ar">تجارب المتدربين</span>
+            <span class="t-en">Trainee Testimonials</span>
+          </div>
+          <h2 class="testimonials-dual-title" id="testimonialsTitleDual">
+            <span class="t-title-ar" id="testimonialsTitleAr">ماذا يقول متدربونا؟</span>
+            <span class="t-title-sep" aria-hidden="true">|</span>
+            <span class="t-title-en" id="testimonialsTitleEn">What Our Trainees Say</span>
+          </h2>
+          <p class="testimonials-sub">
+            <span class="t-ar" id="testimonialsSubAr">تجارب حقيقية لمتدربينا في برامج التدريب والتطوير داخل PrevenTech</span>
+            <span class="t-en" id="testimonialsSubEn">Authentic experiences shared by our trainees across PrevenTech programs</span>
+          </p>
+          <div class="testimonials-actions">
+            <button type="button" id="openReviewModalBtn" class="btn btn-primary">
+              <span class="t-ar">أضف تقييمك ★ | Add Your Review</span>
+              <span class="t-en">Add Your Review ★</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="reviews-grid" id="testimonialsGrid">
+          <!-- Approved & visible testimonials rendered dynamically from DB -->
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= CONTACT ================= -->
   <section id="contact" class="contact-section">
     <div class="wrap">
@@ -1192,6 +1293,8 @@
             </li>
             <li><a href="#partners"><span class="t-ar">الشركاء والاعتمادات</span><span class="t-en">Partners</span></a>
             </li>
+            <li><a href="#training"><span class="t-ar">فرص التدريب</span><span class="t-en">Training Opportunities</span></a></li>
+            <li><a href="#testimonials"><span class="t-ar">آراء المتدربين</span><span class="t-en">Trainee Testimonials</span></a></li>
             <li><a href="#contact"><span class="t-ar">تواصل معنا</span><span class="t-en">Contact Us</span></a></li>
           </ul>
         </div>
@@ -1252,6 +1355,197 @@
     </div>
   </footer>
 
+
+  <!-- ===== MODAL: TRAINING APPLICATION ===== -->
+  <div class="pt-site-modal" id="trainingModal" aria-hidden="true">
+    <div class="pt-modal-card pt-modal-wide">
+      <div class="pt-modal-head">
+        <div>
+          <span class="pt-modal-kicker">PrevenTech • Careers &amp; Training</span>
+          <h3>
+            <span class="t-ar">نموذج التقديم على التدريب</span>
+            <span class="t-en">Training Application Form</span>
+          </h3>
+        </div>
+        <button type="button" class="pt-modal-close" id="closeTrainingModalBtn" aria-label="Close">✕</button>
+      </div>
+
+      <form id="trainingApplicationForm" class="pt-modal-form" novalidate>
+        <div class="pt-form-grid">
+          <div class="pt-field">
+            <label for="trFullName"><span class="t-ar">الاسم الكامل *</span><span class="t-en">Full Name *</span></label>
+            <input type="text" id="trFullName" name="full_name" required>
+          </div>
+          <div class="pt-field">
+            <label for="trEmail"><span class="t-ar">البريد الإلكتروني *</span><span class="t-en">Email Address *</span></label>
+            <input type="email" id="trEmail" name="email" required placeholder="name@example.com">
+          </div>
+
+          <div class="pt-field">
+            <label for="trPhone"><span class="t-ar">رقم الجوال *</span><span class="t-en">Phone Number *</span></label>
+            <input type="tel" id="trPhone" name="phone" required placeholder="+966 5X XXX XXXX">
+          </div>
+          <div class="pt-field">
+            <label for="trUniversity"><span class="t-ar">الجامعة *</span><span class="t-en">University *</span></label>
+            <input type="text" id="trUniversity" name="university" required>
+          </div>
+
+          <div class="pt-field">
+            <label for="trMajor"><span class="t-ar">التخصص *</span><span class="t-en">Major *</span></label>
+            <input type="text" id="trMajor" name="major" required>
+          </div>
+          <div class="pt-field">
+            <label for="trGpa"><span class="t-ar">المعدل التراكمي *</span><span class="t-en">GPA *</span></label>
+            <input type="text" id="trGpa" name="gpa" required placeholder="4.50 / 5.00">
+          </div>
+
+          <div class="pt-field">
+            <label for="trType"><span class="t-ar">نوع التدريب *</span><span class="t-en">Training Type *</span></label>
+            <select id="trType" name="training_type" required></select>
+          </div>
+          <div class="pt-field">
+            <label for="trStartDate"><span class="t-ar">تاريخ بداية التدريب المتوقع *</span><span class="t-en">Expected Start Date *</span></label>
+            <input type="date" id="trStartDate" name="expected_start_date" required>
+          </div>
+
+          <div class="pt-field full">
+            <label for="trDuration"><span class="t-ar">مدة التدريب *</span><span class="t-en">Training Duration *</span></label>
+            <input type="text" id="trDuration" name="training_duration" required placeholder="مثال: 12 أسبوع / 3 Months">
+          </div>
+
+          <div class="pt-field">
+            <label for="trCvFile">
+              <span class="t-ar">إرفاق السيرة الذاتية (PDF) *</span>
+              <span class="t-en">Attach CV (PDF) *</span>
+            </label>
+            <label class="pt-file-picker" for="trCvFile">
+              <input type="file" id="trCvFile" name="cv" accept=".pdf,application/pdf" required>
+              <span class="pt-file-icon">📄</span>
+              <span class="pt-file-meta">
+                <strong id="trCvFileName"><span class="t-ar">اختر ملف السيرة الذاتية (PDF)</span><span class="t-en">Choose CV PDF file</span></strong>
+                <small id="trCvLimitHint">PDF • Max 5 MB</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="pt-field">
+            <label for="trLetterFile">
+              <span class="t-ar">خطاب التدريب من الجامعة (PDF) *</span>
+              <span class="t-en">University Training Letter (PDF) *</span>
+            </label>
+            <label class="pt-file-picker" for="trLetterFile">
+              <input type="file" id="trLetterFile" name="university_letter" accept=".pdf,application/pdf" required>
+              <span class="pt-file-icon">🏛️</span>
+              <span class="pt-file-meta">
+                <strong id="trLetterFileName"><span class="t-ar">اختر خطاب الجامعة (PDF)</span><span class="t-en">Choose University Letter PDF</span></strong>
+                <small id="trLetterLimitHint">PDF • Max 5 MB</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="pt-field full">
+            <label for="trNotes"><span class="t-ar">ملاحظات إضافية (اختياري)</span><span class="t-en">Additional Notes (Optional)</span></label>
+            <textarea id="trNotes" name="notes" rows="3"></textarea>
+          </div>
+        </div>
+
+        <div class="pt-form-error" id="trainingFormError" role="alert"></div>
+
+        <div class="pt-modal-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="cancelTrainingModalBtn">
+            <span class="t-ar">إلغاء</span><span class="t-en">Cancel</span>
+          </button>
+          <button type="submit" class="btn btn-primary" id="trSubmitBtn">
+            <span class="t-ar">إرسال طلب التدريب 🚀</span><span class="t-en">Submit Application 🚀</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="confirm-box" id="trainingConfirmBox">
+        <div class="check">✓</div>
+        <h3>
+          <span class="t-ar">تم استلام طلب التدريب بنجاح</span>
+          <span class="t-en">Training Application Submitted Successfully</span>
+        </h3>
+        <p class="t-ar">شكراً لتقديمك في PrevenTech! تم حفظ بياناتك ومرفقاتك بنجاح وسيقوم فريقنا بمراجعتها والتواصل معك قريباً.</p>
+        <p class="t-en">Thank you for applying to PrevenTech! Your application and attachments have been received for review.</p>
+        <button type="button" id="trainingDoneBtn" class="btn btn-outline btn-sm" style="margin-top:22px;">
+          <span class="t-ar">إغلاق</span><span class="t-en">Close</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: ADD TESTIMONIAL / REVIEW ===== -->
+  <div class="pt-site-modal" id="reviewModal" aria-hidden="true">
+    <div class="pt-modal-card">
+      <div class="pt-modal-head">
+        <div>
+          <span class="pt-modal-kicker">Trainee Experience</span>
+          <h3>
+            <span class="t-ar">أضف تقييمك وتجربتك</span>
+            <span class="t-en">Add Your Review</span>
+          </h3>
+        </div>
+        <button type="button" class="pt-modal-close" id="closeReviewModalBtn" aria-label="Close">✕</button>
+      </div>
+
+      <form id="traineeReviewForm" class="pt-modal-form" novalidate>
+        <div class="pt-form-grid">
+          <div class="pt-field full">
+            <label for="rvFullName"><span class="t-ar">الاسم الكامل *</span><span class="t-en">Full Name *</span></label>
+            <input type="text" id="rvFullName" required>
+          </div>
+
+          <div class="pt-field full">
+            <label for="rvTrainingType"><span class="t-ar">نوع التدريب *</span><span class="t-en">Training Type *</span></label>
+            <select id="rvTrainingType" required></select>
+          </div>
+
+          <div class="pt-field full">
+            <label><span class="t-ar">التقييم بالنجوم (من 1 إلى 5) *</span><span class="t-en">Star Rating (1 to 5) *</span></label>
+            <div class="pt-star-picker" id="rvStarPicker" role="radiogroup" aria-label="Rating">
+              <button type="button" class="pt-star-btn active" data-star="1" aria-label="1 star">★</button>
+              <button type="button" class="pt-star-btn active" data-star="2" aria-label="2 stars">★</button>
+              <button type="button" class="pt-star-btn active" data-star="3" aria-label="3 stars">★</button>
+              <button type="button" class="pt-star-btn active" data-star="4" aria-label="4 stars">★</button>
+              <button type="button" class="pt-star-btn active" data-star="5" aria-label="5 stars">★</button>
+              <span class="pt-star-value" id="rvStarValueLabel">5 / 5</span>
+            </div>
+          </div>
+
+          <div class="pt-field full">
+            <label for="rvComment"><span class="t-ar">التعليق أو التجربة *</span><span class="t-en">Comment / Experience *</span></label>
+            <textarea id="rvComment" rows="4" required placeholder="شاركنا انطباعك وما استفدته خلال فترة التدريب في PrevenTech..."></textarea>
+          </div>
+        </div>
+
+        <div class="pt-form-error" id="reviewFormError" role="alert"></div>
+
+        <div class="pt-modal-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="cancelReviewModalBtn">
+            <span class="t-ar">إلغاء</span><span class="t-en">Cancel</span>
+          </button>
+          <button type="submit" class="btn btn-primary" id="rvSubmitBtn">
+            <span class="t-ar">إرسال التقييم ★</span><span class="t-en">Submit Review ★</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="confirm-box" id="reviewConfirmBox">
+        <div class="check">★</div>
+        <h3>
+          <span class="t-ar">تم استلام تقييمك بنجاح</span>
+          <span class="t-en">Review Submitted Successfully</span>
+        </h3>
+        <p class="t-ar">شكراً لمشاركة تجربتك معنا! سيخضع تقييمك للمراجعة من قِبل إدارة PrevenTech قبل نشره في الموقع.</p>
+        <p class="t-en">Thank you for sharing your experience! Your review has been received and is pending admin approval before publishing.</p>
+        <button type="button" id="reviewDoneBtn" class="btn btn-outline btn-sm" style="margin-top:22px;">
+          <span class="t-ar">إغلاق</span><span class="t-en">Close</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script src="script.js"></script>
         <script src="cloud-sync.js"></script>

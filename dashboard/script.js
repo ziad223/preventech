@@ -2341,3 +2341,801 @@
         loadCmsFromStorage();
       }
     });
+
+    // ================= TRAINING & TESTIMONIALS MANAGEMENT =================
+    const DEFAULT_DASH_TRAINING_CFG = {
+      max_pdf_mb: 5,
+      section: {
+        title_ar: 'فرص التدريب',
+        title_en: 'Training Opportunities',
+        desc_ar: 'انضم إلى برامج التدريب والتطوير المهني في PrevenTech واكتسب خبرة عملية في تطوير تقنيات الرعاية الصحية الذكية والذكاء الاصطناعي الطبي.',
+        desc_en: 'Join PrevenTech’s professional training programs and gain hands-on experience building AI-driven Healthcare Technology & Digital Health innovations.'
+      },
+      types: [
+        { id: 'TRTYPE-COOP', name_en: 'Cooperative Training', name_ar: 'التدريب التعاوني (COOP)', active: true, sort_order: 1 },
+        { id: 'TRTYPE-SUMMER', name_en: 'Summer Training', name_ar: 'التدريب الصيفي', active: true, sort_order: 2 },
+        { id: 'TRTYPE-GDP', name_en: 'Graduate Development Program (GDP)', name_ar: 'برنامج تطوير الخريجين (GDP)', active: true, sort_order: 3 }
+      ]
+    };
+
+    const TRAINING_CFG_KEY = 'preventech_training_config_v1';
+    const TRAINING_APPS_KEY = 'preventech_training_apps_admin_v1';
+    const TRAINING_APPS_LOCAL_KEY = 'preventech_training_apps_local_v1';
+    const TESTIMONIALS_ADMIN_KEY = 'preventech_testimonials_admin_v1';
+    const TESTIMONIALS_PUBLIC_KEY = 'preventech_testimonials_public_v1';
+
+    function dashApiReady() {
+      return !!(window.PrevenTechDashboardCloud && window.PrevenTechDashboardCloud.isApiReady && window.PrevenTechDashboardCloud.isApiReady());
+    }
+
+    function getDashTrainingConfig() {
+      try {
+        const raw = localStorage.getItem(TRAINING_CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.types)) {
+            return {
+              max_pdf_mb: Math.max(1, Math.min(25, parseInt(parsed.max_pdf_mb, 10) || 5)),
+              section: Object.assign({}, DEFAULT_DASH_TRAINING_CFG.section, parsed.section || {}),
+              types: parsed.types
+            };
+          }
+        }
+      } catch (e) { }
+      return JSON.parse(JSON.stringify(DEFAULT_DASH_TRAINING_CFG));
+    }
+
+    function getDashTrainingApps() {
+      const key = dashApiReady() ? TRAINING_APPS_KEY : (localStorage.getItem(TRAINING_APPS_KEY) ? TRAINING_APPS_KEY : TRAINING_APPS_LOCAL_KEY);
+      return getStoredArray(key);
+    }
+
+    function getDashTestimonials() {
+      return getStoredArray(TESTIMONIALS_ADMIN_KEY);
+    }
+
+    function syncLocalPublicTestimonialsMirror(list) {
+      if (dashApiReady()) return;
+      const published = (list || [])
+        .filter(t => t && t.status === 'approved' && !t.hidden)
+        .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+      localStorage.setItem(TESTIMONIALS_PUBLIC_KEY, JSON.stringify(published));
+      window.dispatchEvent(new Event('storage'));
+    }
+
+    async function persistDashTrainingConfig(cfg, notifyMsg) {
+      localStorage.setItem(TRAINING_CFG_KEY, JSON.stringify(cfg));
+      if (dashApiReady()) {
+        try {
+          await window.PrevenTechDashboardCloud.saveTrainingConfig(cfg);
+        } catch (err) {
+          showToast('خطأ في الحفظ', err?.message || 'تعذر حفظ إعدادات التدريب على السيرفر.', 'danger');
+          return false;
+        }
+      } else {
+        window.dispatchEvent(new Event('storage'));
+      }
+      renderDashTrainingConfig();
+      renderDashTrainingApps();
+      if (notifyMsg) showToast('تم التحديث ✅', notifyMsg, 'success');
+      return true;
+    }
+
+    function populateTrainingTypeSelects(selectedVal = '') {
+      const cfg = getDashTrainingConfig();
+      const filterSel = document.getElementById('trFilterType');
+      const modalSel = document.getElementById('admRvType');
+
+      if (filterSel) {
+        const cur = filterSel.value;
+        filterSel.innerHTML = `<option value="">كل أنواع التدريب / All Types</option>` +
+          cfg.types.map(t => `<option value="${escapeHtmlAttr(t.name_en || t.name_ar)}">${escapeHtmlAttr(t.name_ar || t.name_en)} (${escapeHtmlAttr(t.name_en || '')})</option>`).join('');
+        if (cur) filterSel.value = cur;
+      }
+
+      if (modalSel) {
+        const activeTypes = cfg.types.filter(t => t && t.active !== false);
+        const list = activeTypes.length ? activeTypes : cfg.types;
+        modalSel.innerHTML = list.map(t => {
+          const val = t.name_en || t.name_ar || '';
+          return `<option value="${escapeHtmlAttr(val)}" data-type-id="${escapeHtmlAttr(t.id || '')}">${escapeHtmlAttr(t.name_ar || val)} — ${escapeHtmlAttr(val)}</option>`;
+        }).join('');
+        if (selectedVal) {
+          if (![...modalSel.options].some(o => o.value === selectedVal)) {
+            const extra = document.createElement('option');
+            extra.value = selectedVal;
+            extra.textContent = selectedVal;
+            modalSel.appendChild(extra);
+          }
+          modalSel.value = selectedVal;
+        }
+      }
+    }
+
+    function renderDashTrainingConfig() {
+      const cfg = getDashTrainingConfig();
+      const typesContainer = document.getElementById('trainingTypesList');
+
+      const tArEl = document.getElementById('trSectionTitleAr');
+      const tEnEl = document.getElementById('trSectionTitleEn');
+      const dArEl = document.getElementById('trSectionDescAr');
+      const dEnEl = document.getElementById('trSectionDescEn');
+      const maxMbEl = document.getElementById('trMaxPdfMb');
+
+      if (tArEl && document.activeElement !== tArEl) tArEl.value = cfg.section?.title_ar || '';
+      if (tEnEl && document.activeElement !== tEnEl) tEnEl.value = cfg.section?.title_en || '';
+      if (dArEl && document.activeElement !== dArEl) dArEl.value = cfg.section?.desc_ar || '';
+      if (dEnEl && document.activeElement !== dEnEl) dEnEl.value = cfg.section?.desc_en || '';
+      if (maxMbEl && document.activeElement !== maxMbEl) maxMbEl.value = cfg.max_pdf_mb || 5;
+
+      populateTrainingTypeSelects();
+
+      if (!typesContainer) return;
+      if (!cfg.types || cfg.types.length === 0) {
+        typesContainer.innerHTML = `<div style="text-align:center; padding:18px; color:var(--ink-soft);">لا توجد أنواع تدريب مضافة بعد.</div>`;
+        return;
+      }
+
+      typesContainer.innerHTML = cfg.types.map((t, idx) => `
+        <div class="pt-type-row ${t.active === false ? 'inactive' : ''}">
+          <div class="pt-type-info">
+            <b>${escapeHtmlAttr(t.name_ar || t.name_en)}</b>
+            <span>${escapeHtmlAttr(t.name_en || t.name_ar)} • <span style="color:${t.active === false ? 'var(--danger)' : 'var(--success)'}; font-weight:700;">${t.active === false ? 'متوقف / Paused' : 'مفعّل بالموقع / Active'}</span></span>
+          </div>
+          <div class="pt-type-actions">
+            <button type="button" class="btn-action" onclick="toggleTrainingTypeActive(${idx})" style="padding:6px 12px; font-size:.78rem;">
+              ${t.active === false ? 'تفعيل ✅' : 'إيقاف مؤقت ⏸️'}
+            </button>
+            <button type="button" class="btn-action" onclick="openEditTrainingTypeModal(${idx})" style="padding:6px 12px; font-size:.78rem; color:var(--purple-deep); border-color:var(--purple);">
+              تعديل ✏️
+            </button>
+            <button type="button" class="btn-action" onclick="deleteTrainingType(${idx})" style="padding:6px 12px; font-size:.78rem; background:rgba(255,82,82,0.12); color:var(--danger); border-color:rgba(255,82,82,0.3);">
+              حذف 🗑️
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    const addTrainingTypeBtn = document.getElementById('addTrainingTypeBtn');
+    if (addTrainingTypeBtn) {
+      addTrainingTypeBtn.addEventListener('click', async () => {
+        const arInp = document.getElementById('newTrainingTypeAr');
+        const enInp = document.getElementById('newTrainingTypeEn');
+        const nameAr = arInp ? arInp.value.trim() : '';
+        const nameEn = enInp ? enInp.value.trim() : '';
+        if (!nameAr && !nameEn) {
+          showToast('حقول مطلوبة', 'أدخل اسم نوع التدريب بالعربي أو الإنجليزي.', 'warning');
+          return;
+        }
+        const cfg = getDashTrainingConfig();
+        cfg.types.push({
+          id: 'TRTYPE-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
+          name_ar: nameAr || nameEn,
+          name_en: nameEn || nameAr,
+          active: true,
+          sort_order: cfg.types.length + 1
+        });
+        const ok = await persistDashTrainingConfig(cfg, `تمت إضافة نوع التدريب "${nameEn || nameAr}" وتحديث نماذج الموقع.`);
+        if (ok) {
+          if (arInp) arInp.value = '';
+          if (enInp) enInp.value = '';
+        }
+      });
+    }
+
+    window.toggleTrainingTypeActive = async function (idx) {
+      const cfg = getDashTrainingConfig();
+      if (!cfg.types[idx]) return;
+      cfg.types[idx].active = cfg.types[idx].active === false;
+      await persistDashTrainingConfig(cfg, 'تم تحديث حالة ظهور نوع التدريب على الموقع.');
+    };
+
+    let editingTypeIdx = null;
+    const editTypeModal = document.getElementById('editTrainingTypeModal');
+    window.openEditTrainingTypeModal = function (idx) {
+      const cfg = getDashTrainingConfig();
+      const item = cfg.types[idx];
+      if (!item || !editTypeModal) return;
+      editingTypeIdx = idx;
+      document.getElementById('editTypeNameAr').value = item.name_ar || '';
+      document.getElementById('editTypeNameEn').value = item.name_en || '';
+      editTypeModal.classList.add('open');
+      editTypeModal.style.display = 'flex';
+    };
+
+    function closeEditTypeModal() {
+      if (!editTypeModal) return;
+      editTypeModal.classList.remove('open');
+      editTypeModal.style.display = 'none';
+      editingTypeIdx = null;
+    }
+
+    ['closeEditTrainingTypeBtn', 'cancelEditTypeBtn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', closeEditTypeModal);
+    });
+
+    const editTypeForm = document.getElementById('editTrainingTypeForm');
+    if (editTypeForm) {
+      editTypeForm.addEventListener('submit', async () => {
+        if (editingTypeIdx === null) return;
+        const nameAr = document.getElementById('editTypeNameAr').value.trim();
+        const nameEn = document.getElementById('editTypeNameEn').value.trim();
+        if (!nameAr && !nameEn) return;
+        const cfg = getDashTrainingConfig();
+        if (cfg.types[editingTypeIdx]) {
+          cfg.types[editingTypeIdx].name_ar = nameAr || nameEn;
+          cfg.types[editingTypeIdx].name_en = nameEn || nameAr;
+        }
+        closeEditTypeModal();
+        await persistDashTrainingConfig(cfg, 'تم تعديل اسم نوع التدريب بنجاح.');
+      });
+    }
+
+    window.deleteTrainingType = function (idx) {
+      const cfg = getDashTrainingConfig();
+      const item = cfg.types[idx];
+      if (!item) return;
+      showConfirm(
+        'حذف نوع التدريب',
+        `هل أنت متأكد من حذف "${item.name_ar || item.name_en}" من قائمة التدريب؟`,
+        async () => {
+          cfg.types.splice(idx, 1);
+          await persistDashTrainingConfig(cfg, 'تم حذف نوع التدريب بنجاح.');
+        }
+      );
+    };
+
+    const saveTrainingConfigBtn = document.getElementById('saveTrainingConfigBtn');
+    if (saveTrainingConfigBtn) {
+      saveTrainingConfigBtn.addEventListener('click', async () => {
+        const cfg = getDashTrainingConfig();
+        const maxMb = parseInt(document.getElementById('trMaxPdfMb')?.value || '5', 10) || 5;
+        cfg.max_pdf_mb = Math.max(1, Math.min(25, maxMb));
+        cfg.section = {
+          title_ar: document.getElementById('trSectionTitleAr')?.value.trim() || DEFAULT_DASH_TRAINING_CFG.section.title_ar,
+          title_en: document.getElementById('trSectionTitleEn')?.value.trim() || DEFAULT_DASH_TRAINING_CFG.section.title_en,
+          desc_ar: document.getElementById('trSectionDescAr')?.value.trim() || DEFAULT_DASH_TRAINING_CFG.section.desc_ar,
+          desc_en: document.getElementById('trSectionDescEn')?.value.trim() || DEFAULT_DASH_TRAINING_CFG.section.desc_en
+        };
+        await persistDashTrainingConfig(cfg, 'تم حفظ إعدادات التدريب وحجم ملفات PDF وتحديث الموقع.');
+      });
+    }
+
+    // ---- Training Applications ----
+    function formatTrainingStatusBadge(status) {
+      const map = {
+        new: { cls: 'pt-badge-new', label: 'New • طلب جديد' },
+        under_review: { cls: 'pt-badge-review', label: 'Under Review • قيد المراجعة' },
+        accepted: { cls: 'pt-badge-accepted', label: 'Accepted • مقبول' },
+        rejected: { cls: 'pt-badge-rejected', label: 'Rejected • مرفوض' }
+      };
+      const meta = map[status] || map.new;
+      return `<span class="pt-badge ${meta.cls}">${meta.label}</span>`;
+    }
+
+    function formatIsoDateShort(iso) {
+      if (!iso) return '-';
+      try {
+        return new Date(iso).toLocaleString('en-GB', { year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      } catch {
+        return String(iso);
+      }
+    }
+
+    function renderDashTrainingApps() {
+      const apps = getDashTrainingApps();
+      const total = apps.length;
+      const newCnt = apps.filter(a => (a.status || 'new') === 'new').length;
+      const revCnt = apps.filter(a => a.status === 'under_review').length;
+      const accCnt = apps.filter(a => a.status === 'accepted').length;
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('trStatTotal', total);
+      setTxt('trStatNew', newCnt);
+      setTxt('trStatReview', revCnt);
+      setTxt('trStatAccepted', accCnt);
+
+      const q = (document.getElementById('trFilterSearch')?.value || '').trim().toLowerCase();
+      const typeFilter = (document.getElementById('trFilterType')?.value || '').trim().toLowerCase();
+      const statusFilter = (document.getElementById('trFilterStatus')?.value || '').trim();
+
+      const filtered = apps.filter(a => {
+        if (statusFilter && (a.status || 'new') !== statusFilter) return false;
+        if (typeFilter && String(a.training_type || '').toLowerCase() !== typeFilter) return false;
+        if (q) {
+          const hay = [a.id, a.full_name, a.email, a.phone, a.university, a.major, a.training_type].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('trainingApplicationsTableBody');
+      if (!tbody) return;
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--ink-soft);">لا توجد طلبات تدريب مطابقة حتى الآن</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(a => `
+        <tr>
+          <td>
+            <b>${escapeHtmlAttr(a.full_name)}</b><br>
+            <span style="font-size:.76rem; color:var(--ink-soft);">${escapeHtmlAttr(a.university)} • ${escapeHtmlAttr(a.major)}</span><br>
+            <span style="font-size:.72rem; color:var(--purple-deep);">${escapeHtmlAttr(a.id)}</span>
+          </td>
+          <td>
+            ${escapeHtmlAttr(a.email)}<br>
+            <span style="font-size:.76rem; color:var(--ink-soft);">${escapeHtmlAttr(a.phone)}</span>
+          </td>
+          <td>
+            <span style="color:var(--purple-deep); font-weight:700;">${escapeHtmlAttr(a.training_type)}</span><br>
+            <span style="font-size:.76rem; color:var(--ink-soft);">${escapeHtmlAttr(a.training_duration)}</span>
+          </td>
+          <td>
+            <b>${escapeHtmlAttr(a.gpa)}</b><br>
+            <span style="font-size:.76rem; color:var(--ink-soft);">📅 ${escapeHtmlAttr(a.expected_start_date)}</span>
+          </td>
+          <td>
+            <div style="display:flex; flex-direction:column; gap:5px;">
+              <button type="button" class="btn-action" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'cv', false)" style="padding:4px 10px; font-size:.74rem;">📄 CV PDF</button>
+              <button type="button" class="btn-action" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'letter', false)" style="padding:4px 10px; font-size:.74rem;">🏛️ Letter PDF</button>
+            </div>
+          </td>
+          <td>
+            ${formatTrainingStatusBadge(a.status || 'new')}<br>
+            <span style="font-size:.73rem; color:var(--ink-soft); display:inline-block; margin-top:4px;">${formatIsoDateShort(a.created_at)}</span>
+          </td>
+          <td>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-action" onclick="openTrainingAppDetails('${escapeHtmlAttr(a.id)}')" style="background:var(--grad-soft); color:var(--purple-deep); border-color:var(--purple); padding:6px 12px;">معاينة 👁️</button>
+              <button type="button" class="btn-action" onclick="deleteTrainingApplicationItem('${escapeHtmlAttr(a.id)}')" style="background:rgba(255,82,82,0.12); color:var(--danger); border-color:rgba(255,82,82,0.3); padding:6px 10px;">حذف 🗑️</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    ['trFilterSearch', 'trFilterType', 'trFilterStatus'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', renderDashTrainingApps);
+        el.addEventListener('change', renderDashTrainingApps);
+      }
+    });
+
+    const refreshTrainingBtn = document.getElementById('refreshTrainingBtn');
+    if (refreshTrainingBtn) {
+      refreshTrainingBtn.addEventListener('click', () => {
+        if (dashApiReady()) window.PrevenTechDashboardCloud.refresh(true);
+        else renderDashTrainingApps();
+      });
+    }
+
+    window.openTrainingAppPdf = async function (appId, docType, download = false) {
+      if (!dashApiReady()) {
+        showToast('معاينة محلية', 'فتح وتحميل ملفات الـ PDF الحقيقية متاح على الموقع المباشر المرتبط بالخادم.', 'info');
+        return;
+      }
+      try {
+        const blob = await window.PrevenTechDashboardCloud.fetchTrainingPdfBlob(appId, docType);
+        const blobUrl = URL.createObjectURL(blob);
+        if (download) {
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = `${appId}_${docType}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } else {
+          window.open(blobUrl, '_blank', 'noopener');
+        }
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+      } catch (err) {
+        showToast('تعذر فتح الملف', err?.message || 'حدث خطأ أثناء تحميل ملف PDF.', 'danger');
+      }
+    };
+
+    let activeTrainingAppId = null;
+    const trAppModal = document.getElementById('trainingAppDetailsModal');
+
+    window.openTrainingAppDetails = function (appId) {
+      const apps = getDashTrainingApps();
+      const a = apps.find(x => x.id === appId);
+      if (!a || !trAppModal) return;
+      activeTrainingAppId = appId;
+
+      document.getElementById('trModalApplicantName').textContent = a.full_name || 'طلب تدريب';
+      document.getElementById('trModalAppMeta').textContent = `${a.id} • ${formatIsoDateShort(a.created_at)}`;
+      document.getElementById('trModalStatusSelect').value = a.status || 'new';
+      document.getElementById('trModalAdminNotes').value = a.admin_notes || '';
+
+      document.getElementById('trModalDetailsBody').innerHTML = `
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; background:var(--field-bg); padding:16px; border-radius:16px; border:1px solid var(--line); font-size:.88rem;">
+          <div><b>📧 البريد:</b> ${escapeHtmlAttr(a.email)}</div>
+          <div><b>📞 الجوال:</b> ${escapeHtmlAttr(a.phone)}</div>
+          <div><b>🏛️ الجامعة:</b> ${escapeHtmlAttr(a.university)}</div>
+          <div><b>📚 التخصص:</b> ${escapeHtmlAttr(a.major)}</div>
+          <div><b>🎯 المعدل التراكمي:</b> ${escapeHtmlAttr(a.gpa)}</div>
+          <div><b>🧩 نوع التدريب:</b> ${escapeHtmlAttr(a.training_type)}</div>
+          <div><b>📅 تاريخ البداية:</b> ${escapeHtmlAttr(a.expected_start_date)}</div>
+          <div><b>⏱️ المدة:</b> ${escapeHtmlAttr(a.training_duration)}</div>
+        </div>
+        <div style="background:var(--field-bg); padding:14px 16px; border-radius:14px; border:1px solid var(--line);">
+          <b style="font-size:.84rem;">📝 ملاحظات المتقدم:</b>
+          <p style="margin:6px 0 0; font-size:.88rem; color:var(--ink-soft); white-space:pre-wrap;">${escapeHtmlAttr(a.notes || 'لا توجد ملاحظات إضافية')}</p>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;" class="pt-dash-grid-auto">
+          <div style="background:var(--field-bg); padding:14px; border-radius:14px; border:1px solid var(--line);">
+            <div style="font-size:.82rem; font-weight:800; margin-bottom:8px;">📄 السيرة الذاتية (CV)</div>
+            <div style="font-size:.76rem; color:var(--ink-soft); margin-bottom:10px; word-break:break-all;">${escapeHtmlAttr(a.cv_filename || 'cv.pdf')}</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-action" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'cv', false)" style="padding:6px 12px; font-size:.78rem;">فتح PDF 👁️</button>
+              <button type="button" class="btn-action" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'cv', true)" style="padding:6px 12px; font-size:.78rem;">تحميل 📥</button>
+            </div>
+          </div>
+          <div style="background:var(--field-bg); padding:14px; border-radius:14px; border:1px solid var(--line);">
+            <div style="font-size:.82rem; font-weight:800; margin-bottom:8px;">🏛️ خطاب التدريب من الجامعة</div>
+            <div style="font-size:.76rem; color:var(--ink-soft); margin-bottom:10px; word-break:break-all;">${escapeHtmlAttr(a.letter_filename || 'letter.pdf')}</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-action" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'letter', false)" style="padding:6px 12px; font-size:.78rem;">فتح PDF 👁️</button>
+              <button type="button" class="btn-action" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'letter', true)" style="padding:6px 12px; font-size:.78rem;">تحميل 📥</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('trModalDeleteBtn').onclick = () => window.deleteTrainingApplicationItem(a.id);
+      trAppModal.classList.add('open');
+      trAppModal.style.display = 'flex';
+    };
+
+    function closeTrainingAppModal() {
+      if (!trAppModal) return;
+      trAppModal.classList.remove('open');
+      trAppModal.style.display = 'none';
+      activeTrainingAppId = null;
+    }
+
+    ['closeTrainingAppModalBtn', 'trModalCancelBtn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', closeTrainingAppModal);
+    });
+
+    const saveTrStatusBtn = document.getElementById('trModalSaveStatusBtn');
+    if (saveTrStatusBtn) {
+      saveTrStatusBtn.addEventListener('click', async () => {
+        if (!activeTrainingAppId) return;
+        const status = document.getElementById('trModalStatusSelect').value;
+        const adminNotes = document.getElementById('trModalAdminNotes').value.trim();
+
+        if (dashApiReady()) {
+          try {
+            await window.PrevenTechDashboardCloud.updateTrainingApplication(activeTrainingAppId, { status, admin_notes: adminNotes });
+            closeTrainingAppModal();
+            renderDashTrainingApps();
+            showToast('تم حفظ الحالة ✅', 'تم تحديث حالة طلب التدريب في قاعدة البيانات.', 'success');
+          } catch (err) {
+            showToast('خطأ', err?.message || 'تعذر تحديث الحالة.', 'danger');
+          }
+        } else {
+          const list = getDashTrainingApps().map(a => a.id === activeTrainingAppId ? { ...a, status, admin_notes: adminNotes } : a);
+          localStorage.setItem(TRAINING_APPS_LOCAL_KEY, JSON.stringify(list));
+          closeTrainingAppModal();
+          renderDashTrainingApps();
+          showToast('تم الحفظ ✅', 'تم تحديث حالة الطلب محلياً.', 'success');
+        }
+      });
+    }
+
+    window.deleteTrainingApplicationItem = function (appId) {
+      showConfirm(
+        'حذف طلب التدريب',
+        'هل أنت متأكد من حذف هذا الطلب وملفاته نهائياً من قاعدة البيانات؟',
+        async () => {
+          if (dashApiReady()) {
+            try {
+              await window.PrevenTechDashboardCloud.deleteTrainingApplication(appId);
+              closeTrainingAppModal();
+              renderDashTrainingApps();
+              showToast('تم الحذف 🗑️', 'تم حذف طلب التدريب ومرفقاته.', 'success');
+            } catch (err) {
+              showToast('خطأ', err?.message || 'تعذر حذف الطلب.', 'danger');
+            }
+          } else {
+            const list = getDashTrainingApps().filter(a => a.id !== appId);
+            localStorage.setItem(TRAINING_APPS_LOCAL_KEY, JSON.stringify(list));
+            closeTrainingAppModal();
+            renderDashTrainingApps();
+            showToast('تم الحذف 🗑️', 'تم حذف الطلب محلياً.', 'success');
+          }
+        }
+      );
+    };
+
+    // ---- Testimonials Management ----
+    function formatTestimonialStatusBadge(t) {
+      if (t.status === 'approved' && t.hidden) {
+        return `<span class="pt-badge pt-badge-hidden">🙈 مخفي مؤقتاً • Hidden</span>`;
+      }
+      if (t.status === 'approved') {
+        return `<span class="pt-badge pt-badge-accepted">🌟 منشور بالموقع • Published</span>`;
+      }
+      if (t.status === 'rejected') {
+        return `<span class="pt-badge pt-badge-rejected">🚫 مرفوض • Rejected</span>`;
+      }
+      return `<span class="pt-badge pt-badge-review">⏳ بانتظار المراجعة • Pending</span>`;
+    }
+
+    function renderDashTestimonials() {
+      const items = getDashTestimonials();
+      const pendingCnt = items.filter(t => t.status === 'pending').length;
+      const pubCnt = items.filter(t => t.status === 'approved' && !t.hidden).length;
+      const hidCnt = items.filter(t => t.status === 'approved' && !!t.hidden).length;
+      const rejCnt = items.filter(t => t.status === 'rejected').length;
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('rvStatPending', pendingCnt);
+      setTxt('rvStatPublished', pubCnt);
+      setTxt('rvStatHidden', hidCnt);
+      setTxt('rvStatRejected', rejCnt);
+
+      const q = (document.getElementById('rvFilterSearch')?.value || '').trim().toLowerCase();
+      const fStatus = (document.getElementById('rvFilterStatus')?.value || '').trim();
+
+      const filtered = items.filter(t => {
+        if (fStatus === 'pending' && t.status !== 'pending') return false;
+        if (fStatus === 'published' && !(t.status === 'approved' && !t.hidden)) return false;
+        if (fStatus === 'hidden' && !(t.status === 'approved' && !!t.hidden)) return false;
+        if (fStatus === 'rejected' && t.status !== 'rejected') return false;
+        if (q) {
+          const hay = [t.full_name, t.training_type, t.comment].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById('testimonialsAdminList');
+      if (!container) return;
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding:28px; color:var(--ink-soft);">لا توجد تقييمات مطابقة حتى الآن</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((t, idx) => {
+        const rating = Math.max(1, Math.min(5, parseInt(t.rating, 10) || 5));
+        const starsHtml = '★'.repeat(rating) + '<span style="opacity:.25;">' + '★'.repeat(5 - rating) + '</span>';
+        const isApproved = t.status === 'approved';
+        const isHidden = !!t.hidden;
+        return `
+          <div class="pt-testimonial-admin-card">
+            <div class="pt-testimonial-admin-head">
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span style="font-size:.76rem; font-weight:800; color:var(--ink-soft); background:var(--card); padding:3px 9px; border-radius:8px; border:1px solid var(--line);">#${idx + 1}</span>
+                <b style="font-size:1rem; color:var(--ink);">${escapeHtmlAttr(t.full_name)}</b>
+                <span class="pt-badge pt-badge-new">${escapeHtmlAttr(t.training_type)}</span>
+                <span class="pt-star-gold">${starsHtml}</span>
+                ${formatTestimonialStatusBadge(t)}
+              </div>
+              <span style="font-size:.76rem; color:var(--ink-soft);">🕒 ${formatIsoDateShort(t.created_at)}</span>
+            </div>
+
+            <p style="margin:0; font-size:.9rem; color:var(--ink-soft); line-height:1.65;">“${escapeHtmlAttr(t.comment)}”</p>
+
+            <div class="pt-testimonial-admin-actions">
+              ${(!isApproved || isHidden) ? `<button type="button" class="btn-action" onclick="approveAndPublishTestimonial('${escapeHtmlAttr(t.id)}')" style="background:rgba(46,189,133,0.14); color:var(--success); border-color:rgba(46,189,133,0.35); padding:6px 12px; font-weight:700;">اعتماد ونشر ✅</button>` : ''}
+              ${isApproved ? `<button type="button" class="btn-action" onclick="toggleHideTestimonial('${escapeHtmlAttr(t.id)}', ${isHidden ? 'false' : 'true'})" style="padding:6px 12px;">${isHidden ? 'إظهار بالموقع 👁️' : 'إخفاء مؤقت 🙈'}</button>` : ''}
+              ${t.status !== 'rejected' ? `<button type="button" class="btn-action" onclick="rejectTestimonial('${escapeHtmlAttr(t.id)}')" style="color:var(--danger); border-color:rgba(255,82,82,0.3); padding:6px 12px;">رفض ✖</button>` : ''}
+              <button type="button" class="btn-action" onclick="openEditTestimonialModal('${escapeHtmlAttr(t.id)}')" style="color:var(--purple-deep); border-color:var(--purple); padding:6px 12px;">تعديل ✏️</button>
+              <button type="button" class="btn-action" onclick="moveTestimonialOrder('${escapeHtmlAttr(t.id)}', -1)" title="تحريك لأعلى" style="padding:6px 10px;">▲</button>
+              <button type="button" class="btn-action" onclick="moveTestimonialOrder('${escapeHtmlAttr(t.id)}', 1)" title="تحريك لأسفل" style="padding:6px 10px;">▼</button>
+              <button type="button" class="btn-action" onclick="deleteTestimonialItem('${escapeHtmlAttr(t.id)}')" style="background:rgba(255,82,82,0.12); color:var(--danger); border-color:rgba(255,82,82,0.3); padding:6px 12px;">حذف 🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    ['rvFilterSearch', 'rvFilterStatus'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', renderDashTestimonials);
+        el.addEventListener('change', renderDashTestimonials);
+      }
+    });
+
+    const refreshTestimonialsBtn = document.getElementById('refreshTestimonialsBtn');
+    if (refreshTestimonialsBtn) {
+      refreshTestimonialsBtn.addEventListener('click', () => {
+        if (dashApiReady()) window.PrevenTechDashboardCloud.refresh(true);
+        else renderDashTestimonials();
+      });
+    }
+
+    async function patchDashTestimonial(id, patch, toastTitle, toastMsg) {
+      if (dashApiReady()) {
+        try {
+          await window.PrevenTechDashboardCloud.updateTestimonial(id, patch);
+          renderDashTestimonials();
+          showToast(toastTitle, toastMsg, 'success');
+        } catch (err) {
+          showToast('خطأ', err?.message || 'تعذر تنفيذ الإجراء.', 'danger');
+        }
+      } else {
+        const list = getDashTestimonials().map(t => t.id === id ? { ...t, ...patch } : t);
+        localStorage.setItem(TESTIMONIALS_ADMIN_KEY, JSON.stringify(list));
+        syncLocalPublicTestimonialsMirror(list);
+        renderDashTestimonials();
+        showToast(toastTitle, toastMsg, 'success');
+      }
+    }
+
+    window.approveAndPublishTestimonial = (id) =>
+      patchDashTestimonial(id, { status: 'approved', hidden: false }, 'تم النشر بنجاح 🌟', 'أصبح التقييم ظاهراً الآن في الصفحة الرئيسية.');
+
+    window.rejectTestimonial = (id) =>
+      patchDashTestimonial(id, { status: 'rejected' }, 'تم الرفض 🚫', 'تم رفض التقييم ولن يظهر في الصفحة الرئيسية.');
+
+    window.toggleHideTestimonial = (id, shouldHide) =>
+      patchDashTestimonial(
+        id,
+        { hidden: !!shouldHide },
+        shouldHide ? 'تم الإخفاء 🙈' : 'تم الإظهار 👁️',
+        shouldHide ? 'تم إخفاء التقييم من الصفحة الرئيسية بدون حذفه.' : 'أصبح التقييم ظاهراً في الصفحة الرئيسية مجدداً.'
+      );
+
+    window.moveTestimonialOrder = async function (id, dir) {
+      const items = getDashTestimonials().slice();
+      const idx = items.findIndex(t => t.id === id);
+      const targetIdx = idx + dir;
+      if (idx < 0 || targetIdx < 0 || targetIdx >= items.length) return;
+      [items[idx], items[targetIdx]] = [items[targetIdx], items[idx]];
+      items.forEach((t, i) => { t.sort_order = i + 1; });
+
+      if (dashApiReady()) {
+        try {
+          await window.PrevenTechDashboardCloud.reorderTestimonials(items.map(t => t.id));
+          renderDashTestimonials();
+          showToast('تم تغيير الترتيب ✅', 'تم حفظ ترتيب عرض التقييمات.', 'info');
+        } catch (err) {
+          showToast('خطأ', err?.message || 'تعذر حفظ الترتيب.', 'danger');
+        }
+      } else {
+        localStorage.setItem(TESTIMONIALS_ADMIN_KEY, JSON.stringify(items));
+        syncLocalPublicTestimonialsMirror(items);
+        renderDashTestimonials();
+      }
+    };
+
+    window.deleteTestimonialItem = function (id) {
+      showConfirm(
+        'حذف التقييم',
+        'هل أنت متأكد من حذف هذا التقييم نهائياً؟',
+        async () => {
+          if (dashApiReady()) {
+            try {
+              await window.PrevenTechDashboardCloud.deleteTestimonial(id);
+              renderDashTestimonials();
+              showToast('تم الحذف 🗑️', 'تم حذف التقييم بنجاح.', 'success');
+            } catch (err) {
+              showToast('خطأ', err?.message || 'تعذر حذف التقييم.', 'danger');
+            }
+          } else {
+            const list = getDashTestimonials().filter(t => t.id !== id);
+            localStorage.setItem(TESTIMONIALS_ADMIN_KEY, JSON.stringify(list));
+            syncLocalPublicTestimonialsMirror(list);
+            renderDashTestimonials();
+            showToast('تم الحذف 🗑️', 'تم حذف التقييم محلياً.', 'success');
+          }
+        }
+      );
+    };
+
+    // Add / Edit Testimonial Modal
+    let editingTestimonialId = null;
+    const testimonialModal = document.getElementById('testimonialFormModal');
+    const adminTestimonialForm = document.getElementById('adminTestimonialForm');
+
+    function closeAdminTestimonialModal() {
+      if (!testimonialModal) return;
+      testimonialModal.classList.remove('open');
+      testimonialModal.style.display = 'none';
+      editingTestimonialId = null;
+    }
+
+    const openAddTestimonialBtn = document.getElementById('openAddTestimonialModalBtn');
+    if (openAddTestimonialBtn && testimonialModal) {
+      openAddTestimonialBtn.addEventListener('click', () => {
+        editingTestimonialId = null;
+        adminTestimonialForm?.reset();
+        populateTrainingTypeSelects();
+        document.getElementById('admRvRating').value = '5';
+        document.getElementById('admRvStatus').value = 'approved';
+        document.getElementById('admRvHidden').value = '0';
+        testimonialModal.classList.add('open');
+        testimonialModal.style.display = 'flex';
+      });
+    }
+
+    window.openEditTestimonialModal = function (id) {
+      const item = getDashTestimonials().find(t => t.id === id);
+      if (!item || !testimonialModal) return;
+      editingTestimonialId = id;
+      populateTrainingTypeSelects(item.training_type || '');
+      document.getElementById('admRvName').value = item.full_name || '';
+      document.getElementById('admRvRating').value = String(item.rating || 5);
+      document.getElementById('admRvStatus').value = item.status || 'pending';
+      document.getElementById('admRvHidden').value = item.hidden ? '1' : '0';
+      document.getElementById('admRvComment').value = item.comment || '';
+      testimonialModal.classList.add('open');
+      testimonialModal.style.display = 'flex';
+    };
+
+    ['closeTestimonialModalBtn', 'cancelAdminTestimonialBtn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', closeAdminTestimonialModal);
+    });
+
+    if (adminTestimonialForm) {
+      adminTestimonialForm.addEventListener('submit', async () => {
+        const fullName = document.getElementById('admRvName').value.trim();
+        const typeSelect = document.getElementById('admRvType');
+        const trainingType = typeSelect.value.trim();
+        const trainingTypeId = typeSelect.selectedOptions?.[0]?.getAttribute('data-type-id') || '';
+        const rating = parseInt(document.getElementById('admRvRating').value, 10) || 5;
+        const status = document.getElementById('admRvStatus').value;
+        const hidden = document.getElementById('admRvHidden').value === '1';
+        const comment = document.getElementById('admRvComment').value.trim();
+
+        if (!fullName || !trainingType || !comment) {
+          showToast('حقول مطلوبة', 'أكمل اسم المتدرب ونوع التدريب والتعليق.', 'warning');
+          return;
+        }
+
+        const payload = { full_name: fullName, training_type_id: trainingTypeId, training_type: trainingType, rating, status, hidden, comment };
+
+        if (dashApiReady()) {
+          try {
+            if (editingTestimonialId) {
+              await window.PrevenTechDashboardCloud.updateTestimonial(editingTestimonialId, payload);
+            } else {
+              await window.PrevenTechDashboardCloud.createTestimonial(payload);
+            }
+            closeAdminTestimonialModal();
+            renderDashTestimonials();
+            showToast('تم الحفظ ⭐', 'تم حفظ التقييم في قاعدة البيانات بنجاح.', 'success');
+          } catch (err) {
+            showToast('خطأ', err?.message || 'تعذر حفظ التقييم.', 'danger');
+          }
+        } else {
+          const list = getDashTestimonials();
+          if (editingTestimonialId) {
+            const idx = list.findIndex(t => t.id === editingTestimonialId);
+            if (idx >= 0) list[idx] = { ...list[idx], ...payload };
+          } else {
+            list.push({
+              id: 'REV-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
+              ...payload,
+              sort_order: list.length + 1,
+              source: 'admin',
+              created_at: new Date().toISOString()
+            });
+          }
+          localStorage.setItem(TESTIMONIALS_ADMIN_KEY, JSON.stringify(list));
+          syncLocalPublicTestimonialsMirror(list);
+          closeAdminTestimonialModal();
+          renderDashTestimonials();
+          showToast('تم الحفظ ⭐', 'تم حفظ التقييم محلياً.', 'success');
+        }
+      });
+    }
+
+    renderDashTrainingConfig();
+    renderDashTrainingApps();
+    renderDashTestimonials();
+    window.addEventListener('preventech:trainingremote', () => {
+      renderDashTrainingConfig();
+      renderDashTrainingApps();
+      renderDashTestimonials();
+    });

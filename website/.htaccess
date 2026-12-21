@@ -10,6 +10,9 @@
   RewriteCond %{HTTP_HOST} ^www\.preventech\.solutions$ [NC]
   RewriteRule ^(.*)$ https://preventech.solutions/$1 [R=301,L]
 
+  # Block direct public access to private uploaded files or storage
+  RewriteRule ^private_data/ - [F,L]
+
   # Same-origin API bridge (/api/* -> api.php)
   RewriteRule ^api/(.*)$ api.php?endpoint=/api/$1 [QSA,L]
 </IfModule>

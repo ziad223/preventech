@@ -218,20 +218,31 @@
 
       let bookings = parseStorage("preventech_bookings", []);
       let leads = parseStorage("preventech_leads", []);
+      let trainingConfig = null;
+      let trainingApps = [];
+      let testimonials = [];
       let adminState = "online";
 
       try {
-        const [bookingsRes, leadsRes] = await Promise.all([
+        const [bookingsRes, leadsRes, trCfgRes, trAppsRes, revRes] = await Promise.all([
           request("/api/admin/bookings?limit=500", {}, true, interactive),
-          request("/api/admin/leads?limit=500", {}, true, interactive)
+          request("/api/admin/leads?limit=500", {}, true, interactive),
+          request("/api/admin/training-config", {}, true, false).catch(() => null),
+          request("/api/admin/training-applications", {}, true, false).catch(() => null),
+          request("/api/admin/testimonials", {}, true, false).catch(() => null)
         ]);
         bookings = Array.isArray(bookingsRes.data) ? bookingsRes.data : [];
         leads = Array.isArray(leadsRes.data) ? leadsRes.data : [];
+        trainingConfig = trCfgRes?.data ?? null;
+        trainingApps = Array.isArray(trAppsRes?.data) ? trAppsRes.data : [];
+        testimonials = Array.isArray(revRes?.data) ? revRes.data : [];
       } catch (adminErr) {
         if (adminErr?.code === "AUTH_REQUIRED") {
           adminState = "auth_required";
           bookings = [];
           leads = [];
+          trainingApps = [];
+          testimonials = [];
         } else {
           throw adminErr;
         }
@@ -265,9 +276,18 @@
           );
         }
 
+        if (trainingConfig) {
+          localStorage.setItem("preventech_training_config_v1", JSON.stringify(trainingConfig));
+        }
+        if (adminState === "online") {
+          localStorage.setItem("preventech_training_apps_admin_v1", JSON.stringify(trainingApps));
+          localStorage.setItem("preventech_testimonials_admin_v1", JSON.stringify(testimonials));
+        }
+
         // الداشبورد الحالية تستخدم Event storage لإعادة الرسم.
         window.dispatchEvent(new Event("storage"));
         window.dispatchEvent(new Event("preventech:cmsremote"));
+        window.dispatchEvent(new Event("preventech:trainingremote"));
       } finally {
         suppressLocalChange = false;
       }
@@ -387,9 +407,68 @@
     );
   }
 
+  async function fetchTrainingPdfBlob(appId, docType) {
+    const key = await getAdminKey(true);
+    if (!key) {
+      const err = new Error("Admin API Key is required");
+      err.code = "AUTH_REQUIRED";
+      throw err;
+    }
+    const url = `${API_BASE}/api/admin/training-applications/${encodeURIComponent(appId)}/file?doc=${encodeURIComponent(docType || "cv")}`;
+    const response = await fetch(url, {
+      headers: { Authorization: `Bearer ${key}` }
+    });
+    if (!response.ok) {
+      let msg = `HTTP ${response.status}`;
+      try {
+        const j = await response.json();
+        if (j?.error) msg = j.error;
+      } catch {}
+      throw new Error(msg);
+    }
+    return response.blob();
+  }
+
   window.PrevenTechDashboardCloud = {
     refresh: (interactive = true) => pullRemote(interactive),
     sync: pushLocalChanges,
+    isApiReady: apiReady,
+    saveTrainingConfig: async (cfg) => {
+      const res = await request("/api/admin/training-config", { method: "PUT", body: JSON.stringify(cfg) }, true, true);
+      if (res?.data) {
+        localStorage.setItem("preventech_training_config_v1", JSON.stringify(res.data));
+      }
+      return res?.data;
+    },
+    updateTrainingApplication: async (id, patch) => {
+      const res = await request(`/api/admin/training-applications/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(patch) }, true, true);
+      await pullRemote(false);
+      return res?.data;
+    },
+    deleteTrainingApplication: async (id) => {
+      await request(`/api/admin/training-applications/${encodeURIComponent(id)}`, { method: "DELETE" }, true, true);
+      await pullRemote(false);
+    },
+    fetchTrainingPdfBlob,
+    createTestimonial: async (item) => {
+      const res = await request("/api/admin/testimonials", { method: "POST", body: JSON.stringify(item) }, true, true);
+      await pullRemote(false);
+      return res?.data;
+    },
+    updateTestimonial: async (id, patch) => {
+      const res = await request(`/api/admin/testimonials/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(patch) }, true, true);
+      await pullRemote(false);
+      return res?.data;
+    },
+    reorderTestimonials: async (idsList) => {
+      const res = await request("/api/admin/testimonials/reorder", { method: "PUT", body: JSON.stringify({ ids: idsList }) }, true, true);
+      await pullRemote(false);
+      return res?.data;
+    },
+    deleteTestimonial: async (id) => {
+      await request(`/api/admin/testimonials/${encodeURIComponent(id)}`, { method: "DELETE" }, true, true);
+      await pullRemote(false);
+    },
     logoutApi: () => {
       localStorage.removeItem(ADMIN_KEY_STORAGE);
       location.reload();

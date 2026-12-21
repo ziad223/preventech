@@ -10,6 +10,8 @@
 
   const OUTBOX_BOOKINGS_KEY = "preventech_outbox_bookings_v1";
   const OUTBOX_LEADS_KEY = "preventech_outbox_leads_v1";
+  const TRAINING_CONFIG_KEY = "preventech_training_config_v1";
+  const TESTIMONIALS_PUBLIC_KEY = "preventech_testimonials_public_v1";
 
   let flushing = false;
   let pendingFlush = false;
@@ -66,9 +68,11 @@
     if (!apiReady()) return;
 
     try {
-      const [cmsRes, availabilityRes] = await Promise.all([
+      const [cmsRes, availabilityRes, trainingRes, testimonialsRes] = await Promise.all([
         request("/api/public/cms"),
-        request("/api/public/availability")
+        request("/api/public/availability"),
+        request("/api/public/training-config").catch(() => null),
+        request("/api/public/testimonials").catch(() => null)
       ]);
 
       if (cmsRes.data === null || cmsRes.data === undefined) {
@@ -84,8 +88,17 @@
         );
       }
 
+      if (trainingRes && trainingRes.data) {
+        localStorage.setItem(TRAINING_CONFIG_KEY, JSON.stringify(trainingRes.data));
+      }
+
+      if (testimonialsRes && Array.isArray(testimonialsRes.data)) {
+        localStorage.setItem(TESTIMONIALS_PUBLIC_KEY, JSON.stringify(testimonialsRes.data));
+      }
+
       // الكود الحالي في الموقع يستمع لهذا الحدث ويعيد رسم الـCMS والمواعيد.
       window.dispatchEvent(new Event("storage"));
+      window.dispatchEvent(new Event("preventech:trainingremote"));
     } catch (error) {
       console.error("[PrevenTech Cloud Sync] public settings:", error);
     }
@@ -164,9 +177,38 @@
     );
   }
 
+  async function submitTrainingApplication(formData) {
+    if (!apiReady()) {
+      throw new Error("LOCAL_PREVIEW");
+    }
+    const response = await fetch(API_BASE + "/api/public/training-applications", {
+      method: "POST",
+      body: formData
+    });
+    let payload = null;
+    try { payload = await response.json(); } catch {}
+    if (!response.ok || payload?.ok === false) {
+      throw new Error(payload?.error || `HTTP ${response.status}`);
+    }
+    return payload;
+  }
+
+  async function submitTestimonial(data) {
+    if (!apiReady()) {
+      throw new Error("LOCAL_PREVIEW");
+    }
+    return request("/api/public/testimonials", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  }
+
   window.PrevenTechCloud = {
     refresh: refreshPublicSettings,
     flush: flushNewRecords,
-    enqueueSubmission
+    enqueueSubmission,
+    submitTrainingApplication,
+    submitTestimonial,
+    isApiReady: apiReady
   };
 })();

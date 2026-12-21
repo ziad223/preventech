@@ -45,6 +45,9 @@
         toggle.querySelector('[data-lang="ar"]').classList.add('active');
         toggle.querySelector('[data-lang="en"]').classList.remove('active');
       }
+      if (typeof renderTrainingAndTestimonials === 'function') {
+        renderTrainingAndTestimonials();
+      }
     });
 
     // ---- theme toggle (light / dark) ----
@@ -718,8 +721,516 @@
             });
           }
         }
+        // Training & Testimonials Visibility Controls (if toggled in CMS)
+        if (data.visibility) {
+          const trSec = document.getElementById('training');
+          const rvSec = document.getElementById('testimonials');
+          if (trSec && data.visibility.training !== undefined) {
+            trSec.style.display = (data.visibility.training === false) ? 'none' : '';
+          }
+          if (rvSec && data.visibility.testimonials !== undefined) {
+            rvSec.style.display = (data.visibility.testimonials === false) ? 'none' : '';
+          }
+        }
+
       } catch (e) { }
     }
 
     applyCmsDataToLandingPage();
     window.addEventListener('storage', applyCmsDataToLandingPage);
+
+    // ================= TRAINING OPPORTUNITIES & TESTIMONIALS =================
+    const DEFAULT_TRAINING_CONFIG = {
+      max_pdf_mb: 5,
+      section: {
+        title_ar: 'فرص التدريب',
+        title_en: 'Training Opportunities',
+        desc_ar: 'انضم إلى برامج التدريب والتطوير المهني في PrevenTech واكتسب خبرة عملية في تطوير تقنيات الرعاية الصحية الذكية والذكاء الاصطناعي الطبي.',
+        desc_en: 'Join PrevenTech’s professional training programs and gain hands-on experience building AI-driven Healthcare Technology & Digital Health innovations.',
+        testimonials_title_ar: 'ماذا يقول متدربونا؟',
+        testimonials_title_en: 'What Our Trainees Say',
+        testimonials_sub_ar: 'تجارب حقيقية لمتدربينا في برامج التدريب والتطوير داخل PrevenTech',
+        testimonials_sub_en: 'Authentic experiences shared by our trainees across PrevenTech programs'
+      },
+      types: [
+        { id: 'TRTYPE-COOP', name_en: 'Cooperative Training', name_ar: 'التدريب التعاوني (COOP)', active: true },
+        { id: 'TRTYPE-SUMMER', name_en: 'Summer Training', name_ar: 'التدريب الصيفي', active: true },
+        { id: 'TRTYPE-GDP', name_en: 'Graduate Development Program (GDP)', name_ar: 'برنامج تطوير الخريجين (GDP)', active: true }
+      ]
+    };
+
+    function getSiteTrainingConfig() {
+      try {
+        const raw = localStorage.getItem('preventech_training_config_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.types)) {
+            return {
+              max_pdf_mb: Math.max(1, Math.min(25, parseInt(parsed.max_pdf_mb, 10) || 5)),
+              section: Object.assign({}, DEFAULT_TRAINING_CONFIG.section, parsed.section || {}),
+              types: parsed.types
+            };
+          }
+        }
+      } catch (e) { }
+      return DEFAULT_TRAINING_CONFIG;
+    }
+
+    function getPublicApprovedTestimonials() {
+      try {
+        const raw = localStorage.getItem('preventech_testimonials_public_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) { }
+      return [];
+    }
+
+    function getTypeDisplayName(typeObj, isAr) {
+      if (!typeObj) return '';
+      if (isAr) {
+        return typeObj.name_ar && typeObj.name_en && typeObj.name_ar !== typeObj.name_en
+          ? `${typeObj.name_ar} — ${typeObj.name_en}`
+          : (typeObj.name_ar || typeObj.name_en || '');
+      }
+      return typeObj.name_en || typeObj.name_ar || '';
+    }
+
+    function formatFileBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 KB';
+      if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    }
+
+    function renderTrainingAndTestimonials() {
+      const isAr = document.body.classList.contains('lang-ar');
+      const cfg = getSiteTrainingConfig();
+      const activeTypes = (cfg.types || []).filter(t => t && t.active !== false);
+      const sec = cfg.section || DEFAULT_TRAINING_CONFIG.section;
+
+      const trTitleAr = document.getElementById('trainingTitleAr');
+      const trTitleEn = document.getElementById('trainingTitleEn');
+      const trDescAr = document.getElementById('trainingDescAr');
+      const trDescEn = document.getElementById('trainingDescEn');
+      const rvTitleAr = document.getElementById('testimonialsTitleAr');
+      const rvTitleEn = document.getElementById('testimonialsTitleEn');
+      const rvSubAr = document.getElementById('testimonialsSubAr');
+      const rvSubEn = document.getElementById('testimonialsSubEn');
+
+      if (trTitleAr && sec.title_ar) trTitleAr.textContent = sec.title_ar;
+      if (trTitleEn && sec.title_en) trTitleEn.textContent = sec.title_en;
+      if (trDescAr && sec.desc_ar) trDescAr.textContent = sec.desc_ar;
+      if (trDescEn && sec.desc_en) trDescEn.textContent = sec.desc_en;
+      if (rvTitleAr && sec.testimonials_title_ar) rvTitleAr.textContent = sec.testimonials_title_ar;
+      if (rvTitleEn && sec.testimonials_title_en) rvTitleEn.textContent = sec.testimonials_title_en;
+      if (rvSubAr && sec.testimonials_sub_ar) rvSubAr.textContent = sec.testimonials_sub_ar;
+      if (rvSubEn && sec.testimonials_sub_en) rvSubEn.textContent = sec.testimonials_sub_en;
+
+      const maxMb = cfg.max_pdf_mb || 5;
+      const cvHint = document.getElementById('trCvLimitHint');
+      const letterHint = document.getElementById('trLetterLimitHint');
+      const limitLabel = isAr ? `PDF فقط • الحد الأقصى ${maxMb} MB` : `PDF only • Max ${maxMb} MB`;
+      if (cvHint) cvHint.textContent = limitLabel;
+      if (letterHint) letterHint.textContent = limitLabel;
+
+      const tracksEl = document.getElementById('trainingTracksList');
+      if (tracksEl) {
+        if (activeTypes.length === 0) {
+          tracksEl.innerHTML = `<span class="training-track-pill"><span class="training-track-dot"></span>${isAr ? 'برامج تدريبية متعددة' : 'Multiple Training Tracks'}</span>`;
+        } else {
+          tracksEl.innerHTML = activeTypes.map(t => `
+            <span class="training-track-pill">
+              <span class="training-track-dot"></span>
+              <span>${escapeTextHtml(isAr ? (t.name_ar || t.name_en) : (t.name_en || t.name_ar))}</span>
+            </span>
+          `).join('');
+        }
+      }
+
+      ['trType', 'rvTrainingType'].forEach(selectId => {
+        const sel = document.getElementById(selectId);
+        if (!sel) return;
+        const prevVal = sel.value;
+        const placeholder = `<option value="">${isAr ? '-- اختر نوع التدريب --' : '-- Select Training Type --'}</option>`;
+        sel.innerHTML = placeholder + activeTypes.map(t => {
+          const val = t.name_en || t.name_ar || t.id;
+          const label = getTypeDisplayName(t, isAr);
+          return `<option value="${escapeTextHtml(val)}" data-type-id="${escapeTextHtml(t.id || '')}">${escapeTextHtml(label)}</option>`;
+        }).join('');
+        if (prevVal && [...sel.options].some(o => o.value === prevVal)) {
+          sel.value = prevVal;
+        }
+      });
+
+      const grid = document.getElementById('testimonialsGrid');
+      if (grid) {
+        const items = getPublicApprovedTestimonials();
+        if (items.length === 0) {
+          grid.innerHTML = `
+            <div class="reviews-empty-state">
+              <div style="font-size:1.5rem; margin-bottom:8px;">⭐</div>
+              <span class="t-ar">لا توجد تقييمات معتمدة للعرض بعد — يمكنك مشاركتنا تجربتك عبر زر «أضف تقييمك» أعلاه.</span>
+              <span class="t-en">No published trainee reviews yet — share your experience using the "Add Your Review" button above.</span>
+            </div>
+          `;
+        } else {
+          grid.innerHTML = items.map(item => {
+            const name = String(item.full_name || 'Trainee').trim();
+            const initial = escapeTextHtml(name.charAt(0).toUpperCase() || 'T');
+            const rating = Math.max(1, Math.min(5, parseInt(item.rating, 10) || 5));
+            const starsHtml = Array.from({ length: 5 }, (_, idx) =>
+              `<span class="${idx < rating ? 'review-star-on' : 'review-star-off'}">★</span>`
+            ).join('');
+            return `
+              <article class="review-card">
+                <div class="review-card-top">
+                  <div class="review-avatar" aria-hidden="true">${initial}</div>
+                  <div class="review-author-meta">
+                    <div class="review-author-name">${escapeTextHtml(name)}</div>
+                    <span class="review-type-badge">${escapeTextHtml(item.training_type || '')}</span>
+                  </div>
+                </div>
+                <div class="review-stars" aria-label="${rating} out of 5 stars">${starsHtml}</div>
+                <p class="review-comment">“${escapeTextHtml(item.comment || '')}”</p>
+              </article>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    // ---- Modal Helpers ----
+    function openSiteModal(modalEl) {
+      if (!modalEl) return;
+      modalEl.classList.add('open');
+      modalEl.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeSiteModal(modalEl) {
+      if (!modalEl) return;
+      modalEl.classList.remove('open');
+      modalEl.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    // ---- Training Modal & Application Form ----
+    const trainingModal = document.getElementById('trainingModal');
+    const trainingForm = document.getElementById('trainingApplicationForm');
+    const trainingConfirmBox = document.getElementById('trainingConfirmBox');
+    const trainingFormError = document.getElementById('trainingFormError');
+    const trCvInput = document.getElementById('trCvFile');
+    const trLetterInput = document.getElementById('trLetterFile');
+
+    function showTrainingError(msg) {
+      if (!trainingFormError) return;
+      if (!msg) {
+        trainingFormError.textContent = '';
+        trainingFormError.classList.remove('show');
+      } else {
+        trainingFormError.textContent = msg;
+        trainingFormError.classList.add('show');
+      }
+    }
+
+    function resetTrainingFileLabels() {
+      const isAr = document.body.classList.contains('lang-ar');
+      const cvLbl = document.getElementById('trCvFileName');
+      const ltLbl = document.getElementById('trLetterFileName');
+      if (cvLbl) cvLbl.textContent = isAr ? 'اختر ملف السيرة الذاتية (PDF)' : 'Choose CV PDF file';
+      if (ltLbl) ltLbl.textContent = isAr ? 'اختر خطاب الجامعة (PDF)' : 'Choose University Letter PDF';
+    }
+
+    function validatePdfInput(inputEl, maxMb, isAr) {
+      const file = inputEl?.files?.[0];
+      if (!file) {
+        return { ok: false, error: isAr ? 'يرجى إرفاق ملف PDF المطلوب.' : 'Please attach the required PDF file.' };
+      }
+      const isPdfExt = file.name.toLowerCase().endsWith('.pdf');
+      const isPdfMime = !file.type || file.type === 'application/pdf';
+      if (!isPdfExt || !isPdfMime) {
+        return { ok: false, error: isAr ? `الملف "${file.name}" يجب أن يكون بصيغة PDF فقط.` : `"${file.name}" must be a PDF file.` };
+      }
+      if (file.size > maxMb * 1024 * 1024) {
+        return { ok: false, error: isAr ? `حجم الملف "${file.name}" يتجاوز الحد الأقصى (${maxMb} MB).` : `"${file.name}" exceeds max allowed size (${maxMb} MB).` };
+      }
+      return { ok: true, file };
+    }
+
+    function bindPdfInputLabel(inputEl, labelId) {
+      if (!inputEl) return;
+      inputEl.addEventListener('change', () => {
+        const isAr = document.body.classList.contains('lang-ar');
+        const maxMb = getSiteTrainingConfig().max_pdf_mb || 5;
+        const lbl = document.getElementById(labelId);
+        const check = validatePdfInput(inputEl, maxMb, isAr);
+        if (!check.ok) {
+          showTrainingError(check.error);
+          inputEl.value = '';
+          resetTrainingFileLabels();
+          return;
+        }
+        showTrainingError('');
+        if (lbl) lbl.textContent = `${check.file.name} (${formatFileBytes(check.file.size)})`;
+      });
+    }
+
+    bindPdfInputLabel(trCvInput, 'trCvFileName');
+    bindPdfInputLabel(trLetterInput, 'trLetterFileName');
+
+    const openTrainingBtn = document.getElementById('openTrainingModalBtn');
+    if (openTrainingBtn && trainingModal) {
+      openTrainingBtn.addEventListener('click', () => {
+        renderTrainingAndTestimonials();
+        showTrainingError('');
+        if (trainingForm) trainingForm.style.display = 'block';
+        if (trainingConfirmBox) trainingConfirmBox.classList.remove('show');
+        openSiteModal(trainingModal);
+      });
+    }
+
+    ['closeTrainingModalBtn', 'cancelTrainingModalBtn', 'trainingDoneBtn'].forEach(btnId => {
+      const btn = document.getElementById(btnId);
+      if (btn) btn.addEventListener('click', () => closeSiteModal(trainingModal));
+    });
+    if (trainingModal) {
+      trainingModal.addEventListener('click', (e) => {
+        if (e.target === trainingModal) closeSiteModal(trainingModal);
+      });
+    }
+
+    if (trainingForm) {
+      trainingForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const isAr = document.body.classList.contains('lang-ar');
+        const submitBtn = document.getElementById('trSubmitBtn');
+        const maxMb = getSiteTrainingConfig().max_pdf_mb || 5;
+
+        const fullName = document.getElementById('trFullName').value.trim();
+        const email = document.getElementById('trEmail').value.trim();
+        const phone = document.getElementById('trPhone').value.trim();
+        const university = document.getElementById('trUniversity').value.trim();
+        const major = document.getElementById('trMajor').value.trim();
+        const gpa = document.getElementById('trGpa').value.trim();
+        const typeSelect = document.getElementById('trType');
+        const trainingType = typeSelect.value.trim();
+        const trainingTypeId = typeSelect.selectedOptions?.[0]?.getAttribute('data-type-id') || '';
+        const startDate = document.getElementById('trStartDate').value.trim();
+        const duration = document.getElementById('trDuration').value.trim();
+        const notes = document.getElementById('trNotes').value.trim();
+
+        if (!fullName || !email || !phone || !university || !major || !gpa || !trainingType || !startDate || !duration) {
+          showTrainingError(isAr ? 'الرجاء تعبئة جميع الحقول المطلوبة.' : 'Please fill in all required fields.');
+          return;
+        }
+
+        const cvCheck = validatePdfInput(trCvInput, maxMb, isAr);
+        if (!cvCheck.ok) { showTrainingError(cvCheck.error); return; }
+        const letterCheck = validatePdfInput(trLetterInput, maxMb, isAr);
+        if (!letterCheck.ok) { showTrainingError(letterCheck.error); return; }
+
+        showTrainingError('');
+        const origHtml = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = isAr ? 'جاري رفع الطلب والمرفقات...' : 'Submitting application...';
+        }
+
+        try {
+          const fd = new FormData();
+          fd.append('full_name', fullName);
+          fd.append('email', email);
+          fd.append('phone', phone);
+          fd.append('university', university);
+          fd.append('major', major);
+          fd.append('gpa', gpa);
+          fd.append('training_type_id', trainingTypeId);
+          fd.append('training_type', trainingType);
+          fd.append('expected_start_date', startDate);
+          fd.append('training_duration', duration);
+          fd.append('notes', notes);
+          fd.append('cv', cvCheck.file);
+          fd.append('university_letter', letterCheck.file);
+
+          if (window.PrevenTechCloud && window.PrevenTechCloud.isApiReady && window.PrevenTechCloud.isApiReady()) {
+            await window.PrevenTechCloud.submitTrainingApplication(fd);
+          } else {
+            // Local preview mode fallback
+            const localApps = JSON.parse(localStorage.getItem('preventech_training_apps_local_v1') || '[]');
+            localApps.unshift({
+              id: makeLocalRecordId('TRN'),
+              full_name: fullName,
+              email,
+              phone,
+              university,
+              major,
+              gpa,
+              training_type_id: trainingTypeId,
+              training_type: trainingType,
+              expected_start_date: startDate,
+              training_duration: duration,
+              notes,
+              cv_filename: cvCheck.file.name,
+              cv_size: cvCheck.file.size,
+              letter_filename: letterCheck.file.name,
+              letter_size: letterCheck.file.size,
+              status: 'new',
+              created_at: new Date().toISOString()
+            });
+            localStorage.setItem('preventech_training_apps_local_v1', JSON.stringify(localApps));
+          }
+
+          trainingForm.reset();
+          resetTrainingFileLabels();
+          trainingForm.style.display = 'none';
+          if (trainingConfirmBox) trainingConfirmBox.classList.add('show');
+          showSiteToast(
+            isAr ? 'تم استلام طلب التدريب بنجاح ✅' : 'Training Application Received ✅',
+            isAr ? 'تم رفع طلبك ومرفقاتك بنجاح وسيتواصل معك الفريق قريباً.' : 'Your training application has been submitted.',
+            'success'
+          );
+        } catch (err) {
+          showTrainingError(err?.message || (isAr ? 'تعذر إرسال الطلب، حاول مرة أخرى.' : 'Failed to submit application. Please try again.'));
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origHtml;
+          }
+        }
+      });
+    }
+
+    // ---- Review Modal & Submission Form ----
+    const reviewModal = document.getElementById('reviewModal');
+    const reviewForm = document.getElementById('traineeReviewForm');
+    const reviewConfirmBox = document.getElementById('reviewConfirmBox');
+    const reviewFormError = document.getElementById('reviewFormError');
+    const starBtns = document.querySelectorAll('#rvStarPicker .pt-star-btn');
+    const starValLabel = document.getElementById('rvStarValueLabel');
+    let selectedReviewRating = 5;
+
+    function setReviewRating(val) {
+      selectedReviewRating = Math.max(1, Math.min(5, parseInt(val, 10) || 5));
+      starBtns.forEach(btn => {
+        const starNum = parseInt(btn.getAttribute('data-star'), 10);
+        btn.classList.toggle('active', starNum <= selectedReviewRating);
+      });
+      if (starValLabel) starValLabel.textContent = `${selectedReviewRating} / 5`;
+    }
+
+    starBtns.forEach(btn => {
+      btn.addEventListener('click', () => setReviewRating(btn.getAttribute('data-star')));
+    });
+
+    function showReviewError(msg) {
+      if (!reviewFormError) return;
+      if (!msg) {
+        reviewFormError.textContent = '';
+        reviewFormError.classList.remove('show');
+      } else {
+        reviewFormError.textContent = msg;
+        reviewFormError.classList.add('show');
+      }
+    }
+
+    const openReviewBtn = document.getElementById('openReviewModalBtn');
+    if (openReviewBtn && reviewModal) {
+      openReviewBtn.addEventListener('click', () => {
+        renderTrainingAndTestimonials();
+        showReviewError('');
+        setReviewRating(5);
+        if (reviewForm) reviewForm.style.display = 'block';
+        if (reviewConfirmBox) reviewConfirmBox.classList.remove('show');
+        openSiteModal(reviewModal);
+      });
+    }
+
+    ['closeReviewModalBtn', 'cancelReviewModalBtn', 'reviewDoneBtn'].forEach(btnId => {
+      const btn = document.getElementById(btnId);
+      if (btn) btn.addEventListener('click', () => closeSiteModal(reviewModal));
+    });
+    if (reviewModal) {
+      reviewModal.addEventListener('click', (e) => {
+        if (e.target === reviewModal) closeSiteModal(reviewModal);
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (trainingModal?.classList.contains('open')) closeSiteModal(trainingModal);
+        if (reviewModal?.classList.contains('open')) closeSiteModal(reviewModal);
+      }
+    });
+
+    if (reviewForm) {
+      reviewForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const isAr = document.body.classList.contains('lang-ar');
+        const submitBtn = document.getElementById('rvSubmitBtn');
+        const fullName = document.getElementById('rvFullName').value.trim();
+        const typeSelect = document.getElementById('rvTrainingType');
+        const trainingType = typeSelect.value.trim();
+        const trainingTypeId = typeSelect.selectedOptions?.[0]?.getAttribute('data-type-id') || '';
+        const comment = document.getElementById('rvComment').value.trim();
+
+        if (!fullName || !trainingType || !comment) {
+          showReviewError(isAr ? 'يرجى تعبئة الاسم ونوع التدريب والتعليق.' : 'Please complete your name, training type, and comment.');
+          return;
+        }
+
+        showReviewError('');
+        const origHtml = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = isAr ? 'جاري إرسال التقييم...' : 'Submitting review...';
+        }
+
+        try {
+          const payload = {
+            full_name: fullName,
+            training_type_id: trainingTypeId,
+            training_type: trainingType,
+            rating: selectedReviewRating,
+            comment
+          };
+
+          if (window.PrevenTechCloud && window.PrevenTechCloud.isApiReady && window.PrevenTechCloud.isApiReady()) {
+            await window.PrevenTechCloud.submitTestimonial(payload);
+          } else {
+            const localReviews = JSON.parse(localStorage.getItem('preventech_testimonials_admin_local_v1') || '[]');
+            localReviews.push({
+              id: makeLocalRecordId('REV'),
+              ...payload,
+              status: 'pending',
+              hidden: false,
+              sort_order: localReviews.length + 1,
+              source: 'website',
+              created_at: new Date().toISOString()
+            });
+            localStorage.setItem('preventech_testimonials_admin_local_v1', JSON.stringify(localReviews));
+          }
+
+          reviewForm.reset();
+          setReviewRating(5);
+          reviewForm.style.display = 'none';
+          if (reviewConfirmBox) reviewConfirmBox.classList.add('show');
+          showSiteToast(
+            isAr ? 'تم استلام تقييمك بنجاح ⭐' : 'Review Received ⭐',
+            isAr ? 'سيتم مراجعة تقييمك من الإدارة قبل نشره في الموقع.' : 'Your review is pending admin approval before appearing on the site.',
+            'success'
+          );
+        } catch (err) {
+          showReviewError(err?.message || (isAr ? 'تعذر إرسال التقييم، حاول مرة أخرى.' : 'Failed to submit review. Please try again.'));
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origHtml;
+          }
+        }
+      });
+    }
+
+    renderTrainingAndTestimonials();
+    window.addEventListener('storage', renderTrainingAndTestimonials);
+    window.addEventListener('preventech:trainingremote', renderTrainingAndTestimonials);

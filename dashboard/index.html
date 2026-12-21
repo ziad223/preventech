@@ -220,6 +220,21 @@
         <span class="t-ar">رسائل الموقع</span><span class="t-en">Inquiries & Leads</span>
       </div>
 
+      <div class="nav-item" data-tab="training">
+        <svg viewBox="0 0 24 24">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+          <path d="M6 12v5c3 3 9 3 12 0v-5" />
+        </svg>
+        <span class="t-ar">إدارة التدريب</span><span class="t-en">Training Management</span>
+      </div>
+
+      <div class="nav-item" data-tab="testimonials">
+        <svg viewBox="0 0 24 24">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
+        <span class="t-ar">آراء المتدربين</span><span class="t-en">Testimonials</span>
+      </div>
+
       <div class="menu-category t-ar">النظام والإعدادات</div>
       <div class="menu-category t-en">System & Settings</div>
 
@@ -721,6 +736,219 @@
                 <!-- Populated via JS dynamically -->
               </tbody>
             </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= VIEW 4B: TRAINING MANAGEMENT ================= -->
+      <div class="page-view" id="view-training">
+        <div class="view-header">
+          <div class="view-title-group">
+            <h1>
+              <span class="t-ar">إدارة التدريب وطلبات المتدربين 🎓</span>
+              <span class="t-en">Training Management &amp; Applications 🎓</span>
+            </h1>
+            <p>
+              <span class="t-ar">إدارة أنواع التدريب وإعدادات المرفقات، ومراجعة طلبات التدريب وتحميل ملفات الـ PDF بأمان</span>
+              <span class="t-en">Manage training tracks, PDF upload limits, and review trainee applications with secure PDF access</span>
+            </p>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <button type="button" class="btn-action" id="refreshTrainingBtn" style="padding:10px 18px; border-radius:12px;">
+              <span class="t-ar">تحديث الطلبات 🔄</span><span class="t-en">Refresh 🔄</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Training KPIs -->
+        <div class="stats-grid" style="margin-bottom:24px;">
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon">📋</div><span class="trend-badge trend-up"><span class="t-ar">مباشر 🟢</span><span class="t-en">Live</span></span></div>
+            <div class="stat-val" id="trStatTotal">0</div>
+            <div class="stat-label"><span class="t-ar">إجمالي طلبات التدريب</span><span class="t-en">Total Applications</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon">🆕</div><span class="trend-badge trend-up">New</span></div>
+            <div class="stat-val" id="trStatNew">0</div>
+            <div class="stat-label"><span class="t-ar">طلبات جديدة</span><span class="t-en">New Applications</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon">🔎</div><span class="trend-badge">Review</span></div>
+            <div class="stat-val" id="trStatReview">0</div>
+            <div class="stat-label"><span class="t-ar">قيد المراجعة</span><span class="t-en">Under Review</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon">✅</div><span class="trend-badge trend-up">Accepted</span></div>
+            <div class="stat-val" id="trStatAccepted">0</div>
+            <div class="stat-label"><span class="t-ar">طلبات مقبولة</span><span class="t-en">Accepted</span></div>
+          </div>
+        </div>
+
+        <!-- Training Types & Upload Settings Panel -->
+        <div class="panel" style="margin-bottom:24px;">
+          <div class="panel-head" style="flex-wrap:wrap; gap:12px;">
+            <h3>🧩 <span class="t-ar">إدارة أنواع التدريب وإعدادات القسم</span><span class="t-en">Training Types &amp; Section Settings</span></h3>
+            <button type="button" class="btn-primary" id="saveTrainingConfigBtn" style="padding:9px 20px;">
+              <span class="t-ar">حفظ إعدادات التدريب 💾</span><span class="t-en">Save Training Config 💾</span>
+            </button>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <!-- Add Training Type Form -->
+            <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:12px; align-items:end; background:var(--field-bg); padding:14px; border-radius:14px; border:1px solid var(--line);" class="pt-dash-grid-auto">
+              <div>
+                <label style="font-size:.8rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">اسم نوع التدريب (عربي)</span><span class="t-en">Training Type Name (Arabic)</span></label>
+                <input type="text" id="newTrainingTypeAr" placeholder="مثال: التدريب التعاوني" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); margin-top:4px;">
+              </div>
+              <div>
+                <label style="font-size:.8rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">اسم نوع التدريب (English)</span><span class="t-en">Training Type Name (English)</span></label>
+                <input type="text" id="newTrainingTypeEn" placeholder="e.g., Cooperative Training" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); margin-top:4px;">
+              </div>
+              <button type="button" id="addTrainingTypeBtn" class="btn-primary" style="padding:10px 18px;">
+                <span class="t-ar">+ إضافة نوع تدريب</span><span class="t-en">+ Add Training Type</span>
+              </button>
+            </div>
+
+            <!-- Training Types List -->
+            <div id="trainingTypesList" style="display:flex; flex-direction:column; gap:10px;">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Max PDF Size & Section Copy -->
+            <div style="border-top:1px solid var(--line); padding-top:16px; display:flex; flex-direction:column; gap:14px;">
+              <div class="grid-3-col" style="display:grid; grid-template-columns:1fr 1fr 220px; gap:14px;">
+                <div>
+                  <label style="font-size:.8rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">عنوان القسم (عربي)</span><span class="t-en">Section Title (Arabic)</span></label>
+                  <input type="text" id="trSectionTitleAr" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+                <div>
+                  <label style="font-size:.8rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">عنوان القسم (English)</span><span class="t-en">Section Title (English)</span></label>
+                  <input type="text" id="trSectionTitleEn" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+                <div>
+                  <label style="font-size:.8rem; font-weight:700; color:var(--purple-deep);"><span class="t-ar">أقصى حجم PDF (MB)</span><span class="t-en">Max PDF Size (MB)</span></label>
+                  <input type="number" id="trMaxPdfMb" min="1" max="25" value="5" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+              </div>
+              <div class="grid-2-col">
+                <div>
+                  <label style="font-size:.8rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">وصف فرص التدريب (عربي)</span><span class="t-en">Section Description (Arabic)</span></label>
+                  <textarea id="trSectionDescAr" rows="2" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;"></textarea>
+                </div>
+                <div>
+                  <label style="font-size:.8rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">وصف فرص التدريب (English)</span><span class="t-en">Section Description (English)</span></label>
+                  <textarea id="trSectionDescEn" rows="2" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Training Applications Table Panel -->
+        <div class="panel">
+          <div class="panel-head" style="flex-wrap:wrap; gap:12px;">
+            <h3>📥 <span class="t-ar">طلبات التدريب الواردة</span><span class="t-en">Training Applications</span></h3>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+              <input type="text" id="trFilterSearch" placeholder="بحث بالاسم، البريد، الجامعة..." style="padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); min-width:210px;">
+              <select id="trFilterType" style="padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink);">
+                <option value="">كل أنواع التدريب / All Types</option>
+              </select>
+              <select id="trFilterStatus" style="padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink);">
+                <option value="">كل الحالات / All Statuses</option>
+                <option value="new">New - طلب جديد</option>
+                <option value="under_review">Under Review - قيد المراجعة</option>
+                <option value="accepted">Accepted - مقبول</option>
+                <option value="rejected">Rejected - مرفوض</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th><span class="t-ar">المتقدم / الجامعة</span><span class="t-en">Applicant / University</span></th>
+                  <th><span class="t-ar">التواصل</span><span class="t-en">Contact</span></th>
+                  <th><span class="t-ar">نوع التدريب والمدة</span><span class="t-en">Training Type &amp; Duration</span></th>
+                  <th><span class="t-ar">المعدل والبداية</span><span class="t-en">GPA &amp; Start Date</span></th>
+                  <th><span class="t-ar">المرفقات</span><span class="t-en">Attachments</span></th>
+                  <th><span class="t-ar">الحالة والتاريخ</span><span class="t-en">Status &amp; Date</span></th>
+                  <th><span class="t-ar">الإجراء</span><span class="t-en">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="trainingApplicationsTableBody">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= VIEW 4C: TESTIMONIALS MANAGEMENT ================= -->
+      <div class="page-view" id="view-testimonials">
+        <div class="view-header">
+          <div class="view-title-group">
+            <h1>
+              <span class="t-ar">إدارة آراء وتجارب المتدربين ⭐</span>
+              <span class="t-en">Trainee Testimonials Management ⭐</span>
+            </h1>
+            <p>
+              <span class="t-ar">مراجعة التقييمات الواردة من الموقع، اعتمادها للنشر، إخفاؤها، تعديلها، وترتيب ظهورها في الصفحة الرئيسية</span>
+              <span class="t-en">Review trainee submissions, approve &amp; publish to homepage, hide, edit, add manually, and reorder</span>
+            </p>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-action" id="refreshTestimonialsBtn" style="padding:10px 16px; border-radius:12px;">
+              <span class="t-ar">تحديث 🔄</span><span class="t-en">Refresh 🔄</span>
+            </button>
+            <button type="button" class="btn-primary" id="openAddTestimonialModalBtn" style="padding:10px 20px;">
+              <span class="t-ar">+ إضافة تقييم يدوياً ⭐</span><span class="t-en">+ Add Testimonial ⭐</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Testimonials KPIs -->
+        <div class="stats-grid" style="margin-bottom:24px;">
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon">⏳</div><span class="trend-badge">Pending</span></div>
+            <div class="stat-val" id="rvStatPending">0</div>
+            <div class="stat-label"><span class="t-ar">بانتظار المراجعة</span><span class="t-en">Pending Review</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon">🌟</div><span class="trend-badge trend-up">Live</span></div>
+            <div class="stat-val" id="rvStatPublished">0</div>
+            <div class="stat-label"><span class="t-ar">منشور على الموقع</span><span class="t-en">Published on Site</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon">🙈</div><span class="trend-badge">Hidden</span></div>
+            <div class="stat-val" id="rvStatHidden">0</div>
+            <div class="stat-label"><span class="t-ar">مخفي مؤقتاً</span><span class="t-en">Hidden</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon">🚫</div><span class="trend-badge trend-alert">Rejected</span></div>
+            <div class="stat-val" id="rvStatRejected">0</div>
+            <div class="stat-label"><span class="t-ar">مرفوض</span><span class="t-en">Rejected</span></div>
+          </div>
+        </div>
+
+        <!-- Testimonials Table & Filters -->
+        <div class="panel">
+          <div class="panel-head" style="flex-wrap:wrap; gap:12px;">
+            <h3>💬 <span class="t-ar">قائمة تقييمات المتدربين</span><span class="t-en">All Testimonials</span></h3>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+              <input type="text" id="rvFilterSearch" placeholder="بحث بالاسم أو التعليق..." style="padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); min-width:210px;">
+              <select id="rvFilterStatus" style="padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink);">
+                <option value="">كل التقييمات / All</option>
+                <option value="pending">Pending - بانتظار الموافقة</option>
+                <option value="published">Approved &amp; Visible - منشور بالموقع</option>
+                <option value="hidden">Hidden - مخفي</option>
+                <option value="rejected">Rejected - مرفوض</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="testimonialsAdminList" style="display:flex; flex-direction:column; gap:14px;">
+            <!-- Rendered dynamically -->
           </div>
         </div>
       </div>
@@ -1835,6 +2063,141 @@
           <span class="t-ar">إغلاق ✖</span><span class="t-en">Close ✖</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: TRAINING APPLICATION FULL DETAILS ===== -->
+  <div class="modal-overlay" id="trainingAppDetailsModal" style="z-index:999999;">
+    <div class="modal-card" style="max-width:720px; padding:28px; max-height:92vh; overflow-y:auto;">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:42px; height:42px; border-radius:14px; background:var(--grad-soft); border:1px solid var(--purple); color:var(--purple-deep); font-size:1.3rem; display:flex; align-items:center; justify-content:center;">🎓</div>
+          <div>
+            <h3 id="trModalApplicantName" style="font-size:1.2rem; font-weight:800; margin:0;">تفاصيل طلب التدريب</h3>
+            <span id="trModalAppMeta" style="font-size:.78rem; color:var(--ink-soft);">PrevenTech Training Portal</span>
+          </div>
+        </div>
+        <div class="close-modal" id="closeTrainingAppModalBtn">✕</div>
+      </div>
+
+      <div id="trModalDetailsBody" style="display:flex; flex-direction:column; gap:14px; margin-top:18px;">
+        <!-- Filled dynamically -->
+      </div>
+
+      <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:12px;">
+        <div class="grid-2-col">
+          <div>
+            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">تحديث حالة الطلب</span><span class="t-en">Update Status</span></label>
+            <select id="trModalStatusSelect" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+              <option value="new">New — طلب جديد</option>
+              <option value="under_review">Under Review — قيد المراجعة</option>
+              <option value="accepted">Accepted — مقبول</option>
+              <option value="rejected">Rejected — مرفوض</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">ملاحظات الإدارة (داخلي)</span><span class="t-en">Admin Notes (Internal)</span></label>
+            <input type="text" id="trModalAdminNotes" placeholder="ملاحظات داخلية..." style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:6px;">
+          <button type="button" class="btn-action" id="trModalDeleteBtn" style="background:rgba(255,82,82,0.12); color:var(--danger); border-color:rgba(255,82,82,0.3); padding:10px 18px;">
+            <span class="t-ar">حذف الطلب 🗑️</span><span class="t-en">Delete 🗑️</span>
+          </button>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn-action" id="trModalCancelBtn" style="padding:10px 18px; border-radius:12px;">
+              <span class="t-ar">إغلاق</span><span class="t-en">Close</span>
+            </button>
+            <button type="button" class="btn-primary" id="trModalSaveStatusBtn" style="padding:10px 22px;">
+              <span class="t-ar">حفظ الحالة 💾</span><span class="t-en">Save Status 💾</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: EDIT TRAINING TYPE ===== -->
+  <div class="modal-overlay" id="editTrainingTypeModal" style="z-index:999999;">
+    <div class="modal-card" style="max-width:480px; padding:26px;">
+      <div class="modal-head">
+        <h3 style="margin:0; font-size:1.15rem; font-weight:800;"><span class="t-ar">تعديل نوع التدريب ✏️</span><span class="t-en">Edit Training Type ✏️</span></h3>
+        <div class="close-modal" id="closeEditTrainingTypeBtn">✕</div>
+      </div>
+      <form id="editTrainingTypeForm" onsubmit="return false;" style="display:flex; flex-direction:column; gap:14px; margin-top:16px;">
+        <div>
+          <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">الاسم بالعربي</span><span class="t-en">Arabic Name</span></label>
+          <input type="text" id="editTypeNameAr" required style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+        </div>
+        <div>
+          <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">الاسم بالإنجليزي</span><span class="t-en">English Name</span></label>
+          <input type="text" id="editTypeNameEn" required style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:6px;">
+          <button type="button" class="btn-action" id="cancelEditTypeBtn" style="padding:9px 18px; border-radius:10px;"><span class="t-ar">إلغاء</span><span class="t-en">Cancel</span></button>
+          <button type="submit" class="btn-primary" style="padding:9px 22px;"><span class="t-ar">حفظ التعديل</span><span class="t-en">Save</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: ADD / EDIT TESTIMONIAL ===== -->
+  <div class="modal-overlay" id="testimonialFormModal" style="z-index:999999;">
+    <div class="modal-card" style="max-width:560px; padding:26px; max-height:90vh; overflow-y:auto;">
+      <div class="modal-head">
+        <div>
+          <h3 id="testimonialModalTitle" style="margin:0; font-size:1.18rem; font-weight:800;"><span class="t-ar">إضافة / تعديل تقييم متدرب ⭐</span><span class="t-en">Add / Edit Testimonial ⭐</span></h3>
+        </div>
+        <div class="close-modal" id="closeTestimonialModalBtn">✕</div>
+      </div>
+      <form id="adminTestimonialForm" onsubmit="return false;" style="display:flex; flex-direction:column; gap:14px; margin-top:16px;">
+        <div>
+          <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">اسم المتدرب الكامل *</span><span class="t-en">Full Name *</span></label>
+          <input type="text" id="admRvName" required style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+        </div>
+        <div class="grid-2-col">
+          <div>
+            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">نوع التدريب *</span><span class="t-en">Training Type *</span></label>
+            <select id="admRvType" required style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;"></select>
+          </div>
+          <div>
+            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">عدد النجوم (1 - 5) *</span><span class="t-en">Star Rating *</span></label>
+            <select id="admRvRating" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+              <option value="5">★★★★★ (5 / 5)</option>
+              <option value="4">★★★★☆ (4 / 5)</option>
+              <option value="3">★★★☆☆ (3 / 5)</option>
+              <option value="2">★★☆☆☆ (2 / 5)</option>
+              <option value="1">★☆☆☆☆ (1 / 5)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2-col">
+          <div>
+            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">الحالة</span><span class="t-en">Status</span></label>
+            <select id="admRvStatus" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+              <option value="approved">Approved — معتمد</option>
+              <option value="pending">Pending — قيد المراجعة</option>
+              <option value="rejected">Rejected — مرفوض</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">الظهور في الصفحة الرئيسية</span><span class="t-en">Homepage Visibility</span></label>
+            <select id="admRvHidden" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+              <option value="0">Visible — ظاهر بالموقع</option>
+              <option value="1">Hidden — مخفي مؤقتاً</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">التعليق / الرأي *</span><span class="t-en">Comment *</span></label>
+          <textarea id="admRvComment" rows="4" required style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;"></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:6px;">
+          <button type="button" class="btn-action" id="cancelAdminTestimonialBtn" style="padding:9px 18px; border-radius:10px;"><span class="t-ar">إلغاء</span><span class="t-en">Cancel</span></button>
+          <button type="submit" class="btn-primary" style="padding:9px 22px;"><span class="t-ar">حفظ التقييم 💾</span><span class="t-en">Save Testimonial 💾</span></button>
+        </div>
+      </form>
     </div>
   </div>
 

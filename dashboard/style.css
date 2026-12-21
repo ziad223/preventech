@@ -1941,6 +1941,122 @@
         .btn-trash-icon {
             width: 100%;
         }
+
+        .pt-dash-grid-auto {
+            grid-template-columns: 1fr !important;
+        }
+    }
+
+    /* ===== TRAINING & TESTIMONIALS ADMIN CONTROLS ===== */
+    .pt-type-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: var(--field-bg);
+        border: 1px solid var(--line);
+    }
+
+    .pt-type-row.inactive {
+        opacity: 0.6;
+    }
+
+    .pt-type-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 180px;
+    }
+
+    .pt-type-info b {
+        font-size: .92rem;
+        color: var(--ink);
+    }
+
+    .pt-type-info span {
+        font-size: .78rem;
+        color: var(--ink-soft);
+    }
+
+    .pt-type-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .pt-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: .75rem;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .pt-badge-new {
+        background: rgba(151, 80, 255, 0.14);
+        color: var(--purple-deep);
+    }
+
+    .pt-badge-review {
+        background: rgba(251, 191, 36, 0.16);
+        color: #d97706;
+    }
+
+    html[data-theme="dark"] .pt-badge-review {
+        color: #FBBF24;
+    }
+
+    .pt-badge-accepted {
+        background: rgba(46, 189, 133, 0.15);
+        color: var(--success);
+    }
+
+    .pt-badge-rejected {
+        background: rgba(255, 82, 82, 0.15);
+        color: var(--danger);
+    }
+
+    .pt-badge-hidden {
+        background: rgba(148, 163, 184, 0.16);
+        color: var(--ink-soft);
+    }
+
+    .pt-testimonial-admin-card {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 18px 20px;
+        border-radius: 18px;
+        background: var(--field-bg);
+        border: 1px solid var(--line);
+    }
+
+    .pt-testimonial-admin-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .pt-testimonial-admin-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .pt-star-gold {
+        color: #FBBF24;
+        letter-spacing: 1px;
+        font-size: 1rem;
     }
 
     @media print {
