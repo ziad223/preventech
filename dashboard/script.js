@@ -2805,6 +2805,76 @@
       a.remove();
     }
 
+    function dataUrlToBlob(dataUrl) {
+      try {
+        const parts = String(dataUrl).split(',');
+        if (parts.length !== 2) return null;
+        const bin = atob(parts[1]);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return new Blob([arr], { type: 'application/pdf' });
+      } catch {
+        return null;
+      }
+    }
+
+    function buildLocalPreviewSummaryPdfBlob(app, docType) {
+      const toAsciiPdf = (val) => String(val ?? '-')
+        .replace(/[^\x20-\x7E]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/([()\\])/g, '\\$1') || '-';
+
+      const docLabel = docType === 'letter' ? 'University Training Letter' : 'Curriculum Vitae (CV)';
+      const lines = [
+        `PrevenTech Training Portal - ${docLabel}`,
+        `------------------------------------------------------------`,
+        `Application ID : ${toAsciiPdf(app?.id)}`,
+        `Applicant Name : ${toAsciiPdf(app?.full_name)}`,
+        `Email Address  : ${toAsciiPdf(app?.email)}`,
+        `Phone Number   : ${toAsciiPdf(app?.phone)}`,
+        `University     : ${toAsciiPdf(app?.university)}`,
+        `Major          : ${toAsciiPdf(app?.major)}`,
+        `GPA            : ${toAsciiPdf(app?.gpa)}`,
+        `Program Track  : ${toAsciiPdf(app?.training_type)}`,
+        `Start Date     : ${toAsciiPdf(app?.expected_start_date)}`,
+        `Duration       : ${toAsciiPdf(app?.training_duration)}`,
+        `Original File  : ${toAsciiPdf(docType === 'letter' ? app?.letter_filename : app?.cv_filename)}`,
+        `------------------------------------------------------------`,
+        `Local Preview Notice: This earlier test record had no binary`,
+        `PDF cached before the update. Submit a new application to test`,
+        `opening and downloading the exact uploaded PDF file.`
+      ];
+
+      let stream = 'BT\n/F1 12 Tf\n50 760 Td\n18 TL\n';
+      lines.forEach((ln, idx) => {
+        stream += (idx === 0 ? `(${ln}) Tj\n` : `T* (${ln}) Tj\n`);
+      });
+      stream += 'ET\n';
+
+      const objects = [
+        '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+        '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+        '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n',
+        `4 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}endstream\nendobj\n`,
+        '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>\nendobj\n'
+      ];
+
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      for (const obj of objects) {
+        offsets.push(pdf.length);
+        pdf += obj;
+      }
+      const xrefOffset = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i < offsets.length; i++) {
+        pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+      }
+      pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+      return new Blob([pdf], { type: 'application/pdf' });
+    }
+
     window.openTrainingAppPdf = async function (appId, docType, download = false) {
       const app = getDashTrainingApps().find(x => x.id === appId);
       const preferredName = (docType === 'letter' ? app?.letter_filename : app?.cv_filename) || `${appId}_${docType}.pdf`;
@@ -2813,10 +2883,11 @@
         if (dashApiReady()) {
           blob = await window.PrevenTechDashboardCloud.fetchTrainingPdfBlob(appId, docType);
         } else {
-          blob = await getLocalPdfBlob(appId, docType);
+          const dataUrl = docType === 'letter' ? app?.letter_data_url : app?.cv_data_url;
+          if (dataUrl) blob = dataUrlToBlob(dataUrl);
+          if (!blob) blob = await getLocalPdfBlob(appId, docType);
           if (!blob) {
-            showToast('ملف غير مرفق محلياً', 'هذا الطلب التجريبي قديم بدون ملف PDF محفوظ محلياً — أرسل طلباً جديداً من النموذج لتجربة الفتح والتحميل.', 'warning');
-            return;
+            blob = buildLocalPreviewSummaryPdfBlob(app, docType);
           }
         }
         const pdfBlob = blob.type === 'application/pdf' ? blob : new Blob([blob], { type: 'application/pdf' });

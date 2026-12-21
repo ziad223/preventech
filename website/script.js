@@ -1034,6 +1034,19 @@
       });
     }
 
+    function fileToDataUrl(file) {
+      return new Promise((resolve) => {
+        try {
+          const r = new FileReader();
+          r.onload = () => resolve(typeof r.result === 'string' ? r.result : '');
+          r.onerror = () => resolve('');
+          r.readAsDataURL(file);
+        } catch {
+          resolve('');
+        }
+      });
+    }
+
     if (trainingForm) {
       trainingForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -1092,12 +1105,14 @@
           } else {
             // Local preview mode fallback (also persist PDF blobs in IndexedDB so Dashboard can open/download them)
             const localAppId = makeLocalRecordId('TRN');
-            await Promise.all([
+            const [cvUrl, letterUrl] = await Promise.all([
+              cvCheck.file.size <= 1500000 ? fileToDataUrl(cvCheck.file) : Promise.resolve(''),
+              letterCheck.file.size <= 1500000 ? fileToDataUrl(letterCheck.file) : Promise.resolve(''),
               saveLocalPdfBlob(localAppId, 'cv', cvCheck.file),
               saveLocalPdfBlob(localAppId, 'letter', letterCheck.file)
             ]);
             const localApps = JSON.parse(localStorage.getItem('preventech_training_apps_local_v1') || '[]');
-            localApps.unshift({
+            const baseRecord = {
               id: localAppId,
               full_name: fullName,
               email,
@@ -1116,8 +1131,18 @@
               letter_size: letterCheck.file.size,
               status: 'new',
               created_at: new Date().toISOString()
+            };
+            localApps.unshift({
+              ...baseRecord,
+              cv_data_url: cvUrl || '',
+              letter_data_url: letterUrl || ''
             });
-            localStorage.setItem('preventech_training_apps_local_v1', JSON.stringify(localApps));
+            try {
+              localStorage.setItem('preventech_training_apps_local_v1', JSON.stringify(localApps));
+            } catch {
+              localApps[0] = baseRecord;
+              localStorage.setItem('preventech_training_apps_local_v1', JSON.stringify(localApps));
+            }
           }
 
           trainingForm.reset();
