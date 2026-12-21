@@ -1000,6 +1000,31 @@
       });
     }
 
+    function saveLocalPdfBlob(appId, docType, file) {
+      return new Promise((resolve) => {
+        if (!window.indexedDB || !file) { resolve(); return; }
+        try {
+          const req = window.indexedDB.open('PrevenTechLocalPdfs', 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('files')) {
+              db.createObjectStore('files');
+            }
+          };
+          req.onsuccess = (e) => {
+            const db = e.target.result;
+            const tx = db.transaction('files', 'readwrite');
+            tx.objectStore('files').put(file, `${appId}_${docType}`);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          };
+          req.onerror = () => resolve();
+        } catch {
+          resolve();
+        }
+      });
+    }
+
     if (trainingForm) {
       trainingForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -1056,10 +1081,15 @@
           if (window.PrevenTechCloud && window.PrevenTechCloud.isApiReady && window.PrevenTechCloud.isApiReady()) {
             await window.PrevenTechCloud.submitTrainingApplication(fd);
           } else {
-            // Local preview mode fallback
+            // Local preview mode fallback (also persist PDF blobs in IndexedDB so Dashboard can open/download them)
+            const localAppId = makeLocalRecordId('TRN');
+            await Promise.all([
+              saveLocalPdfBlob(localAppId, 'cv', cvCheck.file),
+              saveLocalPdfBlob(localAppId, 'letter', letterCheck.file)
+            ]);
             const localApps = JSON.parse(localStorage.getItem('preventech_training_apps_local_v1') || '[]');
             localApps.unshift({
-              id: makeLocalRecordId('TRN'),
+              id: localAppId,
               full_name: fullName,
               email,
               phone,

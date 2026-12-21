@@ -846,14 +846,14 @@
 
         <!-- Training Applications Table Panel -->
         <div class="panel">
-          <div class="panel-head" style="flex-wrap:wrap; gap:12px;">
+          <div class="panel-head pt-apps-panel-head" style="flex-wrap:wrap; gap:14px;">
             <h3>📥 <span class="t-ar">طلبات التدريب الواردة</span><span class="t-en">Training Applications</span></h3>
-            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-              <input type="text" id="trFilterSearch" placeholder="بحث بالاسم، البريد، الجامعة..." style="padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); min-width:210px;">
-              <select id="trFilterType" style="padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink);">
+            <div class="pt-apps-filters">
+              <input type="text" id="trFilterSearch" placeholder="بحث بالاسم، البريد، الجامعة..." class="pt-filter-input">
+              <select id="trFilterType" class="pt-filter-select">
                 <option value="">كل أنواع التدريب / All Types</option>
               </select>
-              <select id="trFilterStatus" style="padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink);">
+              <select id="trFilterStatus" class="pt-filter-select">
                 <option value="">كل الحالات / All Statuses</option>
                 <option value="new">New - طلب جديد</option>
                 <option value="under_review">Under Review - قيد المراجعة</option>
@@ -864,16 +864,15 @@
           </div>
 
           <div class="table-responsive">
-            <table>
+            <table class="data-table pt-training-table">
               <thead>
                 <tr>
-                  <th><span class="t-ar">المتقدم / الجامعة</span><span class="t-en">Applicant / University</span></th>
-                  <th><span class="t-ar">التواصل</span><span class="t-en">Contact</span></th>
-                  <th><span class="t-ar">نوع التدريب والمدة</span><span class="t-en">Training Type &amp; Duration</span></th>
-                  <th><span class="t-ar">المعدل والبداية</span><span class="t-en">GPA &amp; Start Date</span></th>
-                  <th><span class="t-ar">المرفقات</span><span class="t-en">Attachments</span></th>
+                  <th><span class="t-ar">المتقدم والأكاديمية</span><span class="t-en">Applicant &amp; Academic</span></th>
+                  <th><span class="t-ar">بيانات التواصل</span><span class="t-en">Contact</span></th>
+                  <th><span class="t-ar">البرنامج والمدة</span><span class="t-en">Program &amp; Start</span></th>
+                  <th><span class="t-ar">المرفقات (PDF)</span><span class="t-en">Attachments (PDF)</span></th>
                   <th><span class="t-ar">الحالة والتاريخ</span><span class="t-en">Status &amp; Date</span></th>
-                  <th><span class="t-ar">الإجراء</span><span class="t-en">Actions</span></th>
+                  <th><span class="t-ar">الإجراءات</span><span class="t-en">Actions</span></th>
                 </tr>
               </thead>
               <tbody id="trainingApplicationsTableBody">

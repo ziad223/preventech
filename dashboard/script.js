@@ -2654,43 +2654,61 @@
       const tbody = document.getElementById('trainingApplicationsTableBody');
       if (!tbody) return;
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--ink-soft);">لا توجد طلبات تدريب مطابقة حتى الآن</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:34px;color:var(--ink-soft);">لا توجد طلبات تدريب مطابقة حتى الآن</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map(a => `
         <tr>
           <td>
-            <b>${escapeHtmlAttr(a.full_name)}</b><br>
-            <span style="font-size:.76rem; color:var(--ink-soft);">${escapeHtmlAttr(a.university)} • ${escapeHtmlAttr(a.major)}</span><br>
-            <span style="font-size:.72rem; color:var(--purple-deep);">${escapeHtmlAttr(a.id)}</span>
-          </td>
-          <td>
-            ${escapeHtmlAttr(a.email)}<br>
-            <span style="font-size:.76rem; color:var(--ink-soft);">${escapeHtmlAttr(a.phone)}</span>
-          </td>
-          <td>
-            <span style="color:var(--purple-deep); font-weight:700;">${escapeHtmlAttr(a.training_type)}</span><br>
-            <span style="font-size:.76rem; color:var(--ink-soft);">${escapeHtmlAttr(a.training_duration)}</span>
-          </td>
-          <td>
-            <b>${escapeHtmlAttr(a.gpa)}</b><br>
-            <span style="font-size:.76rem; color:var(--ink-soft);">📅 ${escapeHtmlAttr(a.expected_start_date)}</span>
-          </td>
-          <td>
-            <div style="display:flex; flex-direction:column; gap:5px;">
-              <button type="button" class="btn-action" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'cv', false)" style="padding:4px 10px; font-size:.74rem;">📄 CV PDF</button>
-              <button type="button" class="btn-action" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'letter', false)" style="padding:4px 10px; font-size:.74rem;">🏛️ Letter PDF</button>
+            <div class="pt-app-cell-stack">
+              <span class="pt-app-name">${escapeHtmlAttr(a.full_name)}</span>
+              <span class="pt-app-sub">${escapeHtmlAttr(a.university)} • ${escapeHtmlAttr(a.major)}</span>
+              <span class="pt-app-sub">GPA: <b style="color:var(--ink);">${escapeHtmlAttr(a.gpa)}</b></span>
+              <span class="pt-app-id">${escapeHtmlAttr(a.id)}</span>
             </div>
           </td>
           <td>
-            ${formatTrainingStatusBadge(a.status || 'new')}<br>
-            <span style="font-size:.73rem; color:var(--ink-soft); display:inline-block; margin-top:4px;">${formatIsoDateShort(a.created_at)}</span>
+            <div class="pt-app-cell-stack">
+              <span style="font-size:.86rem; font-weight:700; color:var(--ink); direction:ltr; unicode-bidi:embed;">${escapeHtmlAttr(a.email)}</span>
+              <span class="pt-app-sub" style="direction:ltr; unicode-bidi:embed;">📞 ${escapeHtmlAttr(a.phone)}</span>
+            </div>
           </td>
           <td>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn-action" onclick="openTrainingAppDetails('${escapeHtmlAttr(a.id)}')" style="background:var(--grad-soft); color:var(--purple-deep); border-color:var(--purple); padding:6px 12px;">معاينة 👁️</button>
-              <button type="button" class="btn-action" onclick="deleteTrainingApplicationItem('${escapeHtmlAttr(a.id)}')" style="background:rgba(255,82,82,0.12); color:var(--danger); border-color:rgba(255,82,82,0.3); padding:6px 10px;">حذف 🗑️</button>
+            <div class="pt-app-cell-stack">
+              <span class="pt-badge pt-badge-new" style="width:fit-content;">${escapeHtmlAttr(a.training_type)}</span>
+              <span class="pt-app-sub">⏱️ ${escapeHtmlAttr(a.training_duration)}</span>
+              <span class="pt-app-sub">📅 ${escapeHtmlAttr(a.expected_start_date)}</span>
+            </div>
+          </td>
+          <td>
+            <div class="pt-pdf-pill-group">
+              <div class="pt-pdf-row">
+                <span class="pt-pdf-row-label">📄 السيرة (CV)</span>
+                <div class="pt-pdf-row-btns">
+                  <button type="button" class="pt-pdf-btn" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'cv', false)" title="فتح في تبويب جديد">فتح 👁️</button>
+                  <button type="button" class="pt-pdf-btn" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'cv', true)" title="تحميل PDF">تحميل 📥</button>
+                </div>
+              </div>
+              <div class="pt-pdf-row">
+                <span class="pt-pdf-row-label">🏛️ خطاب الجامعة</span>
+                <div class="pt-pdf-row-btns">
+                  <button type="button" class="pt-pdf-btn" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'letter', false)" title="فتح في تبويب جديد">فتح 👁️</button>
+                  <button type="button" class="pt-pdf-btn" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'letter', true)" title="تحميل PDF">تحميل 📥</button>
+                </div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="pt-app-cell-stack">
+              ${formatTrainingStatusBadge(a.status || 'new')}
+              <span class="pt-app-sub">${formatIsoDateShort(a.created_at)}</span>
+            </div>
+          </td>
+          <td>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button type="button" class="btn-action" onclick="openTrainingAppDetails('${escapeHtmlAttr(a.id)}')" style="background:var(--grad-soft); color:var(--purple-deep); border-color:var(--purple); padding:7px 14px; font-weight:700;">معاينة 👁️</button>
+              <button type="button" class="btn-action" onclick="deleteTrainingApplicationItem('${escapeHtmlAttr(a.id)}')" style="background:rgba(255,82,82,0.12); color:var(--danger); border-color:rgba(255,82,82,0.3); padding:7px 12px;">حذف 🗑️</button>
             </div>
           </td>
         </tr>
@@ -2713,18 +2731,49 @@
       });
     }
 
+    function getLocalPdfBlob(appId, docType) {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) { resolve(null); return; }
+        try {
+          const req = window.indexedDB.open('PrevenTechLocalPdfs', 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('files')) db.createObjectStore('files');
+          };
+          req.onsuccess = (e) => {
+            const db = e.target.result;
+            const tx = db.transaction('files', 'readonly');
+            const getReq = tx.objectStore('files').get(`${appId}_${docType}`);
+            getReq.onsuccess = () => resolve(getReq.result || null);
+            getReq.onerror = () => resolve(null);
+          };
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
     window.openTrainingAppPdf = async function (appId, docType, download = false) {
-      if (!dashApiReady()) {
-        showToast('معاينة محلية', 'فتح وتحميل ملفات الـ PDF الحقيقية متاح على الموقع المباشر المرتبط بالخادم.', 'info');
-        return;
-      }
+      const app = getDashTrainingApps().find(x => x.id === appId);
+      const preferredName = (docType === 'letter' ? app?.letter_filename : app?.cv_filename) || `${appId}_${docType}.pdf`;
       try {
-        const blob = await window.PrevenTechDashboardCloud.fetchTrainingPdfBlob(appId, docType);
-        const blobUrl = URL.createObjectURL(blob);
+        let blob = null;
+        if (dashApiReady()) {
+          blob = await window.PrevenTechDashboardCloud.fetchTrainingPdfBlob(appId, docType);
+        } else {
+          blob = await getLocalPdfBlob(appId, docType);
+          if (!blob) {
+            showToast('ملف غير متوفر محلياً', 'هذا الطلب التجريبي أُرسل قبل حفظ ملفات PDF محلياً — جرّب إرسال طلب جديد أو اختبر على الموقع المباشر.', 'warning');
+            return;
+          }
+        }
+        const pdfBlob = blob.type === 'application/pdf' ? blob : new Blob([blob], { type: 'application/pdf' });
+        const blobUrl = URL.createObjectURL(pdfBlob);
         if (download) {
           const a = document.createElement('a');
           a.href = blobUrl;
-          a.download = `${appId}_${docType}.pdf`;
+          a.download = preferredName;
           document.body.appendChild(a);
           a.click();
           a.remove();
