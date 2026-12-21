@@ -224,12 +224,18 @@
       let adminState = "online";
 
       try {
+        const key = await getAdminKey(interactive);
+        if (!key) {
+          const err = new Error("Admin API Key is required");
+          err.code = "AUTH_REQUIRED";
+          throw err;
+        }
         const [bookingsRes, leadsRes, trCfgRes, trAppsRes, revRes] = await Promise.all([
-          request("/api/admin/bookings?limit=500", {}, true, interactive),
-          request("/api/admin/leads?limit=500", {}, true, interactive),
-          request("/api/admin/training-config", {}, true, false).catch(() => null),
-          request("/api/admin/training-applications", {}, true, false).catch(() => null),
-          request("/api/admin/testimonials", {}, true, false).catch(() => null)
+          request("/api/admin/bookings?limit=500", {}, true, false),
+          request("/api/admin/leads?limit=500", {}, true, false),
+          request("/api/admin/training-config", {}, true, false).catch((e) => { console.error("[Training Config Sync]", e); return null; }),
+          request("/api/admin/training-applications", {}, true, false).catch((e) => { console.error("[Training Apps Sync]", e); return null; }),
+          request("/api/admin/testimonials", {}, true, false).catch((e) => { console.error("[Testimonials Sync]", e); return null; })
         ]);
         bookings = Array.isArray(bookingsRes.data) ? bookingsRes.data : [];
         leads = Array.isArray(leadsRes.data) ? leadsRes.data : [];
