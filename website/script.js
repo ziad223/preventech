@@ -1000,9 +1000,15 @@
       });
     }
 
-    function saveLocalPdfBlob(appId, docType, file) {
+    async function saveLocalPdfBlob(appId, docType, file) {
+      if (!window.indexedDB || !file) return;
+      let bytes = null;
+      try {
+        bytes = await file.arrayBuffer();
+      } catch {
+        return;
+      }
       return new Promise((resolve) => {
-        if (!window.indexedDB || !file) { resolve(); return; }
         try {
           const req = window.indexedDB.open('PrevenTechLocalPdfs', 1);
           req.onupgradeneeded = (e) => {
@@ -1014,7 +1020,10 @@
           req.onsuccess = (e) => {
             const db = e.target.result;
             const tx = db.transaction('files', 'readwrite');
-            tx.objectStore('files').put(file, `${appId}_${docType}`);
+            tx.objectStore('files').put(
+              { bytes, name: file.name || `${docType}.pdf`, type: 'application/pdf' },
+              `${appId}_${docType}`
+            );
             tx.oncomplete = () => resolve();
             tx.onerror = () => resolve();
           };

@@ -2484,13 +2484,14 @@
           </div>
           <div class="pt-type-actions">
             <button type="button" class="btn-action" onclick="toggleTrainingTypeActive(${idx})" style="padding:6px 12px; font-size:.78rem;">
-              ${t.active === false ? 'تفعيل ✅' : 'إيقاف مؤقت ⏸️'}
+              <i class="fa-solid ${t.active === false ? 'fa-check' : 'fa-pause'}"></i>
+              ${t.active === false ? 'تفعيل' : 'إيقاف مؤقت'}
             </button>
             <button type="button" class="btn-action" onclick="openEditTrainingTypeModal(${idx})" style="padding:6px 12px; font-size:.78rem; color:var(--purple-deep); border-color:var(--purple);">
-              تعديل ✏️
+              <i class="fa-regular fa-pen-to-square"></i> تعديل
             </button>
             <button type="button" class="btn-action" onclick="deleteTrainingType(${idx})" style="padding:6px 12px; font-size:.78rem; background:rgba(255,82,82,0.12); color:var(--danger); border-color:rgba(255,82,82,0.3);">
-              حذف 🗑️
+              <i class="fa-regular fa-trash-can"></i> حذف
             </button>
           </div>
         </div>
@@ -2654,7 +2655,7 @@
       const tbody = document.getElementById('trainingApplicationsTableBody');
       if (!tbody) return;
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:34px;color:var(--ink-soft);">لا توجد طلبات تدريب مطابقة حتى الآن</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:34px;color:var(--ink-soft);">لا توجد طلبات تدريب مطابقة حتى الآن</td></tr>`;
         return;
       }
 
@@ -2663,38 +2664,43 @@
           <td>
             <div class="pt-app-cell-stack">
               <span class="pt-app-name">${escapeHtmlAttr(a.full_name)}</span>
-              <span class="pt-app-sub">${escapeHtmlAttr(a.university)} • ${escapeHtmlAttr(a.major)}</span>
-              <span class="pt-app-sub">GPA: <b style="color:var(--ink);">${escapeHtmlAttr(a.gpa)}</b></span>
+              <span class="pt-app-sub">${escapeHtmlAttr(a.university)}</span>
               <span class="pt-app-id">${escapeHtmlAttr(a.id)}</span>
             </div>
           </td>
           <td>
             <div class="pt-app-cell-stack">
-              <span style="font-size:.86rem; font-weight:700; color:var(--ink); direction:ltr; unicode-bidi:embed;">${escapeHtmlAttr(a.email)}</span>
-              <span class="pt-app-sub" style="direction:ltr; unicode-bidi:embed;">📞 ${escapeHtmlAttr(a.phone)}</span>
+              <span style="font-size:.86rem; font-weight:700; color:var(--ink);">${escapeHtmlAttr(a.major)}</span>
+              <span class="pt-app-sub">GPA: <b style="color:var(--ink);">${escapeHtmlAttr(a.gpa)}</b></span>
+            </div>
+          </td>
+          <td>
+            <div class="pt-app-cell-stack">
+              <span style="font-size:.86rem; font-weight:700; color:var(--ink); direction:ltr; unicode-bidi:embed;"><i class="fa-regular fa-envelope" style="color:var(--purple); margin-inline-end:6px;"></i>${escapeHtmlAttr(a.email)}</span>
+              <span class="pt-app-sub" style="direction:ltr; unicode-bidi:embed;"><i class="fa-solid fa-phone" style="color:var(--mint); margin-inline-end:6px;"></i>${escapeHtmlAttr(a.phone)}</span>
             </div>
           </td>
           <td>
             <div class="pt-app-cell-stack">
               <span class="pt-badge pt-badge-new" style="width:fit-content;">${escapeHtmlAttr(a.training_type)}</span>
-              <span class="pt-app-sub">⏱️ ${escapeHtmlAttr(a.training_duration)}</span>
-              <span class="pt-app-sub">📅 ${escapeHtmlAttr(a.expected_start_date)}</span>
+              <span class="pt-app-sub"><i class="fa-regular fa-clock" style="margin-inline-end:5px;"></i>${escapeHtmlAttr(a.training_duration)}</span>
+              <span class="pt-app-sub"><i class="fa-regular fa-calendar" style="margin-inline-end:5px;"></i>${escapeHtmlAttr(a.expected_start_date)}</span>
             </div>
           </td>
           <td>
             <div class="pt-pdf-pill-group">
               <div class="pt-pdf-row">
-                <span class="pt-pdf-row-label">📄 السيرة (CV)</span>
+                <span class="pt-pdf-row-label"><i class="fa-regular fa-file-pdf" style="color:var(--purple); margin-inline-end:5px;"></i>السيرة (CV)</span>
                 <div class="pt-pdf-row-btns">
-                  <button type="button" class="pt-pdf-btn" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'cv', false)" title="فتح في تبويب جديد">فتح 👁️</button>
-                  <button type="button" class="pt-pdf-btn" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'cv', true)" title="تحميل PDF">تحميل 📥</button>
+                  <button type="button" class="pt-pdf-btn" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'cv', false)" title="فتح"><i class="fa-regular fa-eye"></i> فتح</button>
+                  <button type="button" class="pt-pdf-btn" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'cv', true)" title="تحميل"><i class="fa-solid fa-download"></i> تحميل</button>
                 </div>
               </div>
               <div class="pt-pdf-row">
-                <span class="pt-pdf-row-label">🏛️ خطاب الجامعة</span>
+                <span class="pt-pdf-row-label"><i class="fa-solid fa-building-columns" style="color:var(--mint); margin-inline-end:5px;"></i>خطاب الجامعة</span>
                 <div class="pt-pdf-row-btns">
-                  <button type="button" class="pt-pdf-btn" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'letter', false)" title="فتح في تبويب جديد">فتح 👁️</button>
-                  <button type="button" class="pt-pdf-btn" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'letter', true)" title="تحميل PDF">تحميل 📥</button>
+                  <button type="button" class="pt-pdf-btn" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'letter', false)" title="فتح"><i class="fa-regular fa-eye"></i> فتح</button>
+                  <button type="button" class="pt-pdf-btn" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'letter', true)" title="تحميل"><i class="fa-solid fa-download"></i> تحميل</button>
                 </div>
               </div>
             </div>
@@ -2707,8 +2713,8 @@
           </td>
           <td>
             <div style="display:flex; gap:8px; align-items:center;">
-              <button type="button" class="btn-action" onclick="openTrainingAppDetails('${escapeHtmlAttr(a.id)}')" style="background:var(--grad-soft); color:var(--purple-deep); border-color:var(--purple); padding:7px 14px; font-weight:700;">معاينة 👁️</button>
-              <button type="button" class="btn-action" onclick="deleteTrainingApplicationItem('${escapeHtmlAttr(a.id)}')" style="background:rgba(255,82,82,0.12); color:var(--danger); border-color:rgba(255,82,82,0.3); padding:7px 12px;">حذف 🗑️</button>
+              <button type="button" class="btn-action" onclick="openTrainingAppDetails('${escapeHtmlAttr(a.id)}')" style="background:var(--grad-soft); color:var(--purple-deep); border-color:var(--purple); padding:7px 14px; font-weight:700;"><i class="fa-regular fa-eye"></i> معاينة</button>
+              <button type="button" class="btn-action" onclick="deleteTrainingApplicationItem('${escapeHtmlAttr(a.id)}')" style="background:rgba(255,82,82,0.12); color:var(--danger); border-color:rgba(255,82,82,0.3); padding:7px 12px;"><i class="fa-regular fa-trash-can"></i> حذف</button>
             </div>
           </td>
         </tr>
@@ -2744,7 +2750,19 @@
             const db = e.target.result;
             const tx = db.transaction('files', 'readonly');
             const getReq = tx.objectStore('files').get(`${appId}_${docType}`);
-            getReq.onsuccess = () => resolve(getReq.result || null);
+            getReq.onsuccess = () => {
+              const res = getReq.result;
+              if (!res) { resolve(null); return; }
+              if (res instanceof Blob) {
+                resolve(res);
+                return;
+              }
+              if (res && res.bytes) {
+                resolve(new Blob([res.bytes], { type: res.type || 'application/pdf' }));
+                return;
+              }
+              resolve(null);
+            };
             getReq.onerror = () => resolve(null);
           };
           req.onerror = () => resolve(null);
@@ -2752,6 +2770,39 @@
           resolve(null);
         }
       });
+    }
+
+    const pdfPreviewModal = document.getElementById('pdfPreviewModal');
+    const pdfPreviewFrame = document.getElementById('pdfPreviewFrame');
+    let activePdfBlobUrl = null;
+
+    function closePdfPreviewModal() {
+      if (!pdfPreviewModal) return;
+      pdfPreviewModal.classList.remove('open');
+      pdfPreviewModal.style.display = 'none';
+      if (pdfPreviewFrame) pdfPreviewFrame.src = 'about:blank';
+      if (activePdfBlobUrl) {
+        const toRevoke = activePdfBlobUrl;
+        activePdfBlobUrl = null;
+        setTimeout(() => URL.revokeObjectURL(toRevoke), 1000);
+      }
+    }
+
+    const closePdfBtn = document.getElementById('closePdfPreviewBtn');
+    if (closePdfBtn) closePdfBtn.addEventListener('click', closePdfPreviewModal);
+    if (pdfPreviewModal) {
+      pdfPreviewModal.addEventListener('click', (e) => {
+        if (e.target === pdfPreviewModal) closePdfPreviewModal();
+      });
+    }
+
+    function triggerBlobDownload(blobUrl, fileName) {
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     }
 
     window.openTrainingAppPdf = async function (appId, docType, download = false) {
@@ -2764,23 +2815,33 @@
         } else {
           blob = await getLocalPdfBlob(appId, docType);
           if (!blob) {
-            showToast('ملف غير متوفر محلياً', 'هذا الطلب التجريبي أُرسل قبل حفظ ملفات PDF محلياً — جرّب إرسال طلب جديد أو اختبر على الموقع المباشر.', 'warning');
+            showToast('ملف غير مرفق محلياً', 'هذا الطلب التجريبي قديم بدون ملف PDF محفوظ محلياً — أرسل طلباً جديداً من النموذج لتجربة الفتح والتحميل.', 'warning');
             return;
           }
         }
         const pdfBlob = blob.type === 'application/pdf' ? blob : new Blob([blob], { type: 'application/pdf' });
         const blobUrl = URL.createObjectURL(pdfBlob);
+
         if (download) {
-          const a = document.createElement('a');
-          a.href = blobUrl;
-          a.download = preferredName;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
+          triggerBlobDownload(blobUrl, preferredName);
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 30_000);
+          return;
+        }
+
+        if (pdfPreviewModal && pdfPreviewFrame) {
+          if (activePdfBlobUrl) URL.revokeObjectURL(activePdfBlobUrl);
+          activePdfBlobUrl = blobUrl;
+          document.getElementById('pdfPreviewTitle').textContent = `${app?.full_name || appId} — ${preferredName}`;
+          const newTabBtn = document.getElementById('pdfPreviewNewTabBtn');
+          if (newTabBtn) newTabBtn.href = blobUrl;
+          const dlBtn = document.getElementById('pdfPreviewDownloadBtn');
+          if (dlBtn) dlBtn.onclick = () => triggerBlobDownload(blobUrl, preferredName);
+          pdfPreviewFrame.src = blobUrl;
+          pdfPreviewModal.classList.add('open');
+          pdfPreviewModal.style.display = 'flex';
         } else {
           window.open(blobUrl, '_blank', 'noopener');
         }
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
       } catch (err) {
         showToast('تعذر فتح الملف', err?.message || 'حدث خطأ أثناء تحميل ملف PDF.', 'danger');
       }
@@ -2802,34 +2863,34 @@
 
       document.getElementById('trModalDetailsBody').innerHTML = `
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; background:var(--field-bg); padding:16px; border-radius:16px; border:1px solid var(--line); font-size:.88rem;">
-          <div><b>📧 البريد:</b> ${escapeHtmlAttr(a.email)}</div>
-          <div><b>📞 الجوال:</b> ${escapeHtmlAttr(a.phone)}</div>
-          <div><b>🏛️ الجامعة:</b> ${escapeHtmlAttr(a.university)}</div>
-          <div><b>📚 التخصص:</b> ${escapeHtmlAttr(a.major)}</div>
-          <div><b>🎯 المعدل التراكمي:</b> ${escapeHtmlAttr(a.gpa)}</div>
-          <div><b>🧩 نوع التدريب:</b> ${escapeHtmlAttr(a.training_type)}</div>
-          <div><b>📅 تاريخ البداية:</b> ${escapeHtmlAttr(a.expected_start_date)}</div>
-          <div><b>⏱️ المدة:</b> ${escapeHtmlAttr(a.training_duration)}</div>
+          <div><b>البريد:</b> <span style="direction:ltr; unicode-bidi:embed;">${escapeHtmlAttr(a.email)}</span></div>
+          <div><b>الجوال:</b> <span style="direction:ltr; unicode-bidi:embed;">${escapeHtmlAttr(a.phone)}</span></div>
+          <div><b>الجامعة:</b> ${escapeHtmlAttr(a.university)}</div>
+          <div><b>التخصص:</b> ${escapeHtmlAttr(a.major)}</div>
+          <div><b>المعدل التراكمي:</b> ${escapeHtmlAttr(a.gpa)}</div>
+          <div><b>نوع التدريب:</b> ${escapeHtmlAttr(a.training_type)}</div>
+          <div><b>تاريخ البداية:</b> ${escapeHtmlAttr(a.expected_start_date)}</div>
+          <div><b>المدة:</b> ${escapeHtmlAttr(a.training_duration)}</div>
         </div>
         <div style="background:var(--field-bg); padding:14px 16px; border-radius:14px; border:1px solid var(--line);">
-          <b style="font-size:.84rem;">📝 ملاحظات المتقدم:</b>
+          <b style="font-size:.84rem;">ملاحظات المتقدم:</b>
           <p style="margin:6px 0 0; font-size:.88rem; color:var(--ink-soft); white-space:pre-wrap;">${escapeHtmlAttr(a.notes || 'لا توجد ملاحظات إضافية')}</p>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;" class="pt-dash-grid-auto">
           <div style="background:var(--field-bg); padding:14px; border-radius:14px; border:1px solid var(--line);">
-            <div style="font-size:.82rem; font-weight:800; margin-bottom:8px;">📄 السيرة الذاتية (CV)</div>
+            <div style="font-size:.82rem; font-weight:800; margin-bottom:8px;"><i class="fa-regular fa-file-pdf" style="color:var(--purple); margin-inline-end:6px;"></i>السيرة الذاتية (CV)</div>
             <div style="font-size:.76rem; color:var(--ink-soft); margin-bottom:10px; word-break:break-all;">${escapeHtmlAttr(a.cv_filename || 'cv.pdf')}</div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn-action" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'cv', false)" style="padding:6px 12px; font-size:.78rem;">فتح PDF 👁️</button>
-              <button type="button" class="btn-action" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'cv', true)" style="padding:6px 12px; font-size:.78rem;">تحميل 📥</button>
+              <button type="button" class="btn-action" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'cv', false)" style="padding:6px 12px; font-size:.78rem;"><i class="fa-regular fa-eye"></i> فتح PDF</button>
+              <button type="button" class="btn-action" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'cv', true)" style="padding:6px 12px; font-size:.78rem;"><i class="fa-solid fa-download"></i> تحميل</button>
             </div>
           </div>
           <div style="background:var(--field-bg); padding:14px; border-radius:14px; border:1px solid var(--line);">
-            <div style="font-size:.82rem; font-weight:800; margin-bottom:8px;">🏛️ خطاب التدريب من الجامعة</div>
+            <div style="font-size:.82rem; font-weight:800; margin-bottom:8px;"><i class="fa-solid fa-building-columns" style="color:var(--mint); margin-inline-end:6px;"></i>خطاب التدريب من الجامعة</div>
             <div style="font-size:.76rem; color:var(--ink-soft); margin-bottom:10px; word-break:break-all;">${escapeHtmlAttr(a.letter_filename || 'letter.pdf')}</div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn-action" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'letter', false)" style="padding:6px 12px; font-size:.78rem;">فتح PDF 👁️</button>
-              <button type="button" class="btn-action" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'letter', true)" style="padding:6px 12px; font-size:.78rem;">تحميل 📥</button>
+              <button type="button" class="btn-action" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'letter', false)" style="padding:6px 12px; font-size:.78rem;"><i class="fa-regular fa-eye"></i> فتح PDF</button>
+              <button type="button" class="btn-action" onclick="openTrainingAppPdf('${escapeHtmlAttr(a.id)}', 'letter', true)" style="padding:6px 12px; font-size:.78rem;"><i class="fa-solid fa-download"></i> تحميل</button>
             </div>
           </div>
         </div>
@@ -2906,15 +2967,15 @@
     // ---- Testimonials Management ----
     function formatTestimonialStatusBadge(t) {
       if (t.status === 'approved' && t.hidden) {
-        return `<span class="pt-badge pt-badge-hidden">🙈 مخفي مؤقتاً • Hidden</span>`;
+        return `<span class="pt-badge pt-badge-hidden"><i class="fa-regular fa-eye-slash"></i> مخفي مؤقتاً • Hidden</span>`;
       }
       if (t.status === 'approved') {
-        return `<span class="pt-badge pt-badge-accepted">🌟 منشور بالموقع • Published</span>`;
+        return `<span class="pt-badge pt-badge-accepted"><i class="fa-solid fa-globe"></i> منشور بالموقع • Published</span>`;
       }
       if (t.status === 'rejected') {
-        return `<span class="pt-badge pt-badge-rejected">🚫 مرفوض • Rejected</span>`;
+        return `<span class="pt-badge pt-badge-rejected"><i class="fa-solid fa-ban"></i> مرفوض • Rejected</span>`;
       }
-      return `<span class="pt-badge pt-badge-review">⏳ بانتظار المراجعة • Pending</span>`;
+      return `<span class="pt-badge pt-badge-review"><i class="fa-regular fa-hourglass-half"></i> بانتظار المراجعة • Pending</span>`;
     }
 
     function renderDashTestimonials() {
@@ -2967,19 +3028,19 @@
                 <span class="pt-star-gold">${starsHtml}</span>
                 ${formatTestimonialStatusBadge(t)}
               </div>
-              <span style="font-size:.76rem; color:var(--ink-soft);">🕒 ${formatIsoDateShort(t.created_at)}</span>
+              <span style="font-size:.76rem; color:var(--ink-soft);"><i class="fa-regular fa-clock" style="margin-inline-end:5px;"></i>${formatIsoDateShort(t.created_at)}</span>
             </div>
 
             <p style="margin:0; font-size:.9rem; color:var(--ink-soft); line-height:1.65;">“${escapeHtmlAttr(t.comment)}”</p>
 
             <div class="pt-testimonial-admin-actions">
-              ${(!isApproved || isHidden) ? `<button type="button" class="btn-action" onclick="approveAndPublishTestimonial('${escapeHtmlAttr(t.id)}')" style="background:rgba(46,189,133,0.14); color:var(--success); border-color:rgba(46,189,133,0.35); padding:6px 12px; font-weight:700;">اعتماد ونشر ✅</button>` : ''}
-              ${isApproved ? `<button type="button" class="btn-action" onclick="toggleHideTestimonial('${escapeHtmlAttr(t.id)}', ${isHidden ? 'false' : 'true'})" style="padding:6px 12px;">${isHidden ? 'إظهار بالموقع 👁️' : 'إخفاء مؤقت 🙈'}</button>` : ''}
-              ${t.status !== 'rejected' ? `<button type="button" class="btn-action" onclick="rejectTestimonial('${escapeHtmlAttr(t.id)}')" style="color:var(--danger); border-color:rgba(255,82,82,0.3); padding:6px 12px;">رفض ✖</button>` : ''}
-              <button type="button" class="btn-action" onclick="openEditTestimonialModal('${escapeHtmlAttr(t.id)}')" style="color:var(--purple-deep); border-color:var(--purple); padding:6px 12px;">تعديل ✏️</button>
-              <button type="button" class="btn-action" onclick="moveTestimonialOrder('${escapeHtmlAttr(t.id)}', -1)" title="تحريك لأعلى" style="padding:6px 10px;">▲</button>
-              <button type="button" class="btn-action" onclick="moveTestimonialOrder('${escapeHtmlAttr(t.id)}', 1)" title="تحريك لأسفل" style="padding:6px 10px;">▼</button>
-              <button type="button" class="btn-action" onclick="deleteTestimonialItem('${escapeHtmlAttr(t.id)}')" style="background:rgba(255,82,82,0.12); color:var(--danger); border-color:rgba(255,82,82,0.3); padding:6px 12px;">حذف 🗑️</button>
+              ${(!isApproved || isHidden) ? `<button type="button" class="btn-action" onclick="approveAndPublishTestimonial('${escapeHtmlAttr(t.id)}')" style="background:rgba(46,189,133,0.14); color:var(--success); border-color:rgba(46,189,133,0.35); padding:6px 12px; font-weight:700;"><i class="fa-solid fa-check"></i> اعتماد ونشر</button>` : ''}
+              ${isApproved ? `<button type="button" class="btn-action" onclick="toggleHideTestimonial('${escapeHtmlAttr(t.id)}', ${isHidden ? 'false' : 'true'})" style="padding:6px 12px;"><i class="fa-regular ${isHidden ? 'fa-eye' : 'fa-eye-slash'}"></i> ${isHidden ? 'إظهار بالموقع' : 'إخفاء مؤقت'}</button>` : ''}
+              ${t.status !== 'rejected' ? `<button type="button" class="btn-action" onclick="rejectTestimonial('${escapeHtmlAttr(t.id)}')" style="color:var(--danger); border-color:rgba(255,82,82,0.3); padding:6px 12px;"><i class="fa-solid fa-xmark"></i> رفض</button>` : ''}
+              <button type="button" class="btn-action" onclick="openEditTestimonialModal('${escapeHtmlAttr(t.id)}')" style="color:var(--purple-deep); border-color:var(--purple); padding:6px 12px;"><i class="fa-regular fa-pen-to-square"></i> تعديل</button>
+              <button type="button" class="btn-action" onclick="moveTestimonialOrder('${escapeHtmlAttr(t.id)}', -1)" title="تحريك لأعلى" style="padding:6px 10px;"><i class="fa-solid fa-chevron-up"></i></button>
+              <button type="button" class="btn-action" onclick="moveTestimonialOrder('${escapeHtmlAttr(t.id)}', 1)" title="تحريك لأسفل" style="padding:6px 10px;"><i class="fa-solid fa-chevron-down"></i></button>
+              <button type="button" class="btn-action" onclick="deleteTestimonialItem('${escapeHtmlAttr(t.id)}')" style="background:rgba(255,82,82,0.12); color:var(--danger); border-color:rgba(255,82,82,0.3); padding:6px 12px;"><i class="fa-regular fa-trash-can"></i> حذف</button>
             </div>
           </div>
         `;
