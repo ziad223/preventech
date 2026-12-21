@@ -2362,6 +2362,7 @@
     const TRAINING_APPS_KEY = 'preventech_training_apps_admin_v1';
     const TRAINING_APPS_LOCAL_KEY = 'preventech_training_apps_local_v1';
     const TESTIMONIALS_ADMIN_KEY = 'preventech_testimonials_admin_v1';
+    const TESTIMONIALS_LOCAL_KEY = 'preventech_testimonials_admin_local_v1';
     const TESTIMONIALS_PUBLIC_KEY = 'preventech_testimonials_public_v1';
 
     function dashApiReady() {
@@ -2386,12 +2387,16 @@
     }
 
     function getDashTrainingApps() {
-      const key = dashApiReady() ? TRAINING_APPS_KEY : (localStorage.getItem(TRAINING_APPS_KEY) ? TRAINING_APPS_KEY : TRAINING_APPS_LOCAL_KEY);
+      const key = dashApiReady() ? TRAINING_APPS_KEY : TRAINING_APPS_LOCAL_KEY;
       return getStoredArray(key);
     }
 
+    function getDashTestimonialsKey() {
+      return dashApiReady() ? TESTIMONIALS_ADMIN_KEY : TESTIMONIALS_LOCAL_KEY;
+    }
+
     function getDashTestimonials() {
-      return getStoredArray(TESTIMONIALS_ADMIN_KEY);
+      return getStoredArray(getDashTestimonialsKey());
     }
 
     function syncLocalPublicTestimonialsMirror(list) {
@@ -3145,7 +3150,7 @@
         }
       } else {
         const list = getDashTestimonials().map(t => t.id === id ? { ...t, ...patch } : t);
-        localStorage.setItem(TESTIMONIALS_ADMIN_KEY, JSON.stringify(list));
+        localStorage.setItem(getDashTestimonialsKey(), JSON.stringify(list));
         syncLocalPublicTestimonialsMirror(list);
         renderDashTestimonials();
         showToast(toastTitle, toastMsg, 'success');
@@ -3153,16 +3158,16 @@
     }
 
     window.approveAndPublishTestimonial = (id) =>
-      patchDashTestimonial(id, { status: 'approved', hidden: false }, 'تم النشر بنجاح 🌟', 'أصبح التقييم ظاهراً الآن في الصفحة الرئيسية.');
+      patchDashTestimonial(id, { status: 'approved', hidden: false }, 'تم النشر بنجاح', 'أصبح التقييم ظاهراً الآن في الصفحة الرئيسية.');
 
     window.rejectTestimonial = (id) =>
-      patchDashTestimonial(id, { status: 'rejected' }, 'تم الرفض 🚫', 'تم رفض التقييم ولن يظهر في الصفحة الرئيسية.');
+      patchDashTestimonial(id, { status: 'rejected' }, 'تم الرفض', 'تم رفض التقييم ولن يظهر في الصفحة الرئيسية.');
 
     window.toggleHideTestimonial = (id, shouldHide) =>
       patchDashTestimonial(
         id,
         { hidden: !!shouldHide },
-        shouldHide ? 'تم الإخفاء 🙈' : 'تم الإظهار 👁️',
+        shouldHide ? 'تم الإخفاء' : 'تم الإظهار',
         shouldHide ? 'تم إخفاء التقييم من الصفحة الرئيسية بدون حذفه.' : 'أصبح التقييم ظاهراً في الصفحة الرئيسية مجدداً.'
       );
 
@@ -3178,12 +3183,12 @@
         try {
           await window.PrevenTechDashboardCloud.reorderTestimonials(items.map(t => t.id));
           renderDashTestimonials();
-          showToast('تم تغيير الترتيب ✅', 'تم حفظ ترتيب عرض التقييمات.', 'info');
+          showToast('تم تغيير الترتيب', 'تم حفظ ترتيب عرض التقييمات.', 'info');
         } catch (err) {
           showToast('خطأ', err?.message || 'تعذر حفظ الترتيب.', 'danger');
         }
       } else {
-        localStorage.setItem(TESTIMONIALS_ADMIN_KEY, JSON.stringify(items));
+        localStorage.setItem(getDashTestimonialsKey(), JSON.stringify(items));
         syncLocalPublicTestimonialsMirror(items);
         renderDashTestimonials();
       }
@@ -3198,16 +3203,16 @@
             try {
               await window.PrevenTechDashboardCloud.deleteTestimonial(id);
               renderDashTestimonials();
-              showToast('تم الحذف 🗑️', 'تم حذف التقييم بنجاح.', 'success');
+              showToast('تم الحذف', 'تم حذف التقييم بنجاح.', 'success');
             } catch (err) {
               showToast('خطأ', err?.message || 'تعذر حذف التقييم.', 'danger');
             }
           } else {
             const list = getDashTestimonials().filter(t => t.id !== id);
-            localStorage.setItem(TESTIMONIALS_ADMIN_KEY, JSON.stringify(list));
+            localStorage.setItem(getDashTestimonialsKey(), JSON.stringify(list));
             syncLocalPublicTestimonialsMirror(list);
             renderDashTestimonials();
-            showToast('تم الحذف 🗑️', 'تم حذف التقييم محلياً.', 'success');
+            showToast('تم الحذف', 'تم حذف التقييم محلياً.', 'success');
           }
         }
       );
@@ -3303,11 +3308,11 @@
               created_at: new Date().toISOString()
             });
           }
-          localStorage.setItem(TESTIMONIALS_ADMIN_KEY, JSON.stringify(list));
+          localStorage.setItem(getDashTestimonialsKey(), JSON.stringify(list));
           syncLocalPublicTestimonialsMirror(list);
           closeAdminTestimonialModal();
           renderDashTestimonials();
-          showToast('تم الحفظ ⭐', 'تم حفظ التقييم محلياً.', 'success');
+          showToast('تم الحفظ', 'تم حفظ التقييم محلياً.', 'success');
         }
       });
     }
@@ -3316,6 +3321,11 @@
     renderDashTrainingApps();
     renderDashTestimonials();
     window.addEventListener('preventech:trainingremote', () => {
+      renderDashTrainingConfig();
+      renderDashTrainingApps();
+      renderDashTestimonials();
+    });
+    window.addEventListener('storage', () => {
       renderDashTrainingConfig();
       renderDashTrainingApps();
       renderDashTestimonials();
