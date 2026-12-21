@@ -2370,6 +2370,14 @@
     }
 
     function getDashTrainingConfig() {
+      if (dashApiReady() && window.__ptLiveTraining?.config && Array.isArray(window.__ptLiveTraining.config.types)) {
+        const parsed = window.__ptLiveTraining.config;
+        return {
+          max_pdf_mb: Math.max(1, Math.min(25, parseInt(parsed.max_pdf_mb, 10) || 5)),
+          section: Object.assign({}, DEFAULT_DASH_TRAINING_CFG.section, parsed.section || {}),
+          types: parsed.types
+        };
+      }
       try {
         const raw = localStorage.getItem(TRAINING_CFG_KEY);
         if (raw) {
@@ -2387,6 +2395,9 @@
     }
 
     function getDashTrainingApps() {
+      if (dashApiReady() && window.__ptLiveTraining?.loaded && Array.isArray(window.__ptLiveTraining.apps)) {
+        return window.__ptLiveTraining.apps;
+      }
       const key = dashApiReady() ? TRAINING_APPS_KEY : TRAINING_APPS_LOCAL_KEY;
       return getStoredArray(key);
     }
@@ -2396,6 +2407,9 @@
     }
 
     function getDashTestimonials() {
+      if (dashApiReady() && window.__ptLiveTraining?.loaded && Array.isArray(window.__ptLiveTraining.testimonials)) {
+        return window.__ptLiveTraining.testimonials;
+      }
       return getStoredArray(getDashTestimonialsKey());
     }
 

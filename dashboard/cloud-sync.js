@@ -264,31 +264,46 @@
         availability: structuredClone(availability)
       };
 
+      if (adminState === "online") {
+        window.__ptLiveTraining = {
+          loaded: true,
+          config: trainingConfig,
+          apps: trainingApps,
+          testimonials: testimonials
+        };
+      }
+
       suppressLocalChange = true;
       try {
-        localStorage.setItem("preventech_bookings", JSON.stringify(bookings));
-        localStorage.setItem("preventech_leads", JSON.stringify(leads));
+        try { localStorage.setItem("preventech_bookings", JSON.stringify(bookings)); } catch {}
+        try { localStorage.setItem("preventech_leads", JSON.stringify(leads)); } catch {}
 
-        if (cms === null) {
-          localStorage.removeItem("preventech_cms_data");
-        } else {
-          localStorage.setItem("preventech_cms_data", JSON.stringify(cms));
-        }
+        try {
+          if (cms === null) {
+            localStorage.removeItem("preventech_cms_data");
+          } else {
+            localStorage.setItem("preventech_cms_data", JSON.stringify(cms));
+          }
+        } catch {}
 
-        if (availability) {
-          localStorage.setItem(
-            "preventech_booking_availability",
-            JSON.stringify(availability)
-          );
-        }
+        try {
+          if (availability) {
+            localStorage.setItem(
+              "preventech_booking_availability",
+              JSON.stringify(availability)
+            );
+          }
+        } catch {}
 
-        if (trainingConfig) {
-          localStorage.setItem("preventech_training_config_v1", JSON.stringify(trainingConfig));
-        }
-        if (adminState === "online") {
-          localStorage.setItem("preventech_training_apps_admin_v1", JSON.stringify(trainingApps));
-          localStorage.setItem("preventech_testimonials_admin_v1", JSON.stringify(testimonials));
-        }
+        try {
+          if (trainingConfig) {
+            localStorage.setItem("preventech_training_config_v1", JSON.stringify(trainingConfig));
+          }
+          if (adminState === "online") {
+            localStorage.setItem("preventech_training_apps_admin_v1", JSON.stringify(trainingApps));
+            localStorage.setItem("preventech_testimonials_admin_v1", JSON.stringify(testimonials));
+          }
+        } catch {}
 
         // الداشبورد الحالية تستخدم Event storage لإعادة الرسم.
         window.dispatchEvent(new Event("storage"));
