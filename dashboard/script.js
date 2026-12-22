@@ -2349,7 +2349,12 @@
         title_ar: 'فرص التدريب',
         title_en: 'Training Opportunities',
         desc_ar: 'انضم إلى برامج التدريب والتطوير المهني في PrevenTech واكتسب خبرة عملية في تطوير تقنيات الرعاية الصحية الذكية والذكاء الاصطناعي الطبي.',
-        desc_en: 'Join PrevenTech’s professional training programs and gain hands-on experience building AI-driven Healthcare Technology & Digital Health innovations.'
+        desc_en: 'Join PrevenTech’s professional training programs and gain hands-on experience building AI-driven Healthcare Technology & Digital Health innovations.',
+        banner_image: '',
+        banner_title_ar: 'بيئة ابتكار صحي متكاملة',
+        banner_title_en: 'HealthTech Innovation Hub',
+        banner_desc_ar: 'إشراف مباشر • مشاريع تقنية وطبية حقيقية • شهادات وتطوير مهني',
+        banner_desc_en: 'Direct Mentorship • Real AI HealthTech Projects • Career Growth'
       },
       types: [
         { id: 'TRTYPE-COOP', name_en: 'Cooperative Training', name_ar: 'التدريب التعاوني (COOP)', active: true, sort_order: 1 },
@@ -2480,12 +2485,38 @@
       const dArEl = document.getElementById('trSectionDescAr');
       const dEnEl = document.getElementById('trSectionDescEn');
       const maxMbEl = document.getElementById('trMaxPdfMb');
+      const bTitleArEl = document.getElementById('trBannerTitleAr');
+      const bTitleEnEl = document.getElementById('trBannerTitleEn');
+      const bDescArEl = document.getElementById('trBannerDescAr');
+      const bDescEnEl = document.getElementById('trBannerDescEn');
+      const bImgPrev = document.getElementById('trBannerImgPreview');
+      const bImgPh = document.getElementById('trBannerImgPlaceholder');
+      const bClearBtn = document.getElementById('trBannerClearImgBtn');
 
       if (tArEl && document.activeElement !== tArEl) tArEl.value = cfg.section?.title_ar || '';
       if (tEnEl && document.activeElement !== tEnEl) tEnEl.value = cfg.section?.title_en || '';
       if (dArEl && document.activeElement !== dArEl) dArEl.value = cfg.section?.desc_ar || '';
       if (dEnEl && document.activeElement !== dEnEl) dEnEl.value = cfg.section?.desc_en || '';
       if (maxMbEl && document.activeElement !== maxMbEl) maxMbEl.value = cfg.max_pdf_mb || 5;
+      if (bTitleArEl && document.activeElement !== bTitleArEl) bTitleArEl.value = cfg.section?.banner_title_ar || DEFAULT_DASH_TRAINING_CFG.section.banner_title_ar;
+      if (bTitleEnEl && document.activeElement !== bTitleEnEl) bTitleEnEl.value = cfg.section?.banner_title_en || DEFAULT_DASH_TRAINING_CFG.section.banner_title_en;
+      if (bDescArEl && document.activeElement !== bDescArEl) bDescArEl.value = cfg.section?.banner_desc_ar || DEFAULT_DASH_TRAINING_CFG.section.banner_desc_ar;
+      if (bDescEnEl && document.activeElement !== bDescEnEl) bDescEnEl.value = cfg.section?.banner_desc_en || DEFAULT_DASH_TRAINING_CFG.section.banner_desc_en;
+
+      const bannerImg = (cfg.section?.banner_image || '').trim();
+      if (bImgPrev && bImgPh && bClearBtn) {
+        if (bannerImg && bannerImg.length > 5) {
+          bImgPrev.src = bannerImg;
+          bImgPrev.style.display = 'block';
+          bImgPh.style.display = 'none';
+          bClearBtn.style.display = 'inline-flex';
+        } else {
+          bImgPrev.style.display = 'none';
+          bImgPrev.removeAttribute('src');
+          bImgPh.style.display = 'block';
+          bClearBtn.style.display = 'none';
+        }
+      }
 
       populateTrainingTypeSelects();
 
@@ -2607,19 +2638,50 @@
       );
     };
 
+    const trBannerImageInput = document.getElementById('trBannerImageInput');
+    if (trBannerImageInput) {
+      trBannerImageInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('خطأ في الملف', 'يرجى اختيار ملف صورة صالح (PNG, JPG, WEBP, SVG).', 'danger');
+          return;
+        }
+        compressImageToDataUrl(file, 1200, async (dataUrl) => {
+          const cfg = getDashTrainingConfig();
+          cfg.section = Object.assign({}, DEFAULT_DASH_TRAINING_CFG.section, cfg.section || {}, { banner_image: dataUrl });
+          trBannerImageInput.value = '';
+          await persistDashTrainingConfig(cfg, 'تم حفظ صورة بنر التدريب وتحديثها على الموقع فوراً.');
+        });
+      });
+    }
+
+    const trBannerClearImgBtn = document.getElementById('trBannerClearImgBtn');
+    if (trBannerClearImgBtn) {
+      trBannerClearImgBtn.addEventListener('click', async () => {
+        const cfg = getDashTrainingConfig();
+        cfg.section = Object.assign({}, DEFAULT_DASH_TRAINING_CFG.section, cfg.section || {}, { banner_image: '' });
+        await persistDashTrainingConfig(cfg, 'تمت إزالة الصورة واستعادة البنر الافتراضي.');
+      });
+    }
+
     const saveTrainingConfigBtn = document.getElementById('saveTrainingConfigBtn');
     if (saveTrainingConfigBtn) {
       saveTrainingConfigBtn.addEventListener('click', async () => {
         const cfg = getDashTrainingConfig();
         const maxMb = parseInt(document.getElementById('trMaxPdfMb')?.value || '5', 10) || 5;
         cfg.max_pdf_mb = Math.max(1, Math.min(25, maxMb));
-        cfg.section = {
+        cfg.section = Object.assign({}, cfg.section || {}, {
           title_ar: document.getElementById('trSectionTitleAr')?.value.trim() || DEFAULT_DASH_TRAINING_CFG.section.title_ar,
           title_en: document.getElementById('trSectionTitleEn')?.value.trim() || DEFAULT_DASH_TRAINING_CFG.section.title_en,
           desc_ar: document.getElementById('trSectionDescAr')?.value.trim() || DEFAULT_DASH_TRAINING_CFG.section.desc_ar,
-          desc_en: document.getElementById('trSectionDescEn')?.value.trim() || DEFAULT_DASH_TRAINING_CFG.section.desc_en
-        };
-        await persistDashTrainingConfig(cfg, 'تم حفظ إعدادات التدريب وحجم ملفات PDF وتحديث الموقع.');
+          desc_en: document.getElementById('trSectionDescEn')?.value.trim() || DEFAULT_DASH_TRAINING_CFG.section.desc_en,
+          banner_title_ar: document.getElementById('trBannerTitleAr')?.value.trim() || DEFAULT_DASH_TRAINING_CFG.section.banner_title_ar,
+          banner_title_en: document.getElementById('trBannerTitleEn')?.value.trim() || DEFAULT_DASH_TRAINING_CFG.section.banner_title_en,
+          banner_desc_ar: document.getElementById('trBannerDescAr')?.value.trim() || DEFAULT_DASH_TRAINING_CFG.section.banner_desc_ar,
+          banner_desc_en: document.getElementById('trBannerDescEn')?.value.trim() || DEFAULT_DASH_TRAINING_CFG.section.banner_desc_en
+        });
+        await persistDashTrainingConfig(cfg, 'تم حفظ إعدادات التدريب والبنر وحجم ملفات PDF وتحديث الموقع.');
       });
     }
 

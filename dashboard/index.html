@@ -845,6 +845,58 @@
                   <textarea id="trSectionDescEn" rows="2" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;"></textarea>
                 </div>
               </div>
+
+              <!-- Training Banner Customization (Image or Dark Card Text) -->
+              <div style="border-top:1px solid var(--line); padding-top:16px; display:flex; flex-direction:column; gap:14px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                  <div>
+                    <b style="font-size:.9rem; color:var(--ink);"><i class="fa-regular fa-image" style="color:var(--purple); margin-inline-end:6px;"></i><span class="t-ar">تخصيص بنر قسم فرص التدريب (صورة أو نص)</span><span class="t-en">Customize Training Section Banner (Image or Text)</span></b>
+                    <div style="font-size:.76rem; color:var(--ink-soft); margin-top:2px;"><span class="t-ar">يمكنك رفع صورة مخصصة لتظهر مكان البنر الداكن، أو تعديل نصوص البنر الافتراضي أدناه</span><span class="t-en">Upload a custom banner image to replace the dark card, or edit the default banner text below</span></div>
+                  </div>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; background:var(--field-bg); padding:14px; border-radius:14px; border:1.5px dashed var(--purple);">
+                  <div style="width:170px; height:105px; border-radius:12px; background:#130A26; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; overflow:hidden; flex:none;">
+                    <span id="trBannerImgPlaceholder" style="font-size:.76rem; color:var(--ink-soft); text-align:center; padding:8px;"><i class="fa-regular fa-image" style="display:block; font-size:1.3rem; margin-bottom:4px; color:var(--purple);"></i><span class="t-ar">البنر الافتراضي</span><span class="t-en">Default Banner</span></span>
+                    <img id="trBannerImgPreview" src="" alt="Training Banner Preview" style="width:100%; height:100%; object-fit:cover; display:none;">
+                  </div>
+                  <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:8px;">
+                    <div style="font-size:.82rem; font-weight:700; color:var(--ink);"><span class="t-ar">صورة البنر (PNG, JPG, WEBP, SVG)</span><span class="t-en">Banner Image (PNG, JPG, WEBP, SVG)</span></div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                      <label class="btn-action" style="cursor:pointer; padding:7px 14px; border-radius:10px; border-color:var(--purple); color:var(--purple-deep); font-size:.8rem; font-weight:700;">
+                        <i class="fa-solid fa-upload"></i>
+                        <span class="t-ar">رفع صورة للبنر</span><span class="t-en">Upload Banner Image</span>
+                        <input type="file" id="trBannerImageInput" accept="image/*" style="display:none;">
+                      </label>
+                      <button type="button" id="trBannerClearImgBtn" class="btn-action" style="display:none; padding:7px 14px; border-radius:10px; background:rgba(255,82,82,0.12); color:var(--danger); border-color:rgba(255,82,82,0.3); font-size:.8rem; font-weight:700;">
+                        <i class="fa-regular fa-trash-can"></i>
+                        <span class="t-ar">استعادة البنر الافتراضي</span><span class="t-en">Restore Default Banner</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid-2-col">
+                  <div>
+                    <label style="font-size:.8rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">عنوان البنر الافتراضي (عربي)</span><span class="t-en">Default Banner Title (Arabic)</span></label>
+                    <input type="text" id="trBannerTitleAr" placeholder="بيئة ابتكار صحي متكاملة" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                  </div>
+                  <div>
+                    <label style="font-size:.8rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">عنوان البنر الافتراضي (English)</span><span class="t-en">Default Banner Title (English)</span></label>
+                    <input type="text" id="trBannerTitleEn" placeholder="HealthTech Innovation Hub" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                  </div>
+                </div>
+                <div class="grid-2-col">
+                  <div>
+                    <label style="font-size:.8rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">وصف البنر الافتراضي (عربي)</span><span class="t-en">Default Banner Subtitle (Arabic)</span></label>
+                    <input type="text" id="trBannerDescAr" placeholder="إشراف مباشر • مشاريع تقنية وطبية حقيقية • شهادات وتطوير مهني" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                  </div>
+                  <div>
+                    <label style="font-size:.8rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">وصف البنر الافتراضي (English)</span><span class="t-en">Default Banner Subtitle (English)</span></label>
+                    <input type="text" id="trBannerDescEn" placeholder="Direct Mentorship • Real AI HealthTech Projects • Career Growth" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>

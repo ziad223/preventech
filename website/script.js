@@ -827,6 +827,34 @@
       if (rvSubAr && sec.testimonials_sub_ar) rvSubAr.textContent = sec.testimonials_sub_ar;
       if (rvSubEn && sec.testimonials_sub_en) rvSubEn.textContent = sec.testimonials_sub_en;
 
+      const bannerCard = document.getElementById('trainingBannerCard');
+      const bannerImg = document.getElementById('trainingBannerCustomImg');
+      const bannerDefault = document.getElementById('trainingBannerDefaultContent');
+      const bannerTitleAr = document.getElementById('trainingBannerTitleAr');
+      const bannerTitleEn = document.getElementById('trainingBannerTitleEn');
+      const bannerDescAr = document.getElementById('trainingBannerDescAr');
+      const bannerDescEn = document.getElementById('trainingBannerDescEn');
+
+      if (bannerTitleAr && sec.banner_title_ar) bannerTitleAr.textContent = sec.banner_title_ar;
+      if (bannerTitleEn && sec.banner_title_en) bannerTitleEn.textContent = sec.banner_title_en;
+      if (bannerDescAr && sec.banner_desc_ar) bannerDescAr.textContent = sec.banner_desc_ar;
+      if (bannerDescEn && sec.banner_desc_en) bannerDescEn.textContent = sec.banner_desc_en;
+
+      if (bannerCard && bannerImg && bannerDefault) {
+        const customImg = typeof sec.banner_image === 'string' ? sec.banner_image.trim() : '';
+        if (customImg && customImg.length > 5) {
+          bannerImg.src = customImg;
+          bannerImg.style.display = 'block';
+          bannerDefault.style.display = 'none';
+          bannerCard.classList.add('has-custom-image');
+        } else {
+          bannerImg.style.display = 'none';
+          bannerImg.removeAttribute('src');
+          bannerDefault.style.display = '';
+          bannerCard.classList.remove('has-custom-image');
+        }
+      }
+
       const maxMb = cfg.max_pdf_mb || 5;
       const cvHint = document.getElementById('trCvLimitHint');
       const letterHint = document.getElementById('trLetterLimitHint');

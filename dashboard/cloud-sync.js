@@ -457,7 +457,9 @@
     saveTrainingConfig: async (cfg) => {
       const res = await request("/api/admin/training-config", { method: "PUT", body: JSON.stringify(cfg) }, true, true);
       if (res?.data) {
-        localStorage.setItem("preventech_training_config_v1", JSON.stringify(res.data));
+        if (!window.__ptLiveTraining) window.__ptLiveTraining = { loaded: true, apps: [], testimonials: [] };
+        window.__ptLiveTraining.config = res.data;
+        try { localStorage.setItem("preventech_training_config_v1", JSON.stringify(res.data)); } catch {}
       }
       return res?.data;
     },
