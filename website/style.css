@@ -41,12 +41,12 @@
       --grad-soft: linear-gradient(135deg, rgba(151, 80, 255, 0.16) 0%, rgba(161, 225, 195, 0.22) 100%);
       --shadow: 0 22px 52px -20px rgba(151, 80, 255, 0.34);
       --radius: 20px;
-      --header-bg: rgba(246, 243, 255, 0.94);
+      --header-bg: linear-gradient(135deg, #9750FF 0%, #A1E1C3 100%);
       --process-grad: linear-gradient(135deg, rgba(151, 80, 255, 0.08) 0%, rgba(161, 225, 195, 0.14) 100%);
       --booking-grad: linear-gradient(135deg, rgba(161, 225, 195, 0.14) 0%, rgba(151, 80, 255, 0.10) 100%);
       --field-bg: #FAF8FF;
       --deep: #24104A;
-      --hero-grad: linear-gradient(135deg, #9750FF 0%, #6C2BD9 52%, #A1E1C3 100%);
+      --hero-grad: linear-gradient(135deg, #9750FF 0%, #A1E1C3 100%);
     }
 
     html[data-theme="dark"] {
@@ -3464,9 +3464,14 @@
       box-shadow: 0 4px 12px -4px rgba(124, 58, 237, 0.55);
     }
 
-    /* Normal (Brand Identity) Mode: grayscale logo + crisp white titles on deep brand sections */
+    /* Normal (Brand Identity) Mode: INVERT brand gradient header + silver/grayscale logo + white nav links */
+    html[data-theme="normal"] header {
+      background: linear-gradient(135deg, #9750FF 0%, #A1E1C3 100%);
+      border-bottom-color: rgba(255, 255, 255, 0.22);
+    }
+
     html[data-theme="normal"] .brand img {
-      filter: grayscale(100%) contrast(1.08);
+      filter: grayscale(100%) brightness(1.35) contrast(1.08);
     }
 
     html[data-theme="normal"] .contact-section h2.section-title,
@@ -3476,7 +3481,20 @@
     }
 
     html[data-theme="normal"] .nav-links a {
-      color: #24104A;
+      color: #FFFFFF;
+    }
+
+    html[data-theme="normal"] .nav-links a:hover {
+      color: #1A1130;
+    }
+
+    html[data-theme="normal"] .burger {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    html[data-theme="normal"] .burger span {
+      background: #FFFFFF;
     }
 
     /* Light Mode: ensure ZERO dark clashing sections (Solutions, Mo'eenTech, Healora, Tech, Testimonials, Training Card, Contact) */
