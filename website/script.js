@@ -142,6 +142,17 @@
     if (openCalendlyBtn && calendlyModal) {
       openCalendlyBtn.addEventListener('click', () => {
         const base = (currentCalendlyUrl || 'https://calendly.com/').trim();
+        let hasEventPath = false;
+        try {
+          const parsed = new URL(base);
+          hasEventPath = parsed.pathname.replace(/\//g, '').length > 0;
+        } catch {}
+
+        if (!hasEventPath) {
+          window.open(base, '_blank', 'noopener');
+          return;
+        }
+
         const sep = base.includes('?') ? '&' : '?';
         const embedUrl = `${base}${sep}embed_domain=${encodeURIComponent(window.location.hostname || 'preventech.solutions')}&embed_type=Inline`;
         if (calendlyIframe) calendlyIframe.src = embedUrl;
