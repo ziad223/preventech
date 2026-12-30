@@ -50,8 +50,8 @@
       }
     });
 
-    // ---- theme toggle (light / dark) ----
-    const themeToggle = document.getElementById('themeToggle');
+    // ---- theme toggle (light / normal / dark) ----
+    const themeSwitcher = document.getElementById('themeModeSwitcher');
     function getCmsBrandLogos() {
       try {
         const raw = localStorage.getItem('preventech_cms_data');
@@ -68,44 +68,111 @@
     function applyThemeBrandLogos(mode) {
       const currentMode = mode || html.getAttribute('data-theme') || 'dark';
       const { dark, light } = getCmsBrandLogos();
-      const headerLogo = currentMode === 'light' ? light : dark;
+      const headerLogo = currentMode === 'dark' ? dark : light;
       document.querySelectorAll('.brand img').forEach(img => {
         if (img.getAttribute('src') !== headerLogo) img.src = headerLogo;
       });
-      // Footer always uses a dark (--deep) background in both themes
+      // Footer always uses a dark (--deep) background
       document.querySelectorAll('.footer-brand img').forEach(img => {
         if (img.getAttribute('src') !== dark) img.src = dark;
       });
     }
     function applyTheme(mode) {
-      html.setAttribute('data-theme', mode);
-      try { localStorage.setItem('preventech-theme', mode); } catch (e) { }
-      applyThemeBrandLogos(mode);
+      const validMode = ['light', 'normal', 'dark'].includes(mode) ? mode : 'dark';
+      html.setAttribute('data-theme', validMode);
+      try { localStorage.setItem('preventech-theme', validMode); } catch (e) { }
+      if (themeSwitcher) {
+        themeSwitcher.querySelectorAll('.theme-opt').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-theme-val') === validMode);
+        });
+      }
+      applyThemeBrandLogos(validMode);
     }
     let savedTheme = null;
     try { savedTheme = localStorage.getItem('preventech-theme'); } catch (e) { }
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
-    themeToggle.addEventListener('click', () => {
-      const current = html.getAttribute('data-theme');
-      applyTheme(current === 'dark' ? 'light' : 'dark');
-    });
+    if (themeSwitcher) {
+      themeSwitcher.querySelectorAll('.theme-opt').forEach(btn => {
+        btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-val')));
+      });
+    }
 
-    // ---- booking: calendar ----
+    function makeLocalRecordId(prefix) {
+      const uid = (typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID().slice(0, 8).toUpperCase()
+        : Math.floor(100000 + Math.random() * 900000).toString(36).toUpperCase();
+      return `${prefix}-${uid}`;
+    }
+
+    function submitWebsiteRecord(type, record) {
+      const isLocalPreview =
+        /^(127\.0\.0\.1|localhost)$/i.test(window.location.hostname) ||
+        window.location.protocol === 'file:';
+
+      if (window.PrevenTechCloud && typeof window.PrevenTechCloud.enqueueSubmission === 'function') {
+        window.PrevenTechCloud.enqueueSubmission(type, record);
+      }
+
+      if (isLocalPreview) {
+        const key = type === 'booking' ? 'preventech_bookings' : 'preventech_leads';
+        const existing = JSON.parse(localStorage.getItem(key) || '[]');
+        existing.unshift(record);
+        localStorage.setItem(key, JSON.stringify(existing));
+        window.dispatchEvent(new Event('storage'));
+      }
+    }
+
+    // ---- Calendly Consultation Modal ----
+    let currentCalendlyUrl = 'https://calendly.com/';
+    const calendlyModal = document.getElementById('calendlyModal');
+    const calendlyIframe = document.getElementById('calendlyIframe');
+    const calendlyExtLink = document.getElementById('calendlyExternalLink');
+    const openCalendlyBtn = document.getElementById('openCalendlyModalBtn');
+    const closeCalendlyBtn = document.getElementById('closeCalendlyModalBtn');
+
+    function closeCalendlyModal() {
+      if (!calendlyModal) return;
+      calendlyModal.classList.remove('open');
+      calendlyModal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      if (calendlyIframe) calendlyIframe.src = 'about:blank';
+    }
+
+    if (openCalendlyBtn && calendlyModal) {
+      openCalendlyBtn.addEventListener('click', () => {
+        const base = (currentCalendlyUrl || 'https://calendly.com/').trim();
+        const sep = base.includes('?') ? '&' : '?';
+        const embedUrl = `${base}${sep}embed_domain=${encodeURIComponent(window.location.hostname || 'preventech.solutions')}&embed_type=Inline`;
+        if (calendlyIframe) calendlyIframe.src = embedUrl;
+        if (calendlyExtLink) calendlyExtLink.href = base;
+        calendlyModal.classList.add('open');
+        calendlyModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      });
+    }
+    if (closeCalendlyBtn) closeCalendlyBtn.addEventListener('click', closeCalendlyModal);
+    if (calendlyModal) {
+      calendlyModal.addEventListener('click', (e) => {
+        if (e.target === calendlyModal) closeCalendlyModal();
+      });
+    }
+
+    // ---- booking: calendar (legacy fallback if present) ----
     const MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
     const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     const DAYS_AR = ["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
     const DAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+    const calGrid = document.getElementById('calGrid');
+    const calDayNames = document.getElementById('calDayNames');
+    const calMonthLabel = document.getElementById('calMonthLabel');
+    if (calGrid && calDayNames) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     let viewYear = today.getFullYear();
     let viewMonth = today.getMonth();
     let selectedDate = null; // {y,m,d}
-
-    const calGrid = document.getElementById('calGrid');
-    const calDayNames = document.getElementById('calDayNames');
-    const calMonthLabel = document.getElementById('calMonthLabel');
     const calPrev = document.getElementById('calPrev');
     const calNext = document.getElementById('calNext');
 
@@ -235,31 +302,6 @@
     }
     toggle.addEventListener('click', updateSummary);
 
-    function makeLocalRecordId(prefix) {
-      const uid = (typeof crypto !== 'undefined' && crypto.randomUUID)
-        ? crypto.randomUUID().slice(0, 8).toUpperCase()
-        : Math.floor(100000 + Math.random() * 900000).toString(36).toUpperCase();
-      return `${prefix}-${uid}`;
-    }
-
-    function submitWebsiteRecord(type, record) {
-      const isLocalPreview =
-        /^(127\.0\.0\.1|localhost)$/i.test(window.location.hostname) ||
-        window.location.protocol === 'file:';
-
-      if (window.PrevenTechCloud && typeof window.PrevenTechCloud.enqueueSubmission === 'function') {
-        window.PrevenTechCloud.enqueueSubmission(type, record);
-      }
-
-      if (isLocalPreview) {
-        const key = type === 'booking' ? 'preventech_bookings' : 'preventech_leads';
-        const existing = JSON.parse(localStorage.getItem(key) || '[]');
-        existing.unshift(record);
-        localStorage.setItem(key, JSON.stringify(existing));
-        window.dispatchEvent(new Event('storage'));
-      }
-    }
-
     // ---- booking: submit ----
     const bkSubmitBtn = document.getElementById('bkSubmit');
     let lastBookingSubmitAt = 0;
@@ -341,6 +383,7 @@
       document.getElementById('bookingConfirm').classList.remove('show');
       document.getElementById('bookingFormView').style.display = 'block';
     });
+    } // end legacy calendar block
 
     // ---- Site Toast Notification Engine ----
     function showSiteToast(title, message, type = 'success') {
@@ -629,7 +672,23 @@
           if (processTitleEn && data.process.title_en) processTitleEn.textContent = data.process.title_en;
         }
 
-        // Contact Info (Synced across Contact Section AND Footer)
+        // Consultation & Calendly Settings
+        if (data.consultation) {
+          const c = data.consultation;
+          const setT = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
+          setT('consultTitleAr', c.title_ar);
+          setT('consultTitleEn', c.title_en);
+          setT('consultDescAr', c.desc_ar);
+          setT('consultDescEn', c.desc_en);
+          setT('consultBtnAr', c.btn_ar);
+          setT('consultBtnEn', c.btn_en);
+          setT('consultEmailTag', c.email);
+          if (c.calendly_url && c.calendly_url.trim()) {
+            currentCalendlyUrl = c.calendly_url.trim();
+          }
+        }
+
+        // Contact Info (Synced across Contact Section AND Footer — hides phone/email row & icon if empty!)
         if (data.contact) {
           const emailEl = document.getElementById('footerEmailDisplay');
           const phoneEl = document.getElementById('footerPhoneDisplay');
@@ -639,23 +698,37 @@
           const contactLocAr = document.getElementById('contactLocAr');
           const contactLocEn = document.getElementById('contactLocEn');
 
-          if (data.contact.email) {
-            const safeEmail = escapeTextHtml(data.contact.email);
-            if (emailEl) emailEl.innerHTML = `✉ ${safeEmail}`;
-            if (contactEmailEl) contactEmailEl.innerHTML = `<span class="ic">✉</span> ${safeEmail}`;
+          const emailVal = String(data.contact.email ?? '').trim();
+          if (emailVal) {
+            const safeEmail = escapeTextHtml(emailVal);
+            if (emailEl) { emailEl.innerHTML = `✉ ${safeEmail}`; emailEl.style.display = ''; }
+            if (contactEmailEl) { contactEmailEl.innerHTML = `<span class="ic">✉</span> ${safeEmail}`; contactEmailEl.style.display = ''; }
+          } else {
+            if (emailEl) emailEl.style.display = 'none';
+            if (contactEmailEl) contactEmailEl.style.display = 'none';
           }
-          if (data.contact.phone) {
-            const safePhone = escapeTextHtml(data.contact.phone);
-            if (phoneEl) phoneEl.innerHTML = `☎ ${safePhone}`;
-            if (contactPhoneEl) contactPhoneEl.innerHTML = `<span class="ic">☎</span> ${safePhone}`;
+
+          const phoneVal = String(data.contact.phone ?? '').trim();
+          if (phoneVal) {
+            const safePhone = escapeTextHtml(phoneVal);
+            if (phoneEl) { phoneEl.innerHTML = `☎ ${safePhone}`; phoneEl.style.display = ''; }
+            if (contactPhoneEl) { contactPhoneEl.innerHTML = `<span class="ic">☎</span> ${safePhone}`; contactPhoneEl.style.display = ''; }
+          } else {
+            if (phoneEl) phoneEl.style.display = 'none';
+            if (contactPhoneEl) contactPhoneEl.style.display = 'none';
           }
-          if (data.contact.location) {
-            const safeLoc = escapeTextHtml(data.contact.location);
-            if (locEl) locEl.innerHTML = `📍 ${safeLoc}`;
-            if (contactLocAr) contactLocAr.textContent = data.contact.location;
-            if (contactLocEn && data.contact.location !== 'الرياض، المملكة العربية السعودية') {
-              contactLocEn.textContent = data.contact.location;
+
+          const locVal = String(data.contact.location ?? '').trim();
+          if (locVal) {
+            const safeLoc = escapeTextHtml(locVal);
+            if (locEl) { locEl.innerHTML = `📍 ${safeLoc}`; locEl.style.display = ''; }
+            if (contactLocAr) { contactLocAr.textContent = locVal; contactLocAr.style.display = ''; }
+            if (contactLocEn && locVal !== 'الرياض، المملكة العربية السعودية') {
+              contactLocEn.textContent = locVal;
             }
+          } else {
+            if (locEl) locEl.style.display = 'none';
+            if (contactLocAr) contactLocAr.style.display = 'none';
           }
         }
 
@@ -1193,26 +1266,35 @@
       });
     }
 
-    // ---- Review Modal & Submission Form ----
+    // ---- Review / Internship Feedback Survey Modal & Submission Form ----
     const reviewModal = document.getElementById('reviewModal');
     const reviewForm = document.getElementById('traineeReviewForm');
     const reviewConfirmBox = document.getElementById('reviewConfirmBox');
     const reviewFormError = document.getElementById('reviewFormError');
-    const starBtns = document.querySelectorAll('#rvStarPicker .pt-star-btn');
-    const starValLabel = document.getElementById('rvStarValueLabel');
-    let selectedReviewRating = 5;
+    const surveyRatings = { q1: 5, q2: 5, q3: 5, q4: 5, q5: 5 };
 
-    function setReviewRating(val) {
-      selectedReviewRating = Math.max(1, Math.min(5, parseInt(val, 10) || 5));
-      starBtns.forEach(btn => {
+    function setSurveyPickerRating(qKey, val) {
+      const score = Math.max(1, Math.min(5, parseInt(val, 10) || 5));
+      surveyRatings[qKey] = score;
+      const picker = document.querySelector(`.pt-star-picker[data-survey-q="${qKey}"]`);
+      if (!picker) return;
+      picker.querySelectorAll('.pt-star-btn').forEach(btn => {
         const starNum = parseInt(btn.getAttribute('data-star'), 10);
-        btn.classList.toggle('active', starNum <= selectedReviewRating);
+        btn.classList.toggle('active', starNum <= score);
       });
-      if (starValLabel) starValLabel.textContent = `${selectedReviewRating} / 5`;
+      const lbl = picker.querySelector('.pt-star-value');
+      if (lbl) lbl.textContent = `${score} / 5`;
     }
 
-    starBtns.forEach(btn => {
-      btn.addEventListener('click', () => setReviewRating(btn.getAttribute('data-star')));
+    function resetAllSurveyRatings() {
+      ['q1', 'q2', 'q3', 'q4', 'q5'].forEach(k => setSurveyPickerRating(k, 5));
+    }
+
+    document.querySelectorAll('.pt-star-picker[data-survey-q]').forEach(picker => {
+      const qKey = picker.getAttribute('data-survey-q');
+      picker.querySelectorAll('.pt-star-btn').forEach(btn => {
+        btn.addEventListener('click', () => setSurveyPickerRating(qKey, btn.getAttribute('data-star')));
+      });
     });
 
     function showReviewError(msg) {
@@ -1231,7 +1313,7 @@
       openReviewBtn.addEventListener('click', () => {
         renderTrainingAndTestimonials();
         showReviewError('');
-        setReviewRating(5);
+        resetAllSurveyRatings();
         if (reviewForm) reviewForm.style.display = 'block';
         if (reviewConfirmBox) reviewConfirmBox.classList.remove('show');
         openSiteModal(reviewModal);
@@ -1252,6 +1334,7 @@
       if (e.key === 'Escape') {
         if (trainingModal?.classList.contains('open')) closeSiteModal(trainingModal);
         if (reviewModal?.classList.contains('open')) closeSiteModal(reviewModal);
+        if (calendlyModal?.classList.contains('open')) closeCalendlyModal();
       }
     });
 
@@ -1260,31 +1343,52 @@
         e.preventDefault();
         const isAr = document.body.classList.contains('lang-ar');
         const submitBtn = document.getElementById('rvSubmitBtn');
-        const fullName = document.getElementById('rvFullName').value.trim();
+        const rawName = (document.getElementById('rvFullName')?.value || '').trim();
+        const isAnonymous = !!document.getElementById('rvAnonymous')?.checked || !rawName;
+        const fullName = isAnonymous ? (isAr ? 'متدرب في PrevenTech' : 'PrevenTech Trainee') : rawName;
         const typeSelect = document.getElementById('rvTrainingType');
         const trainingType = typeSelect.value.trim();
         const trainingTypeId = typeSelect.selectedOptions?.[0]?.getAttribute('data-type-id') || '';
-        const comment = document.getElementById('rvComment').value.trim();
+        const q6 = (document.getElementById('rvComment')?.value || '').trim();
+        const q7 = (document.getElementById('rvQ7')?.value || '').trim();
+        const q8 = (document.getElementById('rvQ8')?.value || '').trim();
+        const q9 = (document.getElementById('rvQ9')?.value || '').trim();
+        const q10 = document.querySelector('input[name="rvQ10"]:checked')?.value || 'نعم / Yes';
 
-        if (!fullName || !trainingType || !comment) {
-          showReviewError(isAr ? 'يرجى تعبئة الاسم ونوع التدريب والتعليق.' : 'Please complete your name, training type, and comment.');
+        if (!trainingType || !q6) {
+          showReviewError(isAr ? 'يرجى اختيار نوع التدريب والإجابة على السؤال (6) المطلوب.' : 'Please select training type and answer required question 6.');
           return;
         }
+
+        const avgRating = Math.max(1, Math.min(5, Math.round((surveyRatings.q1 + surveyRatings.q2 + surveyRatings.q3 + surveyRatings.q4 + surveyRatings.q5) / 5)));
 
         showReviewError('');
         const origHtml = submitBtn ? submitBtn.innerHTML : '';
         if (submitBtn) {
           submitBtn.disabled = true;
-          submitBtn.textContent = isAr ? 'جاري إرسال التقييم...' : 'Submitting review...';
+          submitBtn.textContent = isAr ? 'جاري إرسال الاستبيان...' : 'Submitting survey...';
         }
 
         try {
           const payload = {
             full_name: fullName,
+            anonymous: isAnonymous,
             training_type_id: trainingTypeId,
             training_type: trainingType,
-            rating: selectedReviewRating,
-            comment
+            rating: avgRating,
+            comment: q6,
+            survey: {
+              q1_overall: surveyRatings.q1,
+              q2_clarity: surveyRatings.q2,
+              q3_collaboration: surveyRatings.q3,
+              q4_mentorship: surveyRatings.q4,
+              q5_skills: surveyRatings.q5,
+              q6_liked_most: q6,
+              q7_improvements: q7,
+              q8_challenges: q8,
+              q9_suggestions: q9,
+              q10_future_collab: q10
+            }
           };
 
           if (window.PrevenTechCloud && window.PrevenTechCloud.isApiReady && window.PrevenTechCloud.isApiReady()) {
@@ -1304,16 +1408,16 @@
           }
 
           reviewForm.reset();
-          setReviewRating(5);
+          resetAllSurveyRatings();
           reviewForm.style.display = 'none';
           if (reviewConfirmBox) reviewConfirmBox.classList.add('show');
           showSiteToast(
-            isAr ? 'تم استلام تقييمك بنجاح ⭐' : 'Review Received ⭐',
-            isAr ? 'سيتم مراجعة تقييمك من الإدارة قبل نشره في الموقع.' : 'Your review is pending admin approval before appearing on the site.',
+            isAr ? 'تم استلام الاستبيان بنجاح ★' : 'Survey Submitted ★',
+            isAr ? 'شكرًا لمشاركتكم، آراؤكم تصنع فرقًا وتساعدنا على التطور.' : 'Thank you! Your feedback has been received for review.',
             'success'
           );
         } catch (err) {
-          showReviewError(err?.message || (isAr ? 'تعذر إرسال التقييم، حاول مرة أخرى.' : 'Failed to submit review. Please try again.'));
+          showReviewError(err?.message || (isAr ? 'تعذر إرسال الاستبيان، حاول مرة أخرى.' : 'Failed to submit survey. Please try again.'));
         } finally {
           if (submitBtn) {
             submitBtn.disabled = false;

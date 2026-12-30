@@ -127,16 +127,17 @@
         <a href="#testimonials"><span class="t-ar">آراء المتدربين</span><span class="t-en">Testimonials</span></a>
       </nav>
       <div class="nav-actions">
-        <button class="theme-toggle" id="themeToggle" aria-label="Switch theme">
-          <svg class="icon-sun" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="4.5" />
-            <path
-              d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12H5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" />
-          </svg>
-          <svg class="icon-moon" viewBox="0 0 24 24">
-            <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" />
-          </svg>
-        </button>
+        <div class="theme-switcher" id="themeModeSwitcher" role="group" aria-label="Theme Mode">
+          <button type="button" class="theme-opt" data-theme-val="light" title="Light Mode | الوضع الفاتح" aria-label="Light Mode">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12H5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+          </button>
+          <button type="button" class="theme-opt" data-theme-val="normal" title="Brand Identity Mode | وضع الهوية" aria-label="Normal Brand Mode">
+            <svg viewBox="0 0 24 24"><polygon points="12 2 22 12 12 22 2 12 12 2"/></svg>
+          </button>
+          <button type="button" class="theme-opt" data-theme-val="dark" title="Dark Mode | الوضع الداكن" aria-label="Dark Mode">
+            <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>
+          </button>
+        </div>
         <button class="lang-toggle" id="langToggle" aria-label="Switch language">
           <span class="active" data-lang="ar">AR</span>
           <span data-lang="en">EN</span>
@@ -885,158 +886,50 @@
     <img id="lightboxImg" src="" alt="">
   </div>
 
-  <!-- ================= BOOKING ================= -->
+  <!-- ================= BOOKING (CONSULTATION & CALENDLY) ================= -->
   <section id="booking" class="booking-section">
     <div class="wrap">
-      <div class="eyebrow"><span class="t-ar">احجز استشارة</span><span class="t-en">Book a Consultation</span></div>
-      <h2 class="section-title">
-        <span class="t-ar">احجز موعدًا مع فريق PrevenTech</span>
-        <span class="t-en">Schedule a Meeting with the PrevenTech Team</span>
-      </h2>
-      <p class="section-sub">
-        <span class="t-ar">سواء كنت تمثل مستشفى، أو جهة صحية، أو مستثمرًا، أو ترغب في التعرف على حلولنا، يمكنك حجز موعد
-          مع فريقنا لمناقشة احتياجاتك، واستكشاف فرص التعاون، أو الحصول على استشارة حول حلولنا.</span>
-        <span class="t-en">Whether you represent a hospital, healthcare organization, government entity, or are
-          interested in our solutions, you can schedule a meeting with our team to discuss your needs, explore
-          collaboration opportunities, or receive guidance on our healthcare technologies.</span>
-      </p>
-      <p class="section-sub">
-        <span class="t-ar">اختر التاريخ والوقت المناسبين لك، وسيتواصل معك أحد أعضاء فريقنا في الموعد المحدد.</span>
-        <span class="t-en">Select your preferred date and time, and one of our team members will meet with you as
-          scheduled.</span>
-      </p>
-
-      <div class="booking-panel">
-        <!-- FORM VIEW -->
-        <div id="bookingFormView">
-          <div class="booking-form-title"><span class="t-ar">نموذج الحجز</span><span class="t-en">Booking Form</span>
-          </div>
-          <form id="bookingForm" onsubmit="return false;">
-            <div class="form-row">
-              <div class="field">
-                <label class="t-ar">الاسم الكامل</label><label class="t-en">Full Name</label>
-                <input type="text" id="bkName" required>
-              </div>
-              <div class="field">
-                <label class="t-ar">البريد الإلكتروني</label><label class="t-en">Email Address</label>
-                <input type="email" id="bkEmail" required>
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="field">
-                <label class="t-ar">رقم الجوال</label><label class="t-en">Phone Number</label>
-                <input type="tel" id="bkPhone" required>
-              </div>
-              <div class="field">
-                <label class="t-ar">اسم الجهة</label><label class="t-en">Organization</label>
-                <input type="text" id="bkOrg">
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="field">
-                <label class="t-ar">المسمى الوظيفي</label><label class="t-en">Job Title</label>
-                <input type="text" id="bkTitle">
-              </div>
-              <div class="field">
-                <label class="t-ar">نوع الطلب</label><label class="t-en">Inquiry Type</label>
-                <select class="t-ar" id="bkInquiryAr">
-                  <option>استفسار عام</option>
-                  <option>استشارة حول الحلول الطبية</option>
-                  <option>طلب عرض توضيحي (Demo)</option>
-                  <option>استشارة تقنية</option>
-                  <option>شراكة</option>
-                  <option>استثمار</option>
-                  <option>أخرى</option>
-                </select>
-                <select class="t-en" id="bkInquiryEn">
-                  <option>General Inquiry</option>
-                  <option>Medical Solutions Consultation</option>
-                  <option>Product Demonstration (Demo)</option>
-                  <option>Technical Consultation</option>
-                  <option>Partnership</option>
-                  <option>Investment</option>
-                  <option>Other</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="field full">
-                <label class="t-ar">الحل المطلوب</label><label class="t-en">Solution of Interest</label>
-                <select class="t-ar" id="bkSolutionAr">
-                  <option>Mo'eenTech</option>
-                  <option>Healora</option>
-                  <option>كلاهما</option>
-                  <option>استشارة عامة</option>
-                </select>
-                <select class="t-en" id="bkSolutionEn">
-                  <option>Mo'eenTech</option>
-                  <option>Healora</option>
-                  <option>Both</option>
-                  <option>General Consultation</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- COLLAPSIBLE DATE & TIME SELECTION FIELD -->
-            <div class="field full" style="margin-bottom:20px;">
-              <label class="t-ar">📅 تاريخ ووقت الاجتماع المطلوب *</label>
-              <label class="t-en">📅 Meeting Date & Time *</label>
-
-              <button type="button" id="dateTriggerBtn" class="date-trigger-btn">
-                <span class="t-ar" id="dateTriggerTextAr">📅 اضغط هنا لاختيار تاريخ ووقت الموعد المناسب</span>
-                <span class="t-en" id="dateTriggerTextEn">📅 Click here to select meeting date & time</span>
-                <span style="font-size:0.8rem; margin-inline-start: auto; opacity: 0.8;">▼</span>
-              </button>
-
-              <!-- COLLAPSIBLE CALENDAR & TIME DROPDOWN -->
-              <div class="calendar-picker-wrap" id="calendarPickerWrap">
-                <div class="cal-time-grid">
-                  <div class="cal-block">
-                    <h4>📅 <span class="t-ar">اختر التاريخ</span><span class="t-en">Select a Date</span></h4>
-                    <div class="calendar">
-                      <div class="cal-head">
-                        <div class="cal-nav"><button type="button" id="calPrev" aria-label="prev">‹</button></div>
-                        <div class="month-label" id="calMonthLabel"></div>
-                        <div class="cal-nav"><button type="button" id="calNext" aria-label="next">›</button></div>
-                      </div>
-                      <div class="day-names" id="calDayNames"></div>
-                      <div class="day-grid" id="calGrid"></div>
-                    </div>
-                    <p class="form-note t-ar">تقويم يعرض جميع المواعيد المتاحة للحجز.</p>
-                    <p class="form-note t-en">Interactive calendar displaying available booking dates.</p>
-                  </div>
-                  <div class="time-block">
-                    <h4>🕒 <span class="t-ar">اختر الوقت</span><span class="t-en">Select a Time</span></h4>
-                    <div class="time-slots" id="timeSlots"></div>
-                    <div class="selected-summary" id="selectedSummary"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="field full" style="margin-bottom:22px;">
-              <label class="t-ar">ملاحظات إضافية</label><label class="t-en">Additional Notes</label>
-              <textarea id="bkNotes" placeholder="اكتب أي تفاصيل أو استفسارات ترغب بمناقشتها خلال الاجتماع."></textarea>
-            </div>
-
-            <button type="button" id="bkSubmit" class="btn btn-primary" style="width:100%;justify-content:center;">
-              <span class="t-ar">تأكيد الحجز</span><span class="t-en">Confirm Booking</span>
+      <div class="training-showcase" style="align-items:center;">
+        <div class="training-copy">
+          <div class="eyebrow"><span class="t-ar">الاستشارات وحجز المواعيد</span><span class="t-en">Consultation &amp; Booking</span></div>
+          <h2 class="section-title">
+            <span class="t-ar" id="consultTitleAr">احجز استشارة</span>
+            <span class="t-en" id="consultTitleEn">Book a Consultation</span>
+          </h2>
+          <p class="section-sub training-desc">
+            <span class="t-ar" id="consultDescAr">ناقش احتياجاتك واستكشف فرص التعاون والشراكات والحلول التقنية والذكاء الاصطناعي الصحي مباشرة مع فريق PrevenTech.</span>
+            <span class="t-en" id="consultDescEn">Schedule a direct session with the PrevenTech team to discuss your needs, collaboration opportunities, and AI healthcare solutions.</span>
+          </p>
+          <div class="training-cta-row">
+            <button type="button" id="openCalendlyModalBtn" class="btn btn-primary">
+              <span class="t-ar" id="consultBtnAr">احجز اجتماعاً • Schedule a Meeting</span>
+              <span class="t-en" id="consultBtnEn">Schedule a Meeting</span>
             </button>
-          </form>
+          </div>
         </div>
-
-        <!-- CONFIRMATION VIEW -->
-        <div class="confirm-box" id="bookingConfirm">
-          <div class="check">✓</div>
-          <h3><span class="t-ar">تم استلام طلبك بنجاح</span><span class="t-en">Your booking request has been
-              successfully submitted</span></h3>
-          <p class="t-ar">سيتم إرسال رسالة تأكيد إلى بريدك الإلكتروني، وسيتواصل معك فريق PrevenTech في الموعد الذي
-            اخترته.</p>
-          <p class="t-en">A confirmation email will be sent to your inbox, and a member of the PrevenTech team will
-            contact you at your scheduled appointment.</p>
-          <button type="button" id="bkNewBooking" class="btn btn-outline btn-sm" style="margin-top:26px;">
-            <span class="t-ar">حجز موعد آخر</span><span class="t-en">Book Another Meeting</span>
-          </button>
+        <div class="training-visual">
+          <div class="training-visual-card">
+            <div class="training-visual-glow" aria-hidden="true"></div>
+            <div class="training-visual-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="3" />
+                <path d="M16 2v4M8 2v4M3 10h18" />
+                <path d="M8 14h4M8 18h8" />
+              </svg>
+            </div>
+            <h3>
+              <span class="t-ar">حجز فوري عبر Calendly</span>
+              <span class="t-en">Instant Scheduling via Calendly</span>
+            </h3>
+            <p>
+              <span class="t-ar">اختر الموعد المناسب لك مباشرة وتأكيد فوري على بريدك الإلكتروني دون مغادرة الموقع</span>
+              <span class="t-en">Pick your preferred time slot with instant confirmation without leaving the site</span>
+            </p>
+            <div class="training-visual-tags">
+              <span>Calendly</span>
+              <span id="consultEmailTag">alanoud.khouj@preventech.solutions</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1129,8 +1022,8 @@
           </p>
           <div class="testimonials-actions">
             <button type="button" id="openReviewModalBtn" class="btn btn-primary">
-              <span class="t-ar">أضف تقييمك ★ | Add Your Review</span>
-              <span class="t-en">Add Your Review ★</span>
+              <span class="t-ar">قيّم تجربتك ★ | Share Your Experience</span>
+              <span class="t-en">Share Your Experience ★</span>
             </button>
           </div>
         </div>
@@ -1352,6 +1245,30 @@
   </footer>
 
 
+  <!-- ===== MODAL: CALENDLY CONSULTATION EMBED ===== -->
+  <div class="pt-site-modal" id="calendlyModal" aria-hidden="true">
+    <div class="pt-modal-card pt-modal-wide" style="max-width:860px; padding:22px 24px;">
+      <div class="pt-modal-head" style="margin-bottom:14px; padding-bottom:12px;">
+        <div>
+          <span class="pt-modal-kicker">PrevenTech • Calendly Scheduling</span>
+          <h3>
+            <span class="t-ar">احجز اجتماعك مع فريق PrevenTech</span>
+            <span class="t-en">Schedule a Consultation Meeting</span>
+          </h3>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <a id="calendlyExternalLink" href="https://calendly.com/" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="padding:7px 14px; font-size:.8rem;">
+            <span class="t-ar">فتح في نافذة مستقلة</span><span class="t-en">Open Calendly</span>
+          </a>
+          <button type="button" class="pt-modal-close" id="closeCalendlyModalBtn" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div id="calendlyEmbedWrap" style="width:100%; height:640px; border-radius:16px; overflow:hidden; border:1px solid var(--line); background:#fff;">
+        <iframe id="calendlyIframe" title="Calendly Scheduling" src="about:blank" style="width:100%; height:100%; border:0;"></iframe>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== MODAL: TRAINING APPLICATION ===== -->
   <div class="pt-site-modal" id="trainingModal" aria-hidden="true">
     <div class="pt-modal-card pt-modal-wide">
@@ -1472,47 +1389,111 @@
     </div>
   </div>
 
-  <!-- ===== MODAL: ADD TESTIMONIAL / REVIEW ===== -->
+  <!-- ===== MODAL: INTERNSHIP FEEDBACK SURVEY (10 QUESTIONS) ===== -->
   <div class="pt-site-modal" id="reviewModal" aria-hidden="true">
-    <div class="pt-modal-card">
+    <div class="pt-modal-card pt-modal-wide">
       <div class="pt-modal-head">
         <div>
-          <span class="pt-modal-kicker">Trainee Experience</span>
+          <span class="pt-modal-kicker">PrevenTech | Internship Feedback Survey</span>
           <h3>
-            <span class="t-ar">أضف تقييمك وتجربتك</span>
-            <span class="t-en">Add Your Review</span>
+            <span class="t-ar">استبيان تقييم تجربة التدريب</span>
+            <span class="t-en">Internship Feedback Survey</span>
           </h3>
         </div>
         <button type="button" class="pt-modal-close" id="closeReviewModalBtn" aria-label="Close">✕</button>
       </div>
 
       <form id="traineeReviewForm" class="pt-modal-form" novalidate>
-        <div class="pt-form-grid">
-          <div class="pt-field full">
-            <label for="rvFullName"><span class="t-ar">الاسم الكامل *</span><span class="t-en">Full Name *</span></label>
-            <input type="text" id="rvFullName" required>
-          </div>
+        <p style="font-size:.86rem; color:var(--ink-soft); margin-bottom:16px; line-height:1.65;">
+          <span class="t-ar">نشكركم على كونكم جزءًا من رحلة PrevenTech. يهدف هذا الاستبيان إلى معرفة آرائكم وتجاربكم بكل شفافية، لتحسين بيئة التدريب وتطوير تجربتنا مستقبلاً.</span>
+          <span class="t-en">Thank you for being part of the PrevenTech journey. This survey helps us transparently gather your feedback to continuously improve our training experience.</span>
+        </p>
 
-          <div class="pt-field full">
+        <div class="pt-form-grid">
+          <div class="pt-field">
+            <label for="rvFullName"><span class="t-ar">اسم المتدرب (اختياري)</span><span class="t-en">Trainee Name (Optional)</span></label>
+            <input type="text" id="rvFullName" placeholder="الاسم الكامل / Full Name">
+          </div>
+          <div class="pt-field">
             <label for="rvTrainingType"><span class="t-ar">نوع التدريب *</span><span class="t-en">Training Type *</span></label>
             <select id="rvTrainingType" required></select>
           </div>
 
           <div class="pt-field full">
-            <label><span class="t-ar">التقييم بالنجوم (من 1 إلى 5) *</span><span class="t-en">Star Rating (1 to 5) *</span></label>
-            <div class="pt-star-picker" id="rvStarPicker" role="radiogroup" aria-label="Rating">
-              <button type="button" class="pt-star-btn active" data-star="1" aria-label="1 star">★</button>
-              <button type="button" class="pt-star-btn active" data-star="2" aria-label="2 stars">★</button>
-              <button type="button" class="pt-star-btn active" data-star="3" aria-label="3 stars">★</button>
-              <button type="button" class="pt-star-btn active" data-star="4" aria-label="4 stars">★</button>
-              <button type="button" class="pt-star-btn active" data-star="5" aria-label="5 stars">★</button>
-              <span class="pt-star-value" id="rvStarValueLabel">5 / 5</span>
-            </div>
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:.84rem;">
+              <input type="checkbox" id="rvAnonymous" style="width:16px; height:16px; accent-color:var(--purple);">
+              <span class="t-ar">إرسال التقييم بدون إظهار اسمي في الموقع (مجهول الهوية)</span>
+              <span class="t-en">Submit anonymously without showing my name publicly</span>
+            </label>
+          </div>
+
+          <div class="pt-field full" style="margin-top:6px;">
+            <b style="font-size:.92rem; color:var(--purple-deep);"><span class="t-ar">أولاً: تقييم التجربة — قيّم من 1 إلى 5 (1 ضعيف – 5 ممتاز)</span><span class="t-en">Part 1: Rate Your Experience (1 Poor – 5 Excellent)</span></b>
           </div>
 
           <div class="pt-field full">
-            <label for="rvComment"><span class="t-ar">التعليق أو التجربة *</span><span class="t-en">Comment / Experience *</span></label>
-            <textarea id="rvComment" rows="4" required placeholder="شاركنا انطباعك وما استفدته خلال فترة التدريب في PrevenTech..."></textarea>
+            <label><span class="t-ar">1. كيف تقيّم تجربتك التدريبية بشكل عام؟ *</span><span class="t-en">1. How would you rate your overall internship experience? *</span></label>
+            <div class="pt-star-picker" data-survey-q="q1">
+              <button type="button" class="pt-star-btn active" data-star="1">★</button><button type="button" class="pt-star-btn active" data-star="2">★</button><button type="button" class="pt-star-btn active" data-star="3">★</button><button type="button" class="pt-star-btn active" data-star="4">★</button><button type="button" class="pt-star-btn active" data-star="5">★</button>
+              <span class="pt-star-value">5 / 5</span>
+            </div>
+          </div>
+          <div class="pt-field full">
+            <label><span class="t-ar">2. كيف تقيّم وضوح المهام وتوزيع المسؤوليات؟ *</span><span class="t-en">2. How clear were your tasks and responsibilities? *</span></label>
+            <div class="pt-star-picker" data-survey-q="q2">
+              <button type="button" class="pt-star-btn active" data-star="1">★</button><button type="button" class="pt-star-btn active" data-star="2">★</button><button type="button" class="pt-star-btn active" data-star="3">★</button><button type="button" class="pt-star-btn active" data-star="4">★</button><button type="button" class="pt-star-btn active" data-star="5">★</button>
+              <span class="pt-star-value">5 / 5</span>
+            </div>
+          </div>
+          <div class="pt-field full">
+            <label><span class="t-ar">3. كيف تقيّم تعاون الفريق والتواصل مع الإدارة؟ *</span><span class="t-en">3. How would you rate team collaboration &amp; management communication? *</span></label>
+            <div class="pt-star-picker" data-survey-q="q3">
+              <button type="button" class="pt-star-btn active" data-star="1">★</button><button type="button" class="pt-star-btn active" data-star="2">★</button><button type="button" class="pt-star-btn active" data-star="3">★</button><button type="button" class="pt-star-btn active" data-star="4">★</button><button type="button" class="pt-star-btn active" data-star="5">★</button>
+              <span class="pt-star-value">5 / 5</span>
+            </div>
+          </div>
+          <div class="pt-field full">
+            <label><span class="t-ar">4. كيف تقيّم التوجيه والدعم الذي حصلت عليه؟ *</span><span class="t-en">4. How would you rate the mentorship &amp; support received? *</span></label>
+            <div class="pt-star-picker" data-survey-q="q4">
+              <button type="button" class="pt-star-btn active" data-star="1">★</button><button type="button" class="pt-star-btn active" data-star="2">★</button><button type="button" class="pt-star-btn active" data-star="3">★</button><button type="button" class="pt-star-btn active" data-star="4">★</button><button type="button" class="pt-star-btn active" data-star="5">★</button>
+              <span class="pt-star-value">5 / 5</span>
+            </div>
+          </div>
+          <div class="pt-field full">
+            <label><span class="t-ar">5. إلى أي مدى ساهم التدريب في تطوير مهاراتك؟ *</span><span class="t-en">5. To what extent did the internship develop your skills? *</span></label>
+            <div class="pt-star-picker" data-survey-q="q5">
+              <button type="button" class="pt-star-btn active" data-star="1">★</button><button type="button" class="pt-star-btn active" data-star="2">★</button><button type="button" class="pt-star-btn active" data-star="3">★</button><button type="button" class="pt-star-btn active" data-star="4">★</button><button type="button" class="pt-star-btn active" data-star="5">★</button>
+              <span class="pt-star-value">5 / 5</span>
+            </div>
+          </div>
+
+          <div class="pt-field full" style="margin-top:8px;">
+            <b style="font-size:.92rem; color:var(--purple-deep);"><span class="t-ar">ثانياً: رأيك يهمنا</span><span class="t-en">Part 2: Your Opinion Matters</span></b>
+          </div>
+
+          <div class="pt-field full">
+            <label for="rvComment"><span class="t-ar">6. ما أكثر الأشياء التي أعجبتك خلال فترة التدريب؟ *</span><span class="t-en">6. What did you enjoy most during your internship? *</span></label>
+            <textarea id="rvComment" rows="3" required></textarea>
+          </div>
+          <div class="pt-field full">
+            <label for="rvQ7"><span class="t-ar">7. ما الأشياء التي لم تعجبك أو تعتقد أنها تحتاج إلى تحسين؟</span><span class="t-en">7. What could be improved?</span></label>
+            <textarea id="rvQ7" rows="2"></textarea>
+          </div>
+          <div class="pt-field full">
+            <label for="rvQ8"><span class="t-ar">8. هل واجهت أي تحديات أو صعوبات خلال التدريب؟ اذكرها.</span><span class="t-en">8. Did you face any challenges? Please share.</span></label>
+            <textarea id="rvQ8" rows="2"></textarea>
+          </div>
+          <div class="pt-field full">
+            <label for="rvQ9"><span class="t-ar">9. ما اقتراحاتك لتطوير تجربة التدريب في PrevenTech؟</span><span class="t-en">9. What are your suggestions to improve the program?</span></label>
+            <textarea id="rvQ9" rows="2"></textarea>
+          </div>
+          <div class="pt-field full">
+            <label><span class="t-ar">10. هل ترغب في الاستمرار بالتعاون مع PrevenTech مستقبلاً؟ *</span><span class="t-en">10. Would you like to continue collaborating with PrevenTech in the future? *</span></label>
+            <div style="display:flex; gap:18px; flex-wrap:wrap; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg);">
+              <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="radio" name="rvQ10" value="نعم / Yes" checked style="accent-color:var(--purple);"> <span class="t-ar">نعم</span><span class="t-en">Yes</span></label>
+              <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="radio" name="rvQ10" value="ربما / Maybe" style="accent-color:var(--purple);"> <span class="t-ar">ربما</span><span class="t-en">Maybe</span></label>
+              <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="radio" name="rvQ10" value="لا / No" style="accent-color:var(--purple);"> <span class="t-ar">لا</span><span class="t-en">No</span></label>
+            </div>
           </div>
         </div>
 
@@ -1523,7 +1504,7 @@
             <span class="t-ar">إلغاء</span><span class="t-en">Cancel</span>
           </button>
           <button type="submit" class="btn btn-primary" id="rvSubmitBtn">
-            <span class="t-ar">إرسال التقييم ★</span><span class="t-en">Submit Review ★</span>
+            <span class="t-ar">إرسال الاستبيان ★</span><span class="t-en">Submit Survey ★</span>
           </button>
         </div>
       </form>
@@ -1531,11 +1512,11 @@
       <div class="confirm-box" id="reviewConfirmBox">
         <div class="check">★</div>
         <h3>
-          <span class="t-ar">تم استلام تقييمك بنجاح</span>
-          <span class="t-en">Review Submitted Successfully</span>
+          <span class="t-ar">«شكرًا لمشاركتكم، آراؤكم تصنع فرقًا وتساعدنا على التطور.»</span>
+          <span class="t-en">“Thank you for sharing! Your feedback makes a difference and helps us grow.”</span>
         </h3>
-        <p class="t-ar">شكراً لمشاركة تجربتك معنا! سيخضع تقييمك للمراجعة من قِبل إدارة PrevenTech قبل نشره في الموقع.</p>
-        <p class="t-en">Thank you for sharing your experience! Your review has been received and is pending admin approval before publishing.</p>
+        <p class="t-ar">PrevenTech Management Team — سيتم مراجعة تقييمك من قِبل الإدارة قبل نشره في الموقع.</p>
+        <p class="t-en">PrevenTech Management Team — Your feedback has been saved and will be reviewed before publishing.</p>
         <button type="button" id="reviewDoneBtn" class="btn btn-outline btn-sm" style="margin-top:22px;">
           <span class="t-ar">إغلاق</span><span class="t-en">Close</span>
         </button>

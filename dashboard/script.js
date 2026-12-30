@@ -1467,6 +1467,19 @@
         if (document.getElementById('cms_social_linkedin')) document.getElementById('cms_social_linkedin').value = cmsData.social.linkedin || '';
       }
 
+      if (cmsData.consultation) {
+        const c = cmsData.consultation;
+        const setV = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
+        setV('cms_consult_title_ar', c.title_ar || 'احجز استشارة');
+        setV('cms_consult_title_en', c.title_en || 'Book a Consultation');
+        setV('cms_consult_desc_ar', c.desc_ar || '');
+        setV('cms_consult_desc_en', c.desc_en || '');
+        setV('cms_consult_btn_ar', c.btn_ar || 'احجز اجتماعاً • Schedule a Meeting');
+        setV('cms_consult_btn_en', c.btn_en || 'Schedule a Meeting');
+        setV('cms_consult_calendly_url', c.calendly_url || 'https://calendly.com/');
+        setV('cms_consult_email', c.email || 'alanoud.khouj@preventech.solutions');
+      }
+
       if (cmsData.visibility) {
         if (document.getElementById('sec_toggle_hero')) document.getElementById('sec_toggle_hero').checked = cmsData.visibility.hero !== false;
         if (document.getElementById('sec_toggle_about')) document.getElementById('sec_toggle_about').checked = cmsData.visibility.about !== false;
@@ -1668,6 +1681,17 @@
         linkedin: document.getElementById('cms_social_linkedin') ? document.getElementById('cms_social_linkedin').value.trim() : ''
       };
 
+      cmsData.consultation = {
+        title_ar: document.getElementById('cms_consult_title_ar') ? document.getElementById('cms_consult_title_ar').value.trim() : 'احجز استشارة',
+        title_en: document.getElementById('cms_consult_title_en') ? document.getElementById('cms_consult_title_en').value.trim() : 'Book a Consultation',
+        desc_ar: document.getElementById('cms_consult_desc_ar') ? document.getElementById('cms_consult_desc_ar').value.trim() : '',
+        desc_en: document.getElementById('cms_consult_desc_en') ? document.getElementById('cms_consult_desc_en').value.trim() : '',
+        btn_ar: document.getElementById('cms_consult_btn_ar') ? document.getElementById('cms_consult_btn_ar').value.trim() : 'احجز اجتماعاً • Schedule a Meeting',
+        btn_en: document.getElementById('cms_consult_btn_en') ? document.getElementById('cms_consult_btn_en').value.trim() : 'Schedule a Meeting',
+        calendly_url: document.getElementById('cms_consult_calendly_url') ? document.getElementById('cms_consult_calendly_url').value.trim() : 'https://calendly.com/',
+        email: document.getElementById('cms_consult_email') ? document.getElementById('cms_consult_email').value.trim() : 'alanoud.khouj@preventech.solutions'
+      };
+
       cmsData.visibility = {
         hero: document.getElementById('sec_toggle_hero') ? document.getElementById('sec_toggle_hero').checked : true,
         about: document.getElementById('sec_toggle_about') ? document.getElementById('sec_toggle_about').checked : true,
@@ -1676,6 +1700,8 @@
         tech: document.getElementById('sec_toggle_tech') ? document.getElementById('sec_toggle_tech').checked : true,
         process: document.getElementById('sec_toggle_process') ? document.getElementById('sec_toggle_process').checked : true,
         booking: document.getElementById('sec_toggle_booking') ? document.getElementById('sec_toggle_booking').checked : true,
+        training: document.getElementById('sec_toggle_training') ? document.getElementById('sec_toggle_training').checked : true,
+        testimonials: document.getElementById('sec_toggle_testimonials') ? document.getElementById('sec_toggle_testimonials').checked : true,
         contact: document.getElementById('sec_toggle_contact') ? document.getElementById('sec_toggle_contact').checked : true
       };
     }
@@ -3184,6 +3210,22 @@
             </div>
 
             <p style="margin:0; font-size:.9rem; color:var(--ink-soft); line-height:1.65;">“${escapeHtmlAttr(t.comment)}”</p>
+            ${t.survey ? `
+              <details style="background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-size:.82rem;">
+                <summary style="cursor:pointer; font-weight:700; color:var(--purple-deep);"><i class="fa-solid fa-clipboard-list" style="margin-inline-end:6px;"></i>تفاصيل استبيان التقييم الكامل (10 أسئلة)${t.anonymous ? ' • مجهول الهوية' : ''}</summary>
+                <div style="margin-top:10px; display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px; color:var(--ink-soft);">
+                  <div><b>1. التجربة العامة:</b> ${t.survey.q1_overall || '-'}/5</div>
+                  <div><b>2. وضوح المهام:</b> ${t.survey.q2_clarity || '-'}/5</div>
+                  <div><b>3. تعاون الفريق:</b> ${t.survey.q3_collaboration || '-'}/5</div>
+                  <div><b>4. التوجيه والدعم:</b> ${t.survey.q4_mentorship || '-'}/5</div>
+                  <div><b>5. تطوير المهارات:</b> ${t.survey.q5_skills || '-'}/5</div>
+                  <div><b>10. التعاون مستقبلاً:</b> ${escapeHtmlAttr(t.survey.q10_future_collab || '-')}</div>
+                </div>
+                ${t.survey.q7_improvements ? `<div style="margin-top:8px;"><b>7. نقاط التحسين:</b> ${escapeHtmlAttr(t.survey.q7_improvements)}</div>` : ''}
+                ${t.survey.q8_challenges ? `<div style="margin-top:6px;"><b>8. التحديات:</b> ${escapeHtmlAttr(t.survey.q8_challenges)}</div>` : ''}
+                ${t.survey.q9_suggestions ? `<div style="margin-top:6px;"><b>9. الاقتراحات:</b> ${escapeHtmlAttr(t.survey.q9_suggestions)}</div>` : ''}
+              </details>
+            ` : ''}
 
             <div class="pt-testimonial-admin-actions">
               ${(!isApproved || isHidden) ? `<button type="button" class="btn-action" onclick="approveAndPublishTestimonial('${escapeHtmlAttr(t.id)}')" style="background:rgba(46,189,133,0.14); color:var(--success); border-color:rgba(46,189,133,0.35); padding:6px 12px; font-weight:700;"><i class="fa-solid fa-check"></i> اعتماد ونشر</button>` : ''}
@@ -3212,6 +3254,39 @@
       refreshTestimonialsBtn.addEventListener('click', () => {
         if (dashApiReady()) window.PrevenTechDashboardCloud.refresh(true);
         else renderDashTestimonials();
+      });
+    }
+
+    const exportTestimonialsCsvBtn = document.getElementById('exportTestimonialsCsvBtn');
+    if (exportTestimonialsCsvBtn) {
+      exportTestimonialsCsvBtn.addEventListener('click', () => {
+        const items = getDashTestimonials();
+        if (!items.length) {
+          showToast('لا توجد بيانات', 'لا توجد ردود أو تقييمات لتصديرها حالياً.', 'info');
+          return;
+        }
+        const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const headers = ['ID', 'Name', 'Anonymous', 'Training Type', 'Avg Rating', 'Status', 'Hidden', 'Q1 Overall', 'Q2 Clarity', 'Q3 Collaboration', 'Q4 Mentorship', 'Q5 Skills', 'Q6 Liked Most', 'Q7 Improvements', 'Q8 Challenges', 'Q9 Suggestions', 'Q10 Future Collab', 'Created At'];
+        const rows = items.map(t => {
+          const s = t.survey || {};
+          return [
+            t.id, t.full_name, t.anonymous ? 'Yes' : 'No', t.training_type, t.rating, t.status, t.hidden ? 'Yes' : 'No',
+            s.q1_overall || '', s.q2_clarity || '', s.q3_collaboration || '', s.q4_mentorship || '', s.q5_skills || '',
+            t.comment || s.q6_liked_most || '', s.q7_improvements || '', s.q8_challenges || '', s.q9_suggestions || '',
+            s.q10_future_collab || '', t.created_at || ''
+          ].map(escCsv).join(',');
+        });
+        const csv = '\uFEFF' + [headers.map(escCsv).join(','), ...rows].join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `preventech_internship_feedback_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10_000);
+        showToast('تم التصدير', 'تم تحميل ملف CSV بجميع ردود الاستبيان.', 'success');
       });
     }
 

@@ -289,6 +289,20 @@ class PtStore {
             $stmt = $this->pdo->prepare("INSERT INTO training_config (id, config_json, updated_at) VALUES (1, ?, ?)");
             $stmt->execute([json_encode($defaults, JSON_UNESCAPED_UNICODE), gmdate('c')]);
         }
+
+        // Safe auto-migration for survey_json and anonymous columns on existing DB
+        try {
+            $cols = $this->pdo->query("PRAGMA table_info(testimonials)")->fetchAll();
+            $colNames = array_map(fn($c) => (string)($c['name'] ?? ''), $cols ?: []);
+            if (!in_array('anonymous', $colNames, true)) {
+                $this->pdo->exec("ALTER TABLE testimonials ADD COLUMN anonymous INTEGER NOT NULL DEFAULT 0");
+            }
+            if (!in_array('survey_json', $colNames, true)) {
+                $this->pdo->exec("ALTER TABLE testimonials ADD COLUMN survey_json TEXT NOT NULL DEFAULT ''");
+            }
+        } catch (Throwable $e) {
+            // Ignore if already migrated
+        }
     }
 
     private function ensureJsonFile(): void {
@@ -520,13 +534,23 @@ class PtStore {
     public function listTestimonials(bool $publicOnly = false): array {
         if ($this->pdo) {
             $sql = $publicOnly
-                ? "SELECT id, full_name, training_type_id, training_type, rating, comment, created_at FROM testimonials WHERE status = 'approved' AND hidden = 0 ORDER BY sort_order ASC, created_at DESC"
+                ? "SELECT id, full_name, anonymous, training_type_id, training_type, rating, comment, created_at FROM testimonials WHERE status = 'approved' AND hidden = 0 ORDER BY sort_order ASC, created_at DESC"
                 : "SELECT * FROM testimonials ORDER BY sort_order ASC, created_at DESC";
             $rows = $this->pdo->query($sql)->fetchAll();
-            return array_map(function ($r) {
+            return array_map(function ($r) use ($publicOnly) {
                 $r['rating'] = (int)$r['rating'];
+                $isAnon = !empty($r['anonymous']);
+                $r['anonymous'] = $isAnon;
+                if ($publicOnly && $isAnon) {
+                    $r['full_name'] = 'متدرب في PrevenTech';
+                }
                 if (isset($r['hidden'])) $r['hidden'] = (bool)$r['hidden'];
                 if (isset($r['sort_order'])) $r['sort_order'] = (int)$r['sort_order'];
+                if (isset($r['survey_json']) && is_string($r['survey_json']) && $r['survey_json'] !== '') {
+                    $decoded = json_decode($r['survey_json'], true);
+                    if (is_array($decoded)) $r['survey'] = $decoded;
+                }
+                unset($r['survey_json']);
                 return $r;
             }, $rows ?: []);
         }
@@ -546,7 +570,8 @@ class PtStore {
             if ($publicOnly) {
                 return array_map(fn($t) => [
                     'id' => $t['id'],
-                    'full_name' => $t['full_name'],
+                    'full_name' => !empty($t['anonymous']) ? 'متدرب في PrevenTech' : $t['full_name'],
+                    'anonymous' => !empty($t['anonymous']),
                     'training_type_id' => $t['training_type_id'] ?? '',
                     'training_type' => $t['training_type'],
                     'rating' => (int)$t['rating'],
@@ -566,15 +591,29 @@ class PtStore {
             }
             $stmt = $this->pdo->prepare("
                 INSERT INTO testimonials (
-                    id, full_name, training_type_id, training_type, rating, comment,
+                    id, full_name, anonymous, training_type_id, training_type, rating, comment, survey_json,
                     status, hidden, sort_order, source, created_at, updated_at
                 ) VALUES (
-                    :id, :full_name, :training_type_id, :training_type, :rating, :comment,
+                    :id, :full_name, :anonymous, :training_type_id, :training_type, :rating, :comment, :survey_json,
                     :status, :hidden, :sort_order, :source, :created_at, :updated_at
                 )
             ");
-            $dbRow = $item;
-            $dbRow['hidden'] = !empty($item['hidden']) ? 1 : 0;
+            $dbRow = [
+                'id' => $item['id'],
+                'full_name' => $item['full_name'],
+                'anonymous' => !empty($item['anonymous']) ? 1 : 0,
+                'training_type_id' => $item['training_type_id'] ?? '',
+                'training_type' => $item['training_type'],
+                'rating' => (int)$item['rating'],
+                'comment' => $item['comment'],
+                'survey_json' => !empty($item['survey']) ? json_encode($item['survey'], JSON_UNESCAPED_UNICODE) : '',
+                'status' => $item['status'] ?? 'pending',
+                'hidden' => !empty($item['hidden']) ? 1 : 0,
+                'sort_order' => (int)$item['sort_order'],
+                'source' => $item['source'] ?? 'website',
+                'created_at' => $item['created_at'],
+                'updated_at' => $item['updated_at']
+            ];
             $stmt->execute($dbRow);
         } else {
             $this->withJsonStore(function (array &$d) use (&$item) {
@@ -854,27 +893,35 @@ if ($isTrainingOrTestimonialRoute) {
             pt_json(200, ['ok' => true, 'data' => $items]);
         }
 
-        // ---- PUBLIC: Submit Testimonial (Always Pending Until Admin Approves) ----
+        // ---- PUBLIC: Submit Testimonial / Internship Feedback Survey (Always Pending) ----
         if ($endpoint === '/api/public/testimonials' && $method === 'POST') {
             $body = pt_read_json_body();
+            $anonymous = !empty($body['anonymous']);
             $fullName = trim((string)($body['full_name'] ?? ''));
+            if ($fullName === '') {
+                $anonymous = true;
+                $fullName = 'متدرب في PrevenTech';
+            }
             $trainingType = trim((string)($body['training_type'] ?? ''));
             $trainingTypeId = trim((string)($body['training_type_id'] ?? ''));
             $rating = (int)($body['rating'] ?? 0);
             $comment = trim((string)($body['comment'] ?? ''));
+            $survey = is_array($body['survey'] ?? null) ? $body['survey'] : null;
 
-            if ($fullName === '' || $trainingType === '' || $comment === '' || $rating < 1 || $rating > 5) {
-                pt_json(400, ['ok' => false, 'error' => 'Please complete all testimonial fields and select a rating from 1 to 5.']);
+            if ($trainingType === '' || $comment === '' || $rating < 1 || $rating > 5) {
+                pt_json(400, ['ok' => false, 'error' => 'Please complete required survey fields and select a rating from 1 to 5.']);
             }
 
             $now = gmdate('c');
             $item = [
                 'id' => pt_make_id('REV'),
                 'full_name' => $fullName,
+                'anonymous' => $anonymous,
                 'training_type_id' => $trainingTypeId,
                 'training_type' => $trainingType,
                 'rating' => $rating,
                 'comment' => $comment,
+                'survey' => $survey,
                 'status' => 'pending',
                 'hidden' => false,
                 'sort_order' => 0,

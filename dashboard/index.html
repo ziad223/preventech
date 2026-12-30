@@ -956,6 +956,10 @@
             </p>
           </div>
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-action" id="exportTestimonialsCsvBtn" style="padding:10px 16px; border-radius:12px;">
+              <i class="fa-solid fa-file-csv"></i>
+              <span class="t-ar">تصدير الردود (CSV)</span><span class="t-en">Export CSV</span>
+            </button>
             <button type="button" class="btn-action" id="refreshTestimonialsBtn" style="padding:10px 16px; border-radius:12px;">
               <i class="fa-solid fa-rotate"></i>
               <span class="t-ar">تحديث</span><span class="t-en">Refresh</span>
@@ -1820,7 +1824,9 @@
                       /
                       الجوال (Phone)</span><span class="t-en">Phone Number</span></label>
                   <input type="text" id="cms_contact_phone" value="+966 53 200 5645"
+                    placeholder="اتركه فارغاً لإخفاء الرقم والأيقونة"
                     style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                  <span style="font-size:.72rem; color:var(--ink-soft); display:block; margin-top:4px;"><span class="t-ar">اتركه فارغاً لإخفاء الرقم وأيقونته من الموقع تلقائياً</span><span class="t-en">Leave blank to hide phone &amp; icon on website</span></span>
                 </div>
                 <div>
                   <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">المقر /
@@ -1854,6 +1860,74 @@
                     style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
                 </div>
               </div>
+            </div>
+          </div>
+
+          <!-- SECTION 7: CONSULTATION & CALENDLY SETTINGS -->
+          <div class="panel" style="margin-bottom:24px;">
+            <div class="panel-head">
+              <h3><i class="fa-regular fa-calendar-check" style="color:var(--purple); margin-inline-end:8px;"></i><span class="t-ar">إعدادات قسم الاستشارات ورابط Calendly</span><span class="t-en">Consultation Section &amp; Calendly Embed</span></h3>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="grid-2-col">
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">عنوان القسم (عربي)</span><span class="t-en">Section Title (Arabic)</span></label>
+                  <input type="text" id="cms_consult_title_ar" value="احجز استشارة" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">عنوان القسم (English)</span><span class="t-en">Section Title (English)</span></label>
+                  <input type="text" id="cms_consult_title_en" value="Book a Consultation" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+              </div>
+              <div class="grid-2-col">
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">وصف الاستشارة (عربي)</span><span class="t-en">Description (Arabic)</span></label>
+                  <textarea id="cms_consult_desc_ar" rows="2" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">ناقش احتياجاتك واستكشف فرص التعاون والشراكات والحلول التقنية والذكاء الاصطناعي الصحي مباشرة مع فريق PrevenTech.</textarea>
+                </div>
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">وصف الاستشارة (English)</span><span class="t-en">Description (English)</span></label>
+                  <textarea id="cms_consult_desc_en" rows="2" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">Schedule a direct session with the PrevenTech team to discuss your needs, collaboration opportunities, and AI healthcare solutions.</textarea>
+                </div>
+              </div>
+              <div class="grid-2-col">
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">نص زر الحجز (عربي)</span><span class="t-en">CTA Button Text (Arabic)</span></label>
+                  <input type="text" id="cms_consult_btn_ar" value="احجز اجتماعاً • Schedule a Meeting" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">نص زر الحجز (English)</span><span class="t-en">CTA Button Text (English)</span></label>
+                  <input type="text" id="cms_consult_btn_en" value="Schedule a Meeting" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+              </div>
+              <div class="grid-2-col">
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--purple-deep);"><span class="t-ar">رابط تضمين Calendly (Embed URL)</span><span class="t-en">Calendly Embed URL</span></label>
+                  <input type="url" id="cms_consult_calendly_url" value="https://calendly.com/" placeholder="https://calendly.com/your-org/consultation" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+                <div>
+                  <label style="font-size:.82rem; font-weight:700; color:var(--ink-soft);"><span class="t-ar">البريد المرتبط بحساب Calendly</span><span class="t-en">Linked Calendly Account Email</span></label>
+                  <input type="email" id="cms_consult_email" value="alanoud.khouj@preventech.solutions" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); margin-top:4px;">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 8: SECTION VISIBILITY TOGGLES -->
+          <div class="panel" style="margin-bottom:24px;">
+            <div class="panel-head">
+              <h3><i class="fa-regular fa-eye" style="color:var(--purple); margin-inline-end:8px;"></i><span class="t-ar">إظهار وإخفاء أقسام الموقع</span><span class="t-en">Show / Hide Website Sections</span></h3>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:12px;">
+              <label style="display:flex; align-items:center; gap:8px; background:var(--field-bg); padding:10px 14px; border-radius:12px; border:1px solid var(--line); cursor:pointer;"><input type="checkbox" id="sec_toggle_hero" checked> <span>Hero / الواجهة</span></label>
+              <label style="display:flex; align-items:center; gap:8px; background:var(--field-bg); padding:10px 14px; border-radius:12px; border:1px solid var(--line); cursor:pointer;"><input type="checkbox" id="sec_toggle_about" checked> <span>About / من نحن</span></label>
+              <label style="display:flex; align-items:center; gap:8px; background:var(--field-bg); padding:10px 14px; border-radius:12px; border:1px solid var(--line); cursor:pointer;"><input type="checkbox" id="sec_toggle_solutions" checked> <span>Projects / مشاريعنا</span></label>
+              <label style="display:flex; align-items:center; gap:8px; background:var(--field-bg); padding:10px 14px; border-radius:12px; border:1px solid var(--line); cursor:pointer;"><input type="checkbox" id="sec_toggle_why" checked> <span>Why / لماذا نحن</span></label>
+              <label style="display:flex; align-items:center; gap:8px; background:var(--field-bg); padding:10px 14px; border-radius:12px; border:1px solid var(--line); cursor:pointer;"><input type="checkbox" id="sec_toggle_tech" checked> <span>Tech / تقنياتنا</span></label>
+              <label style="display:flex; align-items:center; gap:8px; background:var(--field-bg); padding:10px 14px; border-radius:12px; border:1px solid var(--line); cursor:pointer;"><input type="checkbox" id="sec_toggle_process" checked> <span>Process / منهجيتنا</span></label>
+              <label style="display:flex; align-items:center; gap:8px; background:var(--field-bg); padding:10px 14px; border-radius:12px; border:1px solid var(--line); cursor:pointer;"><input type="checkbox" id="sec_toggle_booking" checked> <span>Calendly / الاستشارات</span></label>
+              <label style="display:flex; align-items:center; gap:8px; background:var(--field-bg); padding:10px 14px; border-radius:12px; border:1px solid var(--line); cursor:pointer;"><input type="checkbox" id="sec_toggle_training" checked> <span>Training / التدريب</span></label>
+              <label style="display:flex; align-items:center; gap:8px; background:var(--field-bg); padding:10px 14px; border-radius:12px; border:1px solid var(--line); cursor:pointer;"><input type="checkbox" id="sec_toggle_testimonials" checked> <span>Reviews / التقييمات</span></label>
+              <label style="display:flex; align-items:center; gap:8px; background:var(--field-bg); padding:10px 14px; border-radius:12px; border:1px solid var(--line); cursor:pointer;"><input type="checkbox" id="sec_toggle_contact" checked> <span>Contact / تواصل معنا</span></label>
             </div>
           </div>
 

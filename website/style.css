@@ -1,47 +1,75 @@
-:root {
+:root,
+    html[data-theme="light"] {
+      --purple: #7C3AED;
+      --purple-deep: #5B21B6;
+      --mint: #10B981;
+      --mint-deep: #059669;
+      --ink: #160F29;
+      --ink-soft: #564D6E;
+      --paper: #FCFBFF;
+      --surface: #F4F0FC;
+      --card: #FFFFFF;
+      --line: #E6DDF7;
+      --lime: #84CC16;
+      --teal: #0D9488;
+      --grad: linear-gradient(45deg, #7C3AED, #34D399);
+      --grad-soft: linear-gradient(135deg, rgba(124, 58, 237, 0.08), rgba(52, 211, 153, 0.12));
+      --shadow: 0 20px 50px -24px rgba(91, 33, 182, 0.22);
+      --radius: 20px;
+      --header-bg: rgba(252, 251, 255, 0.88);
+      --process-grad: linear-gradient(180deg, #FFFFFF, #F4F0FC);
+      --booking-grad: linear-gradient(180deg, #F4F0FC, #FFFFFF);
+      --field-bg: #FFFFFF;
+      --deep: #1A1130;
+      --hero-grad: linear-gradient(135deg, #2D1260 0%, #5E1FB8 55%, #1A1130 100%);
+    }
+
+    html[data-theme="normal"] {
       --purple: #9750FF;
       --purple-deep: #5E1FB8;
       --mint: #A1E1C3;
       --mint-deep: #4FA57C;
       --ink: #1A1130;
-      --ink-soft: #5B5270;
-      --paper: #FBFAFF;
+      --ink-soft: #4F456B;
+      --paper: #F2ECFF;
+      --surface: #E8DDFD;
       --card: #FFFFFF;
-      --line: #E9E3F7;
+      --line: #D8C9F7;
       --lime: #9BCB4C;
       --teal: #4FB6B0;
       --grad: linear-gradient(45deg, #9750FF, #A1E1C3);
-      --grad-soft: linear-gradient(135deg, rgba(151, 80, 255, 0.10), rgba(161, 225, 195, 0.14));
-      --shadow: 0 20px 50px -20px rgba(94, 31, 184, 0.35);
+      --grad-soft: linear-gradient(135deg, rgba(151, 80, 255, 0.14), rgba(161, 225, 195, 0.18));
+      --shadow: 0 22px 52px -20px rgba(94, 31, 184, 0.35);
       --radius: 20px;
-      --header-bg: rgba(251, 250, 255, 0.78);
-      --process-grad: linear-gradient(180deg, #fff, #F5F1FF);
-      --booking-grad: linear-gradient(180deg, #F5F1FF, #fff);
-      --field-bg: #ffffff;
-      --deep: #1A1130;
-      --hero-grad: linear-gradient(45deg, #9750FF, #A1E1C3);
+      --header-bg: rgba(242, 236, 255, 0.88);
+      --process-grad: linear-gradient(180deg, #F2ECFF, #E8DDFD);
+      --booking-grad: linear-gradient(180deg, #E8DDFD, #F2ECFF);
+      --field-bg: #FAF8FF;
+      --deep: #24104A;
+      --hero-grad: linear-gradient(135deg, #3A1678 0%, #5E1FB8 52%, #1F0D3F 100%);
     }
 
     html[data-theme="dark"] {
       --purple: #A876FF;
-      --purple-deep: #B98CFF;
+      --purple-deep: #C4A2FF;
       --mint: #A1E1C3;
       --mint-deep: #7FD1A6;
       --ink: #F3EFFC;
       --ink-soft: #B3A9CC;
-      --paper: #150E28;
-      --card: #1E1638;
+      --paper: #120C22;
+      --surface: #18102E;
+      --card: #1D1536;
       --line: rgba(255, 255, 255, 0.10);
       --lime: #B7DE72;
       --teal: #6FCFC9;
       --grad: linear-gradient(45deg, #9750FF, #A1E1C3);
       --grad-soft: linear-gradient(135deg, rgba(168, 118, 255, 0.18), rgba(161, 225, 195, 0.14));
-      --shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.55);
-      --header-bg: rgba(21, 14, 40, 0.78);
-      --process-grad: linear-gradient(180deg, #150E28, #1B1030);
-      --booking-grad: linear-gradient(180deg, #1B1030, #150E28);
-      --field-bg: #241C42;
-      --deep: #0D0919;
+      --shadow: 0 24px 54px -20px rgba(0, 0, 0, 0.6);
+      --header-bg: rgba(18, 12, 34, 0.84);
+      --process-grad: linear-gradient(180deg, #120C22, #18102E);
+      --booking-grad: linear-gradient(180deg, #18102E, #120C22);
+      --field-bg: #231A3F;
+      --deep: #0B0716;
       --hero-grad: linear-gradient(135deg, #1B1030 0%, #2E1758 50%, #0D0919 100%);
     }
 
@@ -3292,6 +3320,157 @@
         grid-template-columns: 1fr;
         padding: 34px;
       }
+    }
+
+    /* ===== 3-MODE THEME SWITCHER & COMPLETE LIGHT/NORMAL/DARK OVERRIDES ===== */
+    .theme-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--line);
+    }
+
+    .theme-opt {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-soft);
+      background: transparent;
+      cursor: pointer;
+      transition: all .22s ease;
+    }
+
+    .theme-opt svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .theme-opt:hover {
+      color: var(--purple-deep);
+    }
+
+    .theme-opt.active {
+      background: var(--grad);
+      color: #fff;
+      box-shadow: 0 4px 12px -4px rgba(124, 58, 237, 0.55);
+    }
+
+    /* Normal (Brand Identity) Mode: grayscale logo variant */
+    html[data-theme="normal"] .brand img {
+      filter: grayscale(100%) contrast(1.08);
+    }
+
+    /* Light Mode: ensure ZERO dark clashing sections (Solutions, Mo'eenTech, Healora, Tech, Testimonials, Training Card, Contact) */
+    html[data-theme="light"] .solutions-section,
+    html[data-theme="light"] .tech-section,
+    html[data-theme="light"] .testimonials-section,
+    html[data-theme="light"] .contact-section {
+      background: var(--surface) !important;
+      color: var(--ink) !important;
+      border-top: 1px solid var(--line);
+    }
+
+    html[data-theme="light"] .solutions-section h2.section-title,
+    html[data-theme="light"] .tech-section h2.section-title,
+    html[data-theme="light"] .contact-section h2.section-title,
+    html[data-theme="light"] .testimonials-dual-title,
+    html[data-theme="light"] .product-body h3,
+    html[data-theme="light"] .review-author-name,
+    html[data-theme="light"] .info-card h4 {
+      color: var(--ink) !important;
+    }
+
+    html[data-theme="light"] .solutions-section p.section-sub,
+    html[data-theme="light"] .tech-section p.section-sub,
+    html[data-theme="light"] .contact-section p.section-sub,
+    html[data-theme="light"] .testimonials-sub,
+    html[data-theme="light"] .product-body p,
+    html[data-theme="light"] .product-tagline,
+    html[data-theme="light"] .feature-list li,
+    html[data-theme="light"] .review-comment,
+    html[data-theme="light"] .info-card p,
+    html[data-theme="light"] .info-line {
+      color: var(--ink-soft) !important;
+    }
+
+    html[data-theme="light"] .solutions-section .eyebrow,
+    html[data-theme="light"] .tech-section .eyebrow,
+    html[data-theme="light"] .testimonials-head .eyebrow,
+    html[data-theme="light"] .contact-section .eyebrow {
+      color: var(--purple-deep) !important;
+    }
+
+    html[data-theme="light"] .product-card,
+    html[data-theme="light"] .testimonials-frame,
+    html[data-theme="light"] .review-card,
+    html[data-theme="light"] .contact-form,
+    html[data-theme="light"] .info-card,
+    html[data-theme="light"] .training-visual-card:not(.has-custom-image) {
+      background: #FFFFFF !important;
+      border: 1px solid var(--line) !important;
+      box-shadow: var(--shadow) !important;
+      color: var(--ink) !important;
+    }
+
+    html[data-theme="light"] .training-visual-card:not(.has-custom-image) h3 {
+      color: var(--ink) !important;
+    }
+
+    html[data-theme="light"] .training-visual-card:not(.has-custom-image) p {
+      color: var(--ink-soft) !important;
+    }
+
+    html[data-theme="light"] .training-visual-tags span,
+    html[data-theme="light"] .review-type-badge {
+      background: var(--grad-soft) !important;
+      color: var(--purple-deep) !important;
+      border-color: rgba(124, 58, 237, 0.25) !important;
+    }
+
+    html[data-theme="light"] .contact-form .field label {
+      color: var(--ink-soft) !important;
+    }
+
+    html[data-theme="light"] .contact-form .field input,
+    html[data-theme="light"] .contact-form .field textarea,
+    html[data-theme="light"] .contact-form .field select {
+      background: #F8F6FF !important;
+      border-color: var(--line) !important;
+      color: var(--ink) !important;
+    }
+
+    html[data-theme="light"] .contact-form .field input::placeholder,
+    html[data-theme="light"] .contact-form .field textarea::placeholder {
+      color: var(--ink-soft) !important;
+      opacity: .65;
+    }
+
+    html[data-theme="light"] .social-btn {
+      background: var(--surface) !important;
+      border-color: var(--line) !important;
+      color: var(--purple-deep) !important;
+    }
+
+    html[data-theme="light"] .product-logo-plate {
+      background: #F6F3FD !important;
+      border: 1px solid var(--line) !important;
+    }
+
+    html[data-theme="light"] .reviews-empty-state {
+      background: #F8F6FF !important;
+      border-color: var(--line) !important;
+      color: var(--ink-soft) !important;
     }
 
     @media (max-width: 720px) {
