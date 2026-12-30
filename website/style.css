@@ -41,7 +41,7 @@
       --grad-soft: linear-gradient(135deg, rgba(151, 80, 255, 0.16) 0%, rgba(161, 225, 195, 0.22) 100%);
       --shadow: 0 22px 52px -20px rgba(151, 80, 255, 0.34);
       --radius: 20px;
-      --header-bg: linear-gradient(90deg, rgba(151, 80, 255, 0.12) 0%, rgba(161, 225, 195, 0.18) 100%);
+      --header-bg: rgba(246, 243, 255, 0.94);
       --process-grad: linear-gradient(135deg, rgba(151, 80, 255, 0.08) 0%, rgba(161, 225, 195, 0.14) 100%);
       --booking-grad: linear-gradient(135deg, rgba(161, 225, 195, 0.14) 0%, rgba(151, 80, 255, 0.10) 100%);
       --field-bg: #FAF8FF;
@@ -3464,9 +3464,19 @@
       box-shadow: 0 4px 12px -4px rgba(124, 58, 237, 0.55);
     }
 
-    /* Normal (Brand Identity) Mode: grayscale logo variant */
+    /* Normal (Brand Identity) Mode: grayscale logo + crisp white titles on deep brand sections */
     html[data-theme="normal"] .brand img {
       filter: grayscale(100%) contrast(1.08);
+    }
+
+    html[data-theme="normal"] .contact-section h2.section-title,
+    html[data-theme="normal"] .solutions-section h2.section-title,
+    html[data-theme="normal"] .testimonials-dual-title {
+      color: #FFFFFF !important;
+    }
+
+    html[data-theme="normal"] .nav-links a {
+      color: #24104A;
     }
 
     /* Light Mode: ensure ZERO dark clashing sections (Solutions, Mo'eenTech, Healora, Tech, Testimonials, Training Card, Contact) */
