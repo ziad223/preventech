@@ -41,7 +41,7 @@
       --grad-soft: linear-gradient(135deg, rgba(151, 80, 255, 0.16) 0%, rgba(161, 225, 195, 0.22) 100%);
       --shadow: 0 22px 52px -20px rgba(151, 80, 255, 0.34);
       --radius: 20px;
-      --header-bg: linear-gradient(135deg, #9750FF 0%, #A1E1C3 100%);
+      --header-bg: rgba(255, 255, 255, 0.94);
       --process-grad: linear-gradient(135deg, rgba(151, 80, 255, 0.08) 0%, rgba(161, 225, 195, 0.14) 100%);
       --booking-grad: linear-gradient(135deg, rgba(161, 225, 195, 0.14) 0%, rgba(151, 80, 255, 0.10) 100%);
       --field-bg: #FAF8FF;
@@ -2243,10 +2243,11 @@
     }
 
     .footer-brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 10px;
       margin-bottom: 16px;
+      direction: ltr;
     }
 
     .footer-brand img {
@@ -3464,14 +3465,14 @@
       box-shadow: 0 4px 12px -4px rgba(124, 58, 237, 0.55);
     }
 
-    /* Normal (Brand Identity) Mode: INVERT brand gradient header + silver/grayscale logo + white nav links */
+    /* Normal (Medium / Brand Identity) Mode: light clean header + grayscale logo */
     html[data-theme="normal"] header {
-      background: linear-gradient(135deg, #9750FF 0%, #A1E1C3 100%);
-      border-bottom-color: rgba(255, 255, 255, 0.22);
+      background: rgba(252, 250, 255, 0.94);
+      border-bottom-color: rgba(151, 80, 255, 0.16);
     }
 
     html[data-theme="normal"] .brand img {
-      filter: grayscale(100%) brightness(1.35) contrast(1.08);
+      filter: grayscale(100%) contrast(1.06);
     }
 
     html[data-theme="normal"] .contact-section h2.section-title,
@@ -3480,21 +3481,161 @@
       color: #FFFFFF !important;
     }
 
-    html[data-theme="normal"] .nav-links a {
-      color: #FFFFFF;
-    }
-
-    html[data-theme="normal"] .nav-links a:hover {
+    html[data-theme="normal"] .nav-links a,
+    html[data-theme="normal"] .nav-drop-btn {
       color: #1A1130;
     }
 
+    html[data-theme="normal"] .nav-links a:hover,
+    html[data-theme="normal"] .nav-drop-btn:hover {
+      color: var(--purple-deep);
+    }
+
     html[data-theme="normal"] .burger {
-      background: rgba(255, 255, 255, 0.18);
-      border-color: rgba(255, 255, 255, 0.35);
+      background: rgba(151, 80, 255, 0.08);
+      border-color: rgba(151, 80, 255, 0.25);
     }
 
     html[data-theme="normal"] .burger span {
-      background: #FFFFFF;
+      background: #1A1130;
+    }
+
+    /* ===== NAVIGATION DROPDOWN MENUS (DESKTOP + MOBILE) ===== */
+    .nav-dropdown {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-drop-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font: inherit;
+      font-size: .92rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: transparent;
+      border: 0;
+      padding: 6px 2px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color .25s ease;
+    }
+
+    .nav-drop-btn:hover,
+    .nav-dropdown.open .nav-drop-btn {
+      color: var(--purple-deep);
+    }
+
+    html[data-theme="dark"] .nav-drop-btn:hover,
+    html[data-theme="dark"] .nav-dropdown.open .nav-drop-btn {
+      color: var(--mint);
+    }
+
+    .nav-caret {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform .22s ease;
+    }
+
+    .nav-dropdown:hover .nav-caret,
+    .nav-dropdown.open .nav-caret,
+    .mm-group.open .nav-caret {
+      transform: rotate(180deg);
+    }
+
+    .nav-drop-menu {
+      position: absolute;
+      top: calc(100% + 12px);
+      inset-inline-start: 0;
+      min-width: 220px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 20px 44px -16px rgba(18, 11, 36, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
+      z-index: 200;
+    }
+
+    .nav-dropdown:hover .nav-drop-menu,
+    .nav-dropdown.open .nav-drop-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .nav-drop-menu a {
+      padding: 9px 14px !important;
+      border-radius: 10px;
+      font-size: .88rem !important;
+      font-weight: 600;
+      color: var(--ink) !important;
+      transition: background .18s ease, color .18s ease;
+    }
+
+    .nav-drop-menu a::after {
+      display: none !important;
+    }
+
+    .nav-drop-menu a:hover {
+      background: var(--grad-soft);
+      color: var(--purple-deep) !important;
+    }
+
+    html[data-theme="dark"] .nav-drop-menu a:hover {
+      color: var(--mint) !important;
+    }
+
+    .mm-group {
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .mm-group-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 4px;
+      background: transparent;
+      border: 0;
+      color: var(--ink);
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mm-sub {
+      display: none;
+      flex-direction: column;
+      padding-inline-start: 14px;
+      padding-bottom: 10px;
+    }
+
+    .mm-group.open .mm-sub {
+      display: flex;
+    }
+
+    .mm-sub a {
+      border-bottom: 0 !important;
+      padding: 9px 8px !important;
+      font-size: .92rem !important;
+      color: var(--ink-soft) !important;
     }
 
     /* Light Mode: ensure ZERO dark clashing sections (Solutions, Mo'eenTech, Healora, Tech, Testimonials, Training Card, Contact) */
